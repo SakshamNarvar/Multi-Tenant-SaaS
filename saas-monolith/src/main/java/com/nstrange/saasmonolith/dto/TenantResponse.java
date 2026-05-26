@@ -11,8 +11,8 @@ import java.util.UUID;
 public class TenantResponse {
     @JsonProperty("id")
     private UUID id;
-    @JsonProperty("company_name")
-    private String companyName;
+    @JsonProperty("name")
+    private String name;
     @JsonProperty("contact_email")
     private String contactEmail;
     @JsonProperty("country")
@@ -25,14 +25,14 @@ public class TenantResponse {
     private String billingAddress;
     @JsonProperty("contact_number")
     private String contactNumber;
-    @JsonProperty("company_website")
-    private String companyWebsite;
+    @JsonProperty("website")
+    private String website;
     @JsonProperty("email_domain")
     private String emailDomain;
-    @JsonProperty("company_logo_url")
-    private String companyLogoUrl;
-    @JsonProperty("tenant_status")
-    private TenantStatus tenantStatus;
+    @JsonProperty("logo_url")
+    private String logoUrl;
+    @JsonProperty("status")
+    private TenantStatus status;
     @JsonProperty("onboarding_date")
     private Instant onboardingDate;
     @JsonProperty("is_deleted")

@@ -15,10 +15,12 @@ public class TenantService {
 
     private final TenantRepo tenantRepo;
     private final TenantMapper tenantMapper;
+    private final TenantUserService tenantUserService;
 
-    public TenantService(TenantRepo tenantRepo, TenantMapper tenantMapper) {
+    public TenantService(TenantRepo tenantRepo, TenantMapper tenantMapper, TenantUserService tenantUserService) {
         this.tenantRepo = tenantRepo;
         this.tenantMapper = tenantMapper;
+        this.tenantUserService = tenantUserService;
     }
 
     public TenantResponse createTenant(TenantCreateRequest tenantDto) {
@@ -27,6 +29,10 @@ public class TenantService {
         tenant.setOnboardingDate(Instant.now());
 
         Tenant savedTenant = tenantRepo.save(tenant);
+        
+        // Auto-create admin user for the new tenant
+        tenantUserService.createAdminForTenant(savedTenant, tenantDto.getContactEmail());
+        
         return tenantMapper.toResponse(savedTenant);
     }
 

@@ -14,6 +14,10 @@ public class TenantUser {
     @GeneratedValue(strategy = jakarta.persistence.GenerationType.UUID)
     @Column(name = "id", nullable = false, updatable = false)
     private UUID id;
+
+    @Column(name = "auth_user_id")
+    private UUID authUserId; // Links to AuthUser now, and Keycloak later!
+
     @ManyToOne
     @JoinColumn(name = "tenant_id")
     private Tenant tenant;

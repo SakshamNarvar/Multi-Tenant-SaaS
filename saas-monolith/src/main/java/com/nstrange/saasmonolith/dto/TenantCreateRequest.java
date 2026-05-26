@@ -6,9 +6,9 @@ import lombok.Getter;
 
 @Getter
 public class TenantCreateRequest {
-    @JsonProperty("company_name")
+    @JsonProperty("name")
     @NotBlank
-    private String companyName;
+    private String name;
     @JsonProperty("contact_email")
     @NotBlank
     private String contactEmail;
@@ -23,8 +23,8 @@ public class TenantCreateRequest {
     private String billingAddress;
     @JsonProperty("contact_number")
     private String contactNumber;
-    @JsonProperty("company_website")
-    private String companyWebsite;
+    @JsonProperty("website")
+    private String website;
     @JsonProperty("email_domain")
     private String emailDomain;
 }
