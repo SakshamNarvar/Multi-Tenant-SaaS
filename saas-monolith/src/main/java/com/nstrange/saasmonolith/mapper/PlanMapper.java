@@ -1,0 +1,17 @@
+package com.nstrange.saasmonolith.mapper;
+
+import com.nstrange.saasmonolith.dto.PlanRequest;
+import com.nstrange.saasmonolith.dto.PlanResponse;
+import com.nstrange.saasmonolith.entity.Plan;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingConstants;
+
+@Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
+public interface PlanMapper {
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "isArchived", ignore = true)
+    Plan toEntity(PlanRequest request);
+
+    PlanResponse toResponse(Plan plan);
+}
