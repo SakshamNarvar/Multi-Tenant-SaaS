@@ -17,9 +17,9 @@ public class Subscription {
     @Column(name = "subscription_id")
     private UUID id;
 
-    @OneToOne
-    @JoinColumn(name = "tenant_id")
-    private Tenant tenant;
+    @ManyToOne
+    @JoinColumn(name = "customer_id")
+    private Customer customer;
 
     @ManyToOne
     @JoinColumn(name = "plan_id")

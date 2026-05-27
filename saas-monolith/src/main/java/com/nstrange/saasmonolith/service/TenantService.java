@@ -15,12 +15,12 @@ public class TenantService {
 
     private final TenantRepo tenantRepo;
     private final TenantMapper tenantMapper;
-    private final TenantUserService tenantUserService;
+    private final TenantMemberService tenantMemberService;
 
-    public TenantService(TenantRepo tenantRepo, TenantMapper tenantMapper, TenantUserService tenantUserService) {
+    public TenantService(TenantRepo tenantRepo, TenantMapper tenantMapper, TenantMemberService tenantMemberService) {
         this.tenantRepo = tenantRepo;
         this.tenantMapper = tenantMapper;
-        this.tenantUserService = tenantUserService;
+        this.tenantMemberService = tenantMemberService;
     }
 
     public TenantResponse createTenant(TenantCreateRequest tenantDto) {
@@ -31,7 +31,7 @@ public class TenantService {
         Tenant savedTenant = tenantRepo.save(tenant);
         
         // Auto-create admin user for the new tenant
-        tenantUserService.createAdminForTenant(savedTenant, tenantDto.getContactEmail());
+        tenantMemberService.createAdminForTenant(savedTenant, tenantDto.getContactEmail());
         
         return tenantMapper.toResponse(savedTenant);
     }

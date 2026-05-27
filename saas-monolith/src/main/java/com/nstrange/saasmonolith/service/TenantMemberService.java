@@ -2,9 +2,9 @@ package com.nstrange.saasmonolith.service;
 
 import com.nstrange.saasmonolith.entity.Tenant;
 import com.nstrange.saasmonolith.entity.TenantRole;
-import com.nstrange.saasmonolith.entity.TenantUser;
+import com.nstrange.saasmonolith.entity.TenantMember;
 import com.nstrange.saasmonolith.entity.AuthUser;
-import com.nstrange.saasmonolith.repository.TenantUserRepo;
+import com.nstrange.saasmonolith.repository.TenantMemberRepo;
 import com.nstrange.saasmonolith.repository.AuthUserRepo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,9 +17,9 @@ import java.util.Base64;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class TenantUserService {
+public class TenantMemberService {
 
-    private final TenantUserRepo tenantUserRepo;
+    private final TenantMemberRepo tenantMemberRepo;
     private final AuthUserRepo authUserRepo;
     private final PasswordEncoder passwordEncoder;
 
@@ -42,7 +42,7 @@ public class TenantUserService {
         });
 
         // 2. Create the mapping in TenantUser
-        TenantUser admin = new TenantUser();
+        TenantMember admin = new TenantMember();
         admin.setTenant(tenant);
         admin.setEmail(adminEmail);
         admin.setAuthUserId(authUser.getId());
@@ -50,7 +50,7 @@ public class TenantUserService {
         admin.setIsActive(true);
         // Assuming "first name", "last name" can be filled later via invite flow
 
-        TenantUser savedAdmin = tenantUserRepo.save(admin);
+        TenantMember savedAdmin = tenantMemberRepo.save(admin);
         log.info("Auto-created admin user {} for new tenant {}", adminEmail, tenant.getId());
     }
 

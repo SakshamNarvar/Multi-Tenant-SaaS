@@ -1,12 +1,11 @@
 package com.nstrange.saasmonolith.repository;
 
-import com.nstrange.saasmonolith.entity.TenantUser;
+import com.nstrange.saasmonolith.entity.Customer;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.UUID;
 
 @Repository
-public interface TenantUserRepo extends JpaRepository<TenantUser, UUID> {
+public interface CustomerRepo extends JpaRepository<Customer, UUID> {
 }
-

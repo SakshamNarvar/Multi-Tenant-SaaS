@@ -28,5 +28,9 @@ public class Plan {
     @Column(name = "is_archived")
     private Boolean isArchived = false;
 
+    @ManyToOne
+    @JoinColumn(name = "tenant_id")
+    private Tenant tenant; // Null if it's a Platform plan. Populated if it's a Tenant's plan for their end-users.
+
     public Plan(){}
 }

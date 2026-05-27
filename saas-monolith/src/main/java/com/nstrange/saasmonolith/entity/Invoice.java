@@ -14,8 +14,8 @@ public class Invoice {
     private UUID id;
 
     @ManyToOne
-    @JoinColumn(name = "tenant_id")
-    private Tenant tenant;
+    @JoinColumn(name = "customer_id")
+    private Customer customer;
 
     @ManyToOne
     @JoinColumn(name = "subscription_id")
