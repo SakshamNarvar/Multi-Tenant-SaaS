@@ -41,6 +41,7 @@ public class PlanService {
             response.price = plan.getPrice();
             response.billingCycle = plan.getBillingCycle();
             response.isArchived = plan.getIsArchived();
+            response.tenantId = plan.getTenant() != null ? plan.getTenant().getId() : null;
             return response;
         }).toList();
     }
@@ -62,5 +63,12 @@ public class PlanService {
 
     public void hardDeletePlan(UUID planId) {
         planRepo.deleteById(planId);
+    }
+
+    public PlanResponse archivePlan(UUID planId) {
+        Plan plan = planRepo.findById(planId).orElseThrow(() -> new RuntimeException("Plan not found"));
+        plan.setIsArchived(true);
+        Plan savedPlan = planRepo.save(plan);
+        return planMapper.toResponse(savedPlan);
     }
 }

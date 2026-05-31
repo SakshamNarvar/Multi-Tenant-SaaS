@@ -42,10 +42,9 @@ public class Tenant {
     private Instant onboardingDate;
     @Column(name = "is_deleted")
     private Boolean isDeleted = false;
-
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "platform_customer_id")
-    private Customer platformCustomer; // Links the Tenant to their Platform-level billing profile
+    private Customer platformCustomerId; // Links the Tenant to their Platform-level billing profile
 
     public Tenant() {
     }

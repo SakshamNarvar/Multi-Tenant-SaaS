@@ -22,4 +22,7 @@ public class PlanResponse {
 
     @JsonProperty("is_archived")
     public Boolean isArchived;
+
+    @JsonProperty("tenant_id")
+    public UUID tenantId; // Null if it's a Platform plan. Populated if it's a
 }

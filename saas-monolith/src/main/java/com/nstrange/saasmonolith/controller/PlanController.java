@@ -42,7 +42,7 @@ public class PlanController {
         return ResponseEntity.ok(response);
     }
 
-    @PutMapping("/{planId}")
+    @PatchMapping("/{planId}")
     public ResponseEntity<PlanResponse> updatePlan(@PathVariable UUID planId, @RequestBody PlanRequest request) {
         PlanResponse response = planService.updatePlan(planId, request);
         return ResponseEntity.ok(response);
@@ -53,5 +53,11 @@ public class PlanController {
     public ResponseEntity<Void> hardDeletePlan(@PathVariable UUID planId) {
         planService.hardDeletePlan(planId);
         return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{planId}/archive")
+    public ResponseEntity<PlanResponse> archivePlan(@PathVariable UUID planId) {
+        PlanResponse response = planService.archivePlan(planId);
+        return ResponseEntity.ok(response);
     }
 }
