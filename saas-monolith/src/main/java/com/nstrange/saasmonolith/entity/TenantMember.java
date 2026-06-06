@@ -10,26 +10,27 @@ import java.util.UUID;
 @Getter
 @Setter
 public class TenantMember {
+
     @Id
-    @GeneratedValue(strategy = jakarta.persistence.GenerationType.UUID)
-    @Column(name = "id", nullable = false, updatable = false)
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(nullable = false, updatable = false)
     private UUID id;
 
-    @Column(name = "auth_user_id")
-    private UUID authUserId; // Links to AuthUser now, and Keycloak later!
+    @OneToOne
+    private AuthUser authUser; // Links to AuthUser now, and Keycloak later!
 
     @ManyToOne
-    @JoinColumn(name = "tenant_id")
+    @JoinColumn(name = "tenant")
     private Tenant tenant;
-    @Column(name = "email")
+
     private String email;
-    @Column(name = "first_name")
-    private String firstName;
-    @Column(name = "last_name")
-    private String lastName;
+
+    private String name;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "role")
     private TenantRole role;
+
     @Column(name = "is_active")
     private Boolean isActive = true;
 }

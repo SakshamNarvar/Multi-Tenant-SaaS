@@ -13,7 +13,6 @@ public interface TenantMapper {
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "onboardingDate", ignore = true)
     @Mapping(target = "logoUrl", ignore = true)
-    @Mapping(target = "isDeleted", ignore = true)
     Tenant toEntity(TenantCreateRequest request);
 
     TenantResponse toResponse(Tenant tenant);

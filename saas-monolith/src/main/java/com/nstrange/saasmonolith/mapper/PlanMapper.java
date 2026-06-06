@@ -14,5 +14,6 @@ public interface PlanMapper {
     @Mapping(target = "tenant", ignore = true)
     Plan toEntity(PlanRequest request);
 
+    @Mapping(target = "tenant", source = "tenant.id")
     PlanResponse toResponse(Plan plan);
 }

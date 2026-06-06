@@ -1,18 +1,20 @@
 package com.nstrange.saasmonolith.service;
 
-import com.nstrange.saasmonolith.dto.TenantCreateRequest;
-import com.nstrange.saasmonolith.dto.TenantResponse;
+import com.nstrange.saasmonolith.dto.*;
+import com.nstrange.saasmonolith.entity.CustomerType;
 import com.nstrange.saasmonolith.entity.Tenant;
 import com.nstrange.saasmonolith.entity.TenantStatus;
-import com.nstrange.saasmonolith.dto.TenantUpdateRequest;
 import com.nstrange.saasmonolith.repository.CustomerRepo;
 import com.nstrange.saasmonolith.repository.TenantRepo;
 import com.nstrange.saasmonolith.mapper.TenantMapper;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 @Service
 public class TenantService {
 
@@ -20,20 +22,29 @@ public class TenantService {
     private final TenantMapper tenantMapper;
     private final TenantMemberService tenantMemberService;
     private final CustomerRepo customerRepo;
+    private final CustomerService customerService;
 
-    public TenantService(TenantRepo tenantRepo, TenantMapper tenantMapper, TenantMemberService tenantMemberService, CustomerRepo customerRepo) {
+    public TenantService(TenantRepo tenantRepo, TenantMapper tenantMapper, TenantMemberService tenantMemberService, CustomerRepo customerRepo, CustomerService customerService) {
         this.customerRepo = customerRepo;
         this.tenantRepo = tenantRepo;
         this.tenantMapper = tenantMapper;
         this.tenantMemberService = tenantMemberService;
+        this.customerService = customerService;
     }
 
     public TenantResponse createTenant(TenantCreateRequest tenantDto) {
+        log.info("Checking duplicate tenants...");
+        if (tenantRepo.existsByName(tenantDto.getName())) {
+            throw new IllegalArgumentException("Tenant with this name already exists.");
+        }
         if (tenantRepo.existsByContactEmail(tenantDto.getContactEmail())) {
             throw new IllegalArgumentException("Tenant with this contact email already exists.");
         }
         if (tenantRepo.existsByContactNumber(tenantDto.getContactNumber())) {
             throw new IllegalArgumentException("Tenant with this contact number already exists.");
+        }
+        if (tenantRepo.existsByBillingAddress(tenantDto.getBillingAddress())) {
+            throw new IllegalArgumentException("Tenant with this billing address already exists.");
         }
         if (tenantRepo.existsByWebsite(tenantDto.getWebsite())) {
             throw new IllegalArgumentException("Tenant with this website already exists.");
@@ -41,15 +52,35 @@ public class TenantService {
         if (tenantRepo.existsByEmailDomain(tenantDto.getEmailDomain())) {
             throw new IllegalArgumentException("Email domain already exists. Choose a different one.");
         }
+        log.info("No duplicate tenants found.");
 
         Tenant tenant = tenantMapper.toEntity(tenantDto);
         tenant.setStatus(TenantStatus.ACTIVE);
         tenant.setOnboardingDate(Instant.now());
 
+        log.info("Creating tenant with name: {}, contact email: {}, country: {}, timezone: {}, currency: {}, billing address: {}, contact number: {}, website: {}, email domain: {}, status: {}, onboarding date: {}"
+                ,tenant.getName(), tenant.getContactEmail(), tenant.getCountry(), tenant.getTimezone(),
+                tenant.getCurrency(), tenant.getBillingAddress(), tenant.getContactNumber(),
+                tenant.getWebsite(), tenant.getEmailDomain(), tenant.getStatus(), tenant.getOnboardingDate());
+
         Tenant savedTenant = tenantRepo.save(tenant);
-        
+        log.info("Tenant created with name: {}, ID: {}", savedTenant.getName(), savedTenant.getId());
+
+        // Auto-create Customer for the new tenant
+        log.info("Creating platform-level Customer profile for tenant name: {}, ID: {}", savedTenant.getName(), savedTenant.getId());
+        CustomerCreateRequest customer = new CustomerCreateRequest();
+
+        customer.setName(savedTenant.getName());
+        customer.setEmail(savedTenant.getContactEmail());
+        customer.setTenant(savedTenant.getId());
+        customer.setType(CustomerType.PLATFORM);
+        log.info("Customer creation request - Name: {}, Email: {}, Tenant ID: {}, Customer Type: {}",
+                customer.getName(), customer.getEmail(), customer.getTenant(), customer.getType());
+        customerService.createCustomer(customer);
+
         // Auto-create admin user for the new tenant
-        tenantMemberService.createAdminForTenant(savedTenant, tenantDto.getContactEmail());
+        log.info("Creating admin account for tenant name: {}, on email: {}", savedTenant.getName(), savedTenant.getContactEmail());
+        tenantMemberService.createAdminForTenant(savedTenant, savedTenant.getContactEmail());
         
         return tenantMapper.toResponse(savedTenant);
     }
@@ -61,9 +92,12 @@ public class TenantService {
     }
 
     public TenantResponse updateTenant(UUID tenantId, TenantUpdateRequest tenantDto) {
+        log.info("Checking valid tenant exists or not with tenant id: {}", tenantId);
         Tenant tenant = tenantRepo.findById(tenantId).orElseThrow(
                 () -> new RuntimeException("Tenant not found")
         );
+        // check existing tenant with same contact email, contact number, website or email domain (if being updated)
+        log.info("Starting update for tenantId={} with payload={}", tenantId, tenantDto);
         if (tenantDto.getName() != null) {
             tenant.setName(tenantDto.getName());
         }
@@ -76,8 +110,8 @@ public class TenantService {
         if (tenantDto.getTimezone() != null) {
             tenant.setTimezone(tenantDto.getTimezone());
         }
-        if (tenantDto.getDefaultCurrency() != null) {
-            tenant.setDefaultCurrency(tenantDto.getDefaultCurrency());
+        if (tenantDto.getCurrency() != null) {
+            tenant.setCurrency(tenantDto.getCurrency());
         }
         if (tenantDto.getBillingAddress() != null) {
             tenant.setBillingAddress(tenantDto.getBillingAddress());
@@ -100,11 +134,20 @@ public class TenantService {
         if (tenantDto.getOnboardingDate() != null) {
             tenant.setOnboardingDate(tenantDto.getOnboardingDate());
         }
-        if (tenantDto.getPlatformCustomerId() != null) {
-            tenant.setPlatformCustomerId(customerRepo.getReferenceById(tenantDto.getPlatformCustomerId()));;
-        }
 
         Tenant updatedTenant = tenantRepo.save(tenant);
+        log.info("Tenant updated and saved with ID={}", updatedTenant.getId());
+
         return tenantMapper.toResponse(updatedTenant);
+    }
+
+    public List<TenantResponse> getAllTenants() {
+        return tenantRepo.findAll().stream()
+                .map(tenantMapper::toResponse)
+                .toList();
+    }
+
+    public void deleteTenant(UUID tenantId) {
+        tenantRepo.deleteById(tenantId);
     }
 }

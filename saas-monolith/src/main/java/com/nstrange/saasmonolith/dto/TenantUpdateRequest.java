@@ -4,25 +4,24 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.nstrange.saasmonolith.entity.TenantStatus;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.time.Instant;
 import java.util.UUID;
 
 @Getter
+@Setter
 public class TenantUpdateRequest {
     @JsonProperty("name")
-    @NotBlank
     private String name;
     @JsonProperty("contact_email")
-    @NotBlank
     private String contactEmail;
     @JsonProperty("country")
-    @NotBlank
     private String country;
     @JsonProperty("timezone")
     private String timezone;
-    @JsonProperty("default_currency")
-    private String defaultCurrency;
+    @JsonProperty("currency")
+    private String currency;
     @JsonProperty("billing_address")
     private String billingAddress;
     @JsonProperty("contact_number")
@@ -37,6 +36,4 @@ public class TenantUpdateRequest {
     private TenantStatus status;
     @JsonProperty("onboarding_date")
     private Instant onboardingDate;
-    @JsonProperty("platform_customer_id")
-    private UUID platformCustomerId;
 }

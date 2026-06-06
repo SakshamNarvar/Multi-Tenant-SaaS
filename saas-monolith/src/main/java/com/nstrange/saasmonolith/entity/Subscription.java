@@ -14,19 +14,20 @@ public class Subscription {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "subscription_id")
+    @Column(nullable = false, updatable = false)
     private UUID id;
 
     @ManyToOne
-    @JoinColumn(name = "customer_id")
+    @JoinColumn(name = "customer")
     private Customer customer;
 
     @ManyToOne
-    @JoinColumn(name = "plan_id")
+    @JoinColumn(name = "plan")
     private Plan plan;
 
     @Column(name = "current_cycle_start")
     private Instant currentCycleStart;
+
     @Column(name = "current_cycle_end")
     private Instant currentCycleEnd;
 

@@ -10,20 +10,25 @@ import java.util.UUID;
 @Getter
 @Setter
 public class Customer {
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "id")
+    @Column(nullable = false, updatable = false)
     private UUID id;
 
-    @Column(name = "name", nullable = false)
+    @Column(nullable = false)
     private String name;
 
-    @Column(name = "email", nullable = false)
+    @Column(nullable = false)
     private String email;
 
-    @ManyToOne
-    @JoinColumn(name = "tenant_id")
-    private Tenant tenant; // Null if it's a Platform customer (a Tenant). Populated if it's an end-user of a Tenant.
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "tenant", nullable = false)
+    private Tenant tenant; // Always populated. If PLATFORM, this is the Tenant itself. If ENDUSER, this is the Tenant they belong to.
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "type", nullable = false) // Added nullable = false here too for safety
+    private CustomerType type;
 
     public Customer() {}
 }

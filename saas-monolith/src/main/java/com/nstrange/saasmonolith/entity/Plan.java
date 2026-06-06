@@ -12,13 +12,16 @@ import java.util.UUID;
 @Setter
 @Table(name = "plan")
 public class Plan {
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "id")
+    @Column(nullable = false, updatable = false)
     private UUID id;
-    @Column(name = "name", nullable = false)
+
+    @Column(nullable = false)
     private String name;
-    @Column(name = "price", nullable = false)
+
+    @Column(nullable = false)
     private BigDecimal price;
 
     @Enumerated(EnumType.STRING)
@@ -29,7 +32,7 @@ public class Plan {
     private Boolean isArchived = false;
 
     @ManyToOne
-    @JoinColumn(name = "tenant_id")
+    @JoinColumn(name = "tenant")
     private Tenant tenant; // Null if it's a Platform plan. Populated if it's a Tenant's plan for their end-users.
 
     public Plan(){}

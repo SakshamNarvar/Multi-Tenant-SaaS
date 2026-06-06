@@ -9,6 +9,7 @@ import java.util.UUID;
 
 @Setter
 public class TenantResponse {
+
     @JsonProperty("id")
     private UUID id;
     @JsonProperty("name")
@@ -19,8 +20,8 @@ public class TenantResponse {
     private String country;
     @JsonProperty("timezone")
     private String timezone;
-    @JsonProperty("default_currency")
-    private String defaultCurrency;
+    @JsonProperty("currency")
+    private String currency;
     @JsonProperty("billing_address")
     private String billingAddress;
     @JsonProperty("contact_number")
@@ -35,6 +36,4 @@ public class TenantResponse {
     private TenantStatus status;
     @JsonProperty("onboarding_date")
     private Instant onboardingDate;
-    @JsonProperty("is_deleted")
-    private Boolean isDeleted;
 }

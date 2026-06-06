@@ -1,0 +1,9 @@
+spring.application.name=saas-monolith
+server.port=5432
+
+spring.datasource.driver-class-name=org.postgresql.Driver
+spring.datasource.url=jdbc:postgresql://localhost:5432/saas_monolith?createDatabaseIfNotExist=true
+spring.datasource.username={POSTGRES-USERNAME}
+spring.datasource.password={POSTGRES-PASSWORD}
+
+spring.jpa.hibernate.ddl-auto=update

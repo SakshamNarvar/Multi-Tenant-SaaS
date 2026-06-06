@@ -20,6 +20,6 @@ public class PlanRequest {
     public BillingCycle billingCycle;
 
 // Optional. If provided, this plan will be associated with the specified tenant. If null, it will be a platform-level plan.
-    @JsonProperty("tenant_id")
-    public UUID tenantId;
+    @JsonProperty("tenant")
+    public UUID tenant;
 }

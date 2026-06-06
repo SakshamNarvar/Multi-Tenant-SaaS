@@ -1,0 +1,54 @@
+package com.nstrange.saasmonolith.controller;
+
+import com.nstrange.saasmonolith.dto.AuthUserCreateRequest;
+import com.nstrange.saasmonolith.dto.AuthUserResponse;
+import com.nstrange.saasmonolith.dto.AuthUserUpdateRequest;
+import com.nstrange.saasmonolith.service.AuthUserService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/auth-users")
+public class AuthUserController {
+
+    private final AuthUserService authUserService;
+
+    public AuthUserController(AuthUserService authUserService) {
+        this.authUserService = authUserService;
+    }
+
+    @PostMapping
+    public ResponseEntity<AuthUserResponse> createAuthUser(@RequestBody AuthUserCreateRequest request) {
+        AuthUserResponse response = authUserService.createAuthUser(request);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<AuthUserResponse>> getAllAuthUsers() {
+        return ResponseEntity.ok(authUserService.getAllAuthUsers());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<AuthUserResponse> getAuthUser(@PathVariable UUID id) {
+        AuthUserResponse response = authUserService.getAuthUser(id);
+        if (response == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<AuthUserResponse> updateAuthUser(@PathVariable UUID id, @RequestBody AuthUserUpdateRequest request) {
+        AuthUserResponse response = authUserService.updateAuthUser(id, request);
+        return ResponseEntity.ok(response);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteAuthUser(@PathVariable UUID id) {
+        authUserService.deleteAuthUser(id);
+        return ResponseEntity.noContent().build();
+    }
+}

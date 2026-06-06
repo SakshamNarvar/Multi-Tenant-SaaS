@@ -14,8 +14,10 @@ import java.util.UUID;
 @Getter
 @Setter
 public class AuthUser {
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(nullable = false, updatable = false)
     private UUID id;
 
     @Column(unique = true, nullable = false)
