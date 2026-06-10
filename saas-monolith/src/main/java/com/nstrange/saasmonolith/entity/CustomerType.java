@@ -1,5 +1,5 @@
 package com.nstrange.saasmonolith.entity;
 
 public enum CustomerType {
-    PLATFORM,ENDUSER
+    PLATFORM_USER, END_USER
 }

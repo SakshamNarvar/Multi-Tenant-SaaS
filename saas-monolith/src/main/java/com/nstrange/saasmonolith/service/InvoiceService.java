@@ -10,11 +10,13 @@ import com.nstrange.saasmonolith.entity.Subscription;
 import com.nstrange.saasmonolith.repository.CustomerRepo;
 import com.nstrange.saasmonolith.repository.InvoiceRepo;
 import com.nstrange.saasmonolith.repository.SubscriptionRepo;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 @Service
 public class InvoiceService {
 
@@ -30,32 +32,39 @@ public class InvoiceService {
 
     public InvoiceResponse createInvoice(InvoiceCreateRequest request) {
         Invoice invoice = new Invoice();
-
-        if (request.getCustomerId() != null) {
-            Customer customer = customerRepo.findById(request.getCustomerId())
+        log.info("Checking if customer and subscription exists.");
+        if (request.getCustomer() != null) {
+            Customer customer = customerRepo.findById(request.getCustomer())
                     .orElseThrow(() -> new IllegalArgumentException("Customer not found"));
             invoice.setCustomer(customer);
         }
-
-        if (request.getSubscriptionId() != null) {
-            Subscription subscription = subscriptionRepo.findById(request.getSubscriptionId())
+        log.info("Valid customer exists.");
+        if (request.getSubscription() != null) {
+            Subscription subscription = subscriptionRepo.findById(request.getSubscription())
                     .orElseThrow(() -> new IllegalArgumentException("Subscription not found"));
             invoice.setSubscription(subscription);
         }
+        log.info("Valid subscription exists.");
 
         invoice.setAmountDue(request.getAmountDue());
+        log.info("Set amount due as {}", request.getAmountDue());
         invoice.setAmountPaid(request.getAmountPaid());
+        log.info("Set amount paid as {}", request.getAmountPaid());
         invoice.setCurrency(request.getCurrency());
-        if (request.getStatus() != null) {
-            invoice.setStatus(request.getStatus());
-        } else {
-            invoice.setStatus(InvoiceStatus.DRAFT);
-        }
+        log.info("Set currency as {}", request.getCurrency());
+        invoice.setStatus(request.getStatus());
+        log.info("Set status as {}", request.getStatus());
         invoice.setDueDate(request.getDueDate());
+        log.info("Set due date as {}", request.getDueDate());
         invoice.setPaidAt(request.getPaidAt());
+        log.info("Set paid at as {}", request.getPaidAt());
         invoice.setInvoicePdfUrl(request.getInvoicePdfUrl());
+        log.info("Set invoice PDF URL as {}", request.getInvoicePdfUrl());
 
         Invoice savedInvoice = invoiceRepo.save(invoice);
+        log.info("Invoice created with ID: {}", savedInvoice.getId());
+
+
         return mapToResponse(savedInvoice);
     }
 

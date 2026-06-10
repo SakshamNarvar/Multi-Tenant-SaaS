@@ -10,11 +10,13 @@ import java.util.UUID;
 
 @Getter
 public class PaymentCreateRequest {
-    @JsonProperty("invoice_id")
-    private UUID invoiceId;
+    @JsonProperty("invoice")
+    private UUID invoice;
 
+    @JsonProperty("amount")
     private BigDecimal amount;
 
+    @JsonProperty("currency")
     private String currency;
 
     @JsonProperty("payment_method")
@@ -23,6 +25,7 @@ public class PaymentCreateRequest {
     @JsonProperty("external_transaction_id")
     private String externalTransactionId;
 
+    @JsonProperty("status")
     private PaymentStatus status;
 
     @JsonProperty("processed_at")

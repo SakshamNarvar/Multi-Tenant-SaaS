@@ -1,5 +1,5 @@
 spring.application.name=saas-monolith
-server.port=5432
+server.port=8080
 
 spring.datasource.driver-class-name=org.postgresql.Driver
 spring.datasource.url=jdbc:postgresql://localhost:5432/saas_monolith?createDatabaseIfNotExist=true

@@ -4,12 +4,14 @@ import com.nstrange.saasmonolith.dto.SubscriptionCreateRequest;
 import com.nstrange.saasmonolith.dto.SubscriptionResponse;
 import com.nstrange.saasmonolith.dto.SubscriptionUpdateRequest;
 import com.nstrange.saasmonolith.service.SubscriptionService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 @RestController
 public class SubscriptionController {
 
@@ -21,16 +23,17 @@ public class SubscriptionController {
 
     @PostMapping("/subscription/v1/create")
     public ResponseEntity<SubscriptionResponse> createSubscription(@RequestBody SubscriptionCreateRequest request) {
+        log.info("Received request to create subscription");
         SubscriptionResponse response = subscriptionService.createSubscription(request);
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/subscriptions")
+    @GetMapping("/subscriptions/v1/")
     public ResponseEntity<List<SubscriptionResponse>> getAllSubscriptions() {
         return ResponseEntity.ok(subscriptionService.getAllSubscriptions());
     }
 
-    @GetMapping("/subscriptions/{id}")
+    @GetMapping("/subscriptions/v1/{id}")
     public ResponseEntity<SubscriptionResponse> getSubscription(@PathVariable UUID id) {
         SubscriptionResponse response = subscriptionService.getSubscription(id);
         if (response == null) {
@@ -39,13 +42,13 @@ public class SubscriptionController {
         return ResponseEntity.ok(response);
     }
 
-    @PatchMapping("/subscriptions/{id}")
+    @PatchMapping("/subscriptions/v1/{id}")
     public ResponseEntity<SubscriptionResponse> updateSubscription(@PathVariable UUID id, @RequestBody SubscriptionUpdateRequest request) {
         SubscriptionResponse response = subscriptionService.updateSubscription(id, request);
         return ResponseEntity.ok(response);
     }
 
-    @DeleteMapping("/subscriptions/{id}")
+    @DeleteMapping("/subscriptions/v1/{id}")
     public ResponseEntity<Void> deleteSubscription(@PathVariable UUID id) {
         subscriptionService.deleteSubscription(id);
         return ResponseEntity.noContent().build();

@@ -5,7 +5,6 @@ import com.nstrange.saasmonolith.service.TenantService;
 import com.nstrange.saasmonolith.service.AuthUserServiceImpl;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,12 +16,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 @RestController
 public class TenantController {
 
-    @Autowired
-    private AuthUserServiceImpl userDetailsService;
-    @Autowired
-    private TenantService tenantService;
-    @Autowired
-    private ObjectMapper objectMapper;
+    private final AuthUserServiceImpl userDetailsService;
+    private final TenantService tenantService;
+    private final ObjectMapper objectMapper;
+
+    public TenantController(AuthUserServiceImpl userDetailsService, TenantService tenantService, ObjectMapper objectMapper) {
+        this.userDetailsService = userDetailsService;
+        this.tenantService = tenantService;
+        this.objectMapper = objectMapper;
+    }
 
     @PostMapping("/tenant/v1/tenant-signup")
     public ResponseEntity<TenantResponse> tenantSignup(@RequestBody @Valid TenantCreateRequest tenantDto) {

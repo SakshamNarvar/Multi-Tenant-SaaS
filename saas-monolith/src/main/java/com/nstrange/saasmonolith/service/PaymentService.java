@@ -8,11 +8,13 @@ import com.nstrange.saasmonolith.entity.Payment;
 import com.nstrange.saasmonolith.entity.PaymentStatus;
 import com.nstrange.saasmonolith.repository.InvoiceRepo;
 import com.nstrange.saasmonolith.repository.PaymentRepo;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 @Service
 public class PaymentService {
 
@@ -27,24 +29,30 @@ public class PaymentService {
     public PaymentResponse createPayment(PaymentCreateRequest request) {
         Payment payment = new Payment();
 
-        if (request.getInvoiceId() != null) {
-            Invoice invoice = invoiceRepo.findById(request.getInvoiceId())
+        log.info("Checking if invoice exists.");
+        if (request.getInvoice() != null) {
+            Invoice invoice = invoiceRepo.findById(request.getInvoice())
                     .orElseThrow(() -> new IllegalArgumentException("Invoice not found"));
             payment.setInvoice(invoice);
         }
-
+        log.info("Valid invoice exists.");
+        log.info("Creating payment request with following details:");
+        log.info("Invoice id: {}", request.getInvoice());
         payment.setAmount(request.getAmount());
+        log.info("Set amount as {}", request.getAmount());
         payment.setCurrency(request.getCurrency());
+        log.info("Set currency as {}", request.getCurrency());
         payment.setPaymentMethod(request.getPaymentMethod());
+        log.info("Set payment method as {}", request.getPaymentMethod());
         payment.setExternalTransactionId(request.getExternalTransactionId());
+        log.info("Set external transaction id as {}", request.getExternalTransactionId());
         payment.setProcessedAt(request.getProcessedAt());
-        if (request.getStatus() != null) {
-            payment.setStatus(request.getStatus());
-        } else {
-            payment.setStatus(PaymentStatus.PENDING);
-        }
+        log.info("Set processed at as {}", request.getProcessedAt());
+        payment.setStatus(PaymentStatus.PENDING);
+        log.info("Set status as {}", PaymentStatus.PENDING);
 
         Payment savedPayment = paymentRepo.save(payment);
+        log.info("Payment request created with id: {}", savedPayment.getId());
         return mapToResponse(savedPayment);
     }
 
@@ -106,7 +114,7 @@ public class PaymentService {
         PaymentResponse response = new PaymentResponse();
         response.setId(payment.getId());
         if (payment.getInvoice() != null) {
-            response.setInvoiceId(payment.getInvoice().getId());
+            response.setInvoice(payment.getInvoice().getId());
         }
         response.setAmount(payment.getAmount());
         response.setCurrency(payment.getCurrency());

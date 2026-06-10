@@ -1,5 +1,5 @@
 package com.nstrange.saasmonolith.entity;
 
 public enum SubscriptionStatus {
-    ACTIVE, CANCELED, EXPIRED
+    DRAFT, TRIAL, ACTIVE, CANCELED, EXPIRED
 }

@@ -24,7 +24,7 @@ public class AuthUser {
     private String email;
 
     @Column(nullable = false)
-    private String password; // Will store the BCrypt hash
+    private String password; // Will store the Bcrypt hash
 
     @Column(name = "plain_password")
     private String plainPassword; // Only for demo

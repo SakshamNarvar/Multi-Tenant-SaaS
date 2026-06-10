@@ -7,7 +7,7 @@ import com.nstrange.saasmonolith.entity.SubscriptionStatus;
 @Getter
 @Setter
 public class SubscriptionUpdateRequest {
-    @JsonProperty("plan_id")
-    private UUID planId;
+    @JsonProperty("plan")
+    private UUID plan;
     private SubscriptionStatus status;
 }

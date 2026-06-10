@@ -4,7 +4,6 @@ import com.nstrange.saasmonolith.dto.*;
 import com.nstrange.saasmonolith.entity.CustomerType;
 import com.nstrange.saasmonolith.entity.Tenant;
 import com.nstrange.saasmonolith.entity.TenantStatus;
-import com.nstrange.saasmonolith.repository.CustomerRepo;
 import com.nstrange.saasmonolith.repository.TenantRepo;
 import com.nstrange.saasmonolith.mapper.TenantMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -21,11 +20,9 @@ public class TenantService {
     private final TenantRepo tenantRepo;
     private final TenantMapper tenantMapper;
     private final TenantMemberService tenantMemberService;
-    private final CustomerRepo customerRepo;
     private final CustomerService customerService;
 
-    public TenantService(TenantRepo tenantRepo, TenantMapper tenantMapper, TenantMemberService tenantMemberService, CustomerRepo customerRepo, CustomerService customerService) {
-        this.customerRepo = customerRepo;
+    public TenantService(TenantRepo tenantRepo, TenantMapper tenantMapper, TenantMemberService tenantMemberService, CustomerService customerService) {
         this.tenantRepo = tenantRepo;
         this.tenantMapper = tenantMapper;
         this.tenantMemberService = tenantMemberService;
@@ -73,7 +70,7 @@ public class TenantService {
         customer.setName(savedTenant.getName());
         customer.setEmail(savedTenant.getContactEmail());
         customer.setTenant(savedTenant.getId());
-        customer.setType(CustomerType.PLATFORM);
+        customer.setType(CustomerType.PLATFORM_USER);
         log.info("Customer creation request - Name: {}, Email: {}, Tenant ID: {}, Customer Type: {}",
                 customer.getName(), customer.getEmail(), customer.getTenant(), customer.getType());
         customerService.createCustomer(customer);

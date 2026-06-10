@@ -1,56 +1,93 @@
 package com.nstrange.saasmonolith.service;
 
+import com.nstrange.saasmonolith.dto.InvoiceCreateRequest;
 import com.nstrange.saasmonolith.dto.SubscriptionCreateRequest;
 import com.nstrange.saasmonolith.dto.SubscriptionResponse;
 import com.nstrange.saasmonolith.dto.SubscriptionUpdateRequest;
-import com.nstrange.saasmonolith.entity.Subscription;
-import com.nstrange.saasmonolith.entity.SubscriptionStatus;
+import com.nstrange.saasmonolith.entity.*;
 import com.nstrange.saasmonolith.repository.SubscriptionRepo;
 import com.nstrange.saasmonolith.repository.CustomerRepo;
 import com.nstrange.saasmonolith.repository.PlanRepo;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import com.nstrange.saasmonolith.entity.BillingCycle;
-import com.nstrange.saasmonolith.entity.Plan;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.UUID;
 
+@Slf4j
 @Service
 public class SubscriptionService {
 
     private final SubscriptionRepo subscriptionRepo;
     private final CustomerRepo customerRepo;
     private final PlanRepo planRepo;
+    private final InvoiceService invoiceService;
 
-    public SubscriptionService(SubscriptionRepo subscriptionRepo, CustomerRepo customerRepo, PlanRepo planRepo) {
+    public SubscriptionService(SubscriptionRepo subscriptionRepo, CustomerRepo customerRepo, PlanRepo planRepo, InvoiceService invoiceService) {
         this.subscriptionRepo = subscriptionRepo;
         this.customerRepo = customerRepo;
         this.planRepo = planRepo;
+        this.invoiceService = invoiceService;
     }
 
     public SubscriptionResponse createSubscription(SubscriptionCreateRequest request) {
-        Plan plan = planRepo.findById(request.getPlan_id())
-                .orElseThrow(() -> new IllegalArgumentException("Plan not found"));
+        log.info("Checking if plan and customer exists.");
+        if (!planRepo.existsById(request.getPlan())) {
+            throw new IllegalArgumentException("Plan does not exists.");
+        }
+        log.info("Valid plan exists.");
+        if (!customerRepo.existsById(request.getCustomer())) {
+            throw new IllegalArgumentException("Customer does not exist.");
+        }
+        log.info("Valid customer exists.");
 
+        Plan plan = planRepo.findById(request.getPlan()).orElseThrow(() -> new IllegalArgumentException("Plan not found"));
+        Customer customer = customerRepo.findById(request.getCustomer()).orElseThrow(() -> new IllegalArgumentException("Customer not found"));
+
+        log.info("Creating subscription with following details:");
         Subscription subscription = new Subscription();
-        subscription.setCustomer(customerRepo.getReferenceById(request.getTenant_id()));
+        subscription.setCustomer(customer);
+        log.info("Set customer as {}", customer.getName());
         subscription.setPlan(plan);
+        log.info("Set plan with name: {}, and price: {}", plan.getName(), plan.getPrice());
 
         Instant startDate = Instant.now();
         subscription.setCurrentCycleStart(startDate);
+        log.info("Set current cycle start as {}", startDate);
 
         if (plan.getBillingCycle() == BillingCycle.MONTHLY) {
             subscription.setCurrentCycleEnd(startDate.plus(30, ChronoUnit.DAYS));
         } else if (plan.getBillingCycle() == BillingCycle.YEARLY) {
             subscription.setCurrentCycleEnd(startDate.plus(365, ChronoUnit.DAYS));
         }
+        log.info("Set current cycle end as {}", subscription.getCurrentCycleEnd());
 
-        subscription.setStatus(SubscriptionStatus.ACTIVE);
+        subscription.setStatus(SubscriptionStatus.DRAFT);
+        log.info("Set subscription status as DRAFT");
 
-        subscription = subscriptionRepo.save(subscription);
+        subscriptionRepo.save(subscription);
+        log.info("Draft subscription created.");
+
+        // Create an invoice for the first billing cycle
+        log.info("Creating invoice for the first billing cycle.");
+
+        InvoiceCreateRequest invoiceRequest = new InvoiceCreateRequest();
+        invoiceRequest.setCustomer(customer.getId());
+        invoiceRequest.setSubscription(subscription.getId());
+        invoiceRequest.setAmountDue(null);
+//        invoiceRequest.setAmountPaid(0);
+        invoiceRequest.setCurrency(customer.getTenant().getCurrency());
+        invoiceRequest.setStatus(InvoiceStatus.DRAFT);
+//        invoiceRequest.setDueDate(null);
+//        invoiceRequest.setPaidAt(null);
+//        invoiceRequest.setInvoicePdfUrl(null);
+
+        invoiceService.createInvoice(invoiceRequest);
+
+
         return mapToResponse(subscription);
     }
 
@@ -71,8 +108,8 @@ public class SubscriptionService {
         Subscription subscription = subscriptionRepo.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Subscription not found"));
 
-        if (request.getPlanId() != null) {
-            Plan plan = planRepo.findById(request.getPlanId())
+        if (request.getPlan() != null) {
+            Plan plan = planRepo.findById(request.getPlan())
                     .orElseThrow(() -> new IllegalArgumentException("Plan not found"));
             subscription.setPlan(plan);
         }
@@ -93,10 +130,10 @@ public class SubscriptionService {
         SubscriptionResponse response = new SubscriptionResponse();
         response.setId(subscription.getId());
         if (subscription.getCustomer() != null) {
-            response.setCustomerId(subscription.getCustomer().getId());
+            response.setCustomer(subscription.getCustomer().getId());
         }
         if (subscription.getPlan() != null) {
-            response.setPlanId(subscription.getPlan().getId());
+            response.setPlan(subscription.getPlan().getId());
         }
         response.setCurrentCycleStart(subscription.getCurrentCycleStart());
         response.setCurrentCycleEnd(subscription.getCurrentCycleEnd());

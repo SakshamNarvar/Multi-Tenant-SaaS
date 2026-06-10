@@ -3,7 +3,6 @@ package com.nstrange.saasmonolith.controller;
 import com.nstrange.saasmonolith.dto.PlanRequest;
 import com.nstrange.saasmonolith.dto.PlanResponse;
 import com.nstrange.saasmonolith.service.PlanService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,7 +15,6 @@ public class PlanController {
 
     private final PlanService planService;
 
-    @Autowired
     public PlanController(PlanService planService) {
         this.planService = planService;
     }

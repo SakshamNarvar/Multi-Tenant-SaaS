@@ -3,18 +3,20 @@ package com.nstrange.saasmonolith.dto;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.nstrange.saasmonolith.entity.InvoiceStatus;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
 @Getter
+@Setter
 public class InvoiceCreateRequest {
-    @JsonProperty("customer_id")
-    private UUID customerId;
+    @JsonProperty("customer")
+    private UUID customer;
 
-    @JsonProperty("subscription_id")
-    private UUID subscriptionId;
+    @JsonProperty("subscription")
+    private UUID subscription;
 
     @JsonProperty("amount_due")
     private BigDecimal amountDue;
@@ -25,6 +27,7 @@ public class InvoiceCreateRequest {
     @JsonProperty("currency")
     private String currency;
 
+    @JsonProperty("status")
     private InvoiceStatus status;
 
     @JsonProperty("due_date")

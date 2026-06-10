@@ -24,7 +24,7 @@ public class Customer {
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "tenant", nullable = false)
-    private Tenant tenant; // Always populated. If PLATFORM, this is the Tenant itself. If ENDUSER, this is the Tenant they belong to.
+    private Tenant tenant; // Always populated. If PLATFORM_USER, this is the Tenant itself. If END_USER, this is the Tenant they belong to.
 
     @Enumerated(EnumType.STRING)
     @Column(name = "type", nullable = false) // Added nullable = false here too for safety
