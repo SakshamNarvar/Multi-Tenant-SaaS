@@ -45,4 +45,7 @@ public class Invoice {
 
     @Column(name = "invoice_pdf_url")
     private String invoicePdfUrl;
+
+    @Column(name = "attempt_count")
+    private Integer attemptCount;
 }

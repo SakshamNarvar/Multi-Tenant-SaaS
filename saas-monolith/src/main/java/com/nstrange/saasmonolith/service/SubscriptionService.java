@@ -77,16 +77,15 @@ public class SubscriptionService {
         InvoiceCreateRequest invoiceRequest = new InvoiceCreateRequest();
         invoiceRequest.setCustomer(customer.getId());
         invoiceRequest.setSubscription(subscription.getId());
-        invoiceRequest.setAmountDue(null);
+        invoiceRequest.setAmountDue(plan.getPrice());
 //        invoiceRequest.setAmountPaid(0);
         invoiceRequest.setCurrency(customer.getTenant().getCurrency());
-        invoiceRequest.setStatus(InvoiceStatus.DRAFT);
-//        invoiceRequest.setDueDate(null);
+//        invoiceRequest.setStatus(InvoiceStatus.DRAFT);
+        invoiceRequest.setDueDate(subscription.getCurrentCycleStart().plus(7, ChronoUnit.DAYS));
 //        invoiceRequest.setPaidAt(null);
 //        invoiceRequest.setInvoicePdfUrl(null);
 
-        invoiceService.createInvoice(invoiceRequest);
-
+        invoiceService.createFirstInvoice(invoiceRequest);
 
         return mapToResponse(subscription);
     }

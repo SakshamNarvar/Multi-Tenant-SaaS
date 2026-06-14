@@ -25,10 +25,29 @@ public class PlanController {
         return ResponseEntity.ok(response);
     }
 
+    @PostMapping("/tenant")
+    public ResponseEntity<PlanResponse> createTenantPlan(@RequestHeader("X-Tenant-ID") UUID tenantId, @RequestBody PlanRequest request) {
+        PlanResponse response = planService.createTenantPlan(tenantId, request);
+        return ResponseEntity.ok(response);
+    }
+
+    // only for developer
     @GetMapping
     public ResponseEntity<List<PlanResponse>> getAllPlans() {
         List<PlanResponse> plans = planService.getAllPlans();
         return ResponseEntity.ok(plans);
+    }
+
+    @GetMapping("/tenant")
+    public ResponseEntity<List<PlanResponse>> getTenantPlans(@RequestHeader("X-Tenant-ID") UUID tenantId) {
+        List<PlanResponse> plans = planService.getTenantPlans(tenantId);
+        return ResponseEntity.ok(plans);
+    }
+
+    @GetMapping("/tenant/{planId}")
+    public ResponseEntity<PlanResponse> getTenantPlanById(@RequestHeader("X-Tenant-ID") UUID tenantId, @PathVariable UUID planId) {
+        PlanResponse plan = planService.getTenantPlanById(tenantId, planId);
+        return ResponseEntity.ok(plan);
     }
 
     @GetMapping("/{planId}")

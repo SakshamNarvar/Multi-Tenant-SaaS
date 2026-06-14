@@ -47,12 +47,14 @@ public class TenantController {
         return ResponseEntity.ok(response);
     }
 
+    // only for developer
     @GetMapping("/tenant/v1")
     public ResponseEntity<List<TenantResponse>> getAllTenants() {
         log.info("Received request to get all tenants");
         return ResponseEntity.ok(tenantService.getAllTenants());
     }
 
+    // only for developer
     @DeleteMapping("/tenant/v1/{tenantId}")
     public ResponseEntity<Void> deleteTenant(@PathVariable UUID tenantId) {
         log.info("Received request to delete tenant ID: {}", tenantId);

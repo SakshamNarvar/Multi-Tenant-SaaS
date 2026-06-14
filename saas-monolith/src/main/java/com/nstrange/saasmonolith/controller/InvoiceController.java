@@ -22,7 +22,7 @@ public class InvoiceController {
 
     @PostMapping
     public ResponseEntity<InvoiceResponse> createInvoice(@RequestBody InvoiceCreateRequest request) {
-        InvoiceResponse response = invoiceService.createInvoice(request);
+        InvoiceResponse response = invoiceService.createFirstInvoice(request);
         return ResponseEntity.ok(response);
     }
 

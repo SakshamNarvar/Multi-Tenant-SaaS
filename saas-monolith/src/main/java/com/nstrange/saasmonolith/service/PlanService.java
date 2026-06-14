@@ -5,6 +5,7 @@ import com.nstrange.saasmonolith.dto.PlanResponse;
 import com.nstrange.saasmonolith.entity.Plan;
 import com.nstrange.saasmonolith.mapper.PlanMapper;
 import com.nstrange.saasmonolith.repository.PlanRepo;
+import com.nstrange.saasmonolith.repository.TenantRepo;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,10 +16,12 @@ public class PlanService {
 
     private final PlanRepo planRepo;
     private final PlanMapper planMapper;
+    private final TenantRepo tenantRepo;
 
-    public PlanService(PlanRepo planRepo, PlanMapper planMapper) {
+    public PlanService(PlanRepo planRepo, PlanMapper planMapper, TenantRepo tenantRepo) {
         this.planRepo = planRepo;
         this.planMapper = planMapper;
+        this.tenantRepo = tenantRepo;
     }
 
     public PlanResponse createPlan(PlanRequest request) {
@@ -27,8 +30,33 @@ public class PlanService {
         return planMapper.toResponse(savedPlan);
     }
 
+    public PlanResponse createTenantPlan(UUID tenantId, PlanRequest request) {
+        Plan plan = planMapper.toEntity(request);
+        plan.setTenant(tenantRepo.findById(tenantId).orElseThrow(() -> new RuntimeException("Tenant not found")));
+        Plan savedPlan = planRepo.save(plan);
+        return planMapper.toResponse(savedPlan);
+    }
+
+    public List<PlanResponse> getTenantPlans(UUID tenantId) {
+        List<Plan> plans = planRepo.findByTenant(tenantRepo.findById(tenantId).orElseThrow(() -> new RuntimeException("Tenant not found")));
+        return plans.stream().map(plan -> {
+            PlanResponse response = new PlanResponse();
+            response.id = plan.getId();
+            response.name = plan.getName();
+            response.price = plan.getPrice();
+            response.billingCycle = plan.getBillingCycle();
+            response.isArchived = plan.getIsArchived();
+            return response;
+        }).toList();
+    }
+
     public PlanResponse getPlan(UUID planId) {
         Plan plan = planRepo.findById(planId).orElseThrow(() -> new RuntimeException("Plan not found"));
+        return planMapper.toResponse(plan);
+    }
+
+    public PlanResponse getTenantPlanById(UUID tenantId, UUID planId) {
+        Plan plan = planRepo.findPlanByTenantAndId(tenantRepo.findById(tenantId).orElseThrow(() -> new RuntimeException("Tenant not found")), planId);
         return planMapper.toResponse(plan);
     }
 
