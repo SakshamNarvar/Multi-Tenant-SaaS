@@ -13,11 +13,11 @@ public class PaymentCreateRequest {
     @JsonProperty("invoice")
     private UUID invoice;
 
-    @JsonProperty("amount")
-    private BigDecimal amount;
+//    @JsonProperty("amount")
+//    private BigDecimal amount;
 
-    @JsonProperty("currency")
-    private String currency;
+//    @JsonProperty("currency")
+//    private String currency;
 
     @JsonProperty("payment_method")
     private String paymentMethod;
@@ -25,10 +25,10 @@ public class PaymentCreateRequest {
     @JsonProperty("external_transaction_id")
     private String externalTransactionId;
 
-    @JsonProperty("status")
-    private PaymentStatus status;
+//    @JsonProperty("status")
+//    private PaymentStatus status;
 
-    @JsonProperty("processed_at")
-    private Instant processedAt;
+//    @JsonProperty("processed_at")
+//    private Instant processedAt;
 }
 

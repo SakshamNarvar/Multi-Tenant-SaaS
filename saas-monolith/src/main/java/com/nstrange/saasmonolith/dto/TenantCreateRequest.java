@@ -3,7 +3,7 @@ package com.nstrange.saasmonolith.dto;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
-import lombok.Setter;
+//import lombok.Setter;
 
 @Getter
 public class TenantCreateRequest {

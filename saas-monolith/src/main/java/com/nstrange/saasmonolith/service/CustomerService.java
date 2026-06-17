@@ -1,8 +1,8 @@
 package com.nstrange.saasmonolith.service;
 
-import com.nstrange.saasmonolith.dto.CustomerCreateRequest;
+import com.nstrange.saasmonolith.dto.CustomerRequest;
 import com.nstrange.saasmonolith.dto.CustomerResponse;
-import com.nstrange.saasmonolith.dto.CustomerUpdateRequest;
+//import com.nstrange.saasmonolith.dto.CustomerUpdateRequest;
 import com.nstrange.saasmonolith.entity.Customer;
 import com.nstrange.saasmonolith.entity.CustomerType;
 import com.nstrange.saasmonolith.entity.Tenant;
@@ -26,7 +26,7 @@ public class CustomerService {
         this.tenantRepo = tenantRepo;
     }
 
-    public CustomerResponse createCustomer(CustomerCreateRequest request) {
+    public CustomerResponse createCustomer(CustomerRequest request) {
         Customer customer = new Customer();
         customer.setName(request.getName());
         customer.setEmail(request.getEmail());
@@ -51,13 +51,19 @@ public class CustomerService {
                 .toList();
     }
 
+    public List<CustomerResponse> getCustomersByTenant(UUID tenantId) {
+        return customerRepo.findCustomersByTenant_Id(tenantId).stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
     public CustomerResponse getCustomer(UUID id) {
         return customerRepo.findById(id)
                 .map(this::mapToResponse)
                 .orElse(null);
     }
 
-    public CustomerResponse updateCustomer(UUID id, CustomerUpdateRequest request) {
+    public CustomerResponse updateCustomer(UUID id, CustomerRequest request) {
         Customer customer = customerRepo.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Customer not found"));
 

@@ -9,5 +9,6 @@ import com.nstrange.saasmonolith.entity.SubscriptionStatus;
 public class SubscriptionUpdateRequest {
     @JsonProperty("plan")
     private UUID plan;
+    @JsonProperty("status")
     private SubscriptionStatus status;
 }

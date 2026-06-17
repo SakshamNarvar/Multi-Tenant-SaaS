@@ -11,6 +11,7 @@ import java.util.UUID;
 @Entity
 @Getter
 @Setter
+@Table(name = "invoice")
 public class Invoice {
 
     @Id
@@ -32,9 +33,11 @@ public class Invoice {
     @Column(name = "amount_paid")
     private BigDecimal amountPaid;
 
+    @Column(name = "currency")
     private String currency;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "status")
     private InvoiceStatus status;
 
     @Column(name = "due_date")

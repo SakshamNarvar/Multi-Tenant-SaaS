@@ -10,15 +10,20 @@ import java.util.UUID;
 @Getter
 @Setter
 public class CustomerResponse {
+
+    @JsonProperty("id")
     private UUID id;
 
+    @JsonProperty("name")
     private String name;
 
+    @JsonProperty("email")
     private String email;
 
     @JsonProperty("tenant")
     private UUID tenant;
 
+    @JsonProperty("type")
     private CustomerType type;
 }
 

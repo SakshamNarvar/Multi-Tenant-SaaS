@@ -12,13 +12,14 @@ import java.util.UUID;
 @Getter
 @Setter
 public class InvoiceResponse {
+    @JsonProperty("id")
     private UUID id;
 
-    @JsonProperty("customer_id")
-    private UUID customerId;
+    @JsonProperty("customer")
+    private UUID customer;
 
-    @JsonProperty("subscription_id")
-    private UUID subscriptionId;
+    @JsonProperty("subscription")
+    private UUID subscription;
 
     @JsonProperty("amount_due")
     private BigDecimal amountDue;
@@ -26,8 +27,10 @@ public class InvoiceResponse {
     @JsonProperty("amount_paid")
     private BigDecimal amountPaid;
 
+    @JsonProperty("currency")
     private String currency;
 
+    @JsonProperty("status")
     private InvoiceStatus status;
 
     @JsonProperty("due_date")
@@ -38,5 +41,8 @@ public class InvoiceResponse {
 
     @JsonProperty("invoice_pdf_url")
     private String invoicePdfUrl;
+
+    @JsonProperty("attempt_count")
+    private Integer attemptCount;
 }
 

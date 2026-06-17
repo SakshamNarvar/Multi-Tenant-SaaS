@@ -1,8 +1,8 @@
 package com.nstrange.saasmonolith.service;
 
-import com.nstrange.saasmonolith.dto.AuthUserCreateRequest;
+//import com.nstrange.saasmonolith.dto.AuthUserCreateRequest;
 import com.nstrange.saasmonolith.dto.AuthUserResponse;
-import com.nstrange.saasmonolith.dto.AuthUserUpdateRequest;
+import com.nstrange.saasmonolith.dto.AuthUserRequest;
 import com.nstrange.saasmonolith.entity.AuthUser;
 import com.nstrange.saasmonolith.repository.AuthUserRepo;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -22,7 +22,7 @@ public class AuthUserService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    public AuthUserResponse createAuthUser(AuthUserCreateRequest request) {
+    public AuthUserResponse createAuthUser(AuthUserRequest request) {
         if (request.getEmail() == null || request.getEmail().isBlank()) {
             throw new IllegalArgumentException("Email is required");
         }
@@ -54,7 +54,7 @@ public class AuthUserService {
                 .orElse(null);
     }
 
-    public AuthUserResponse updateAuthUser(UUID id, AuthUserUpdateRequest request) {
+    public AuthUserResponse updateAuthUser(UUID id, AuthUserRequest request) {
         AuthUser authUser = authUserRepo.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Auth user not found"));
 

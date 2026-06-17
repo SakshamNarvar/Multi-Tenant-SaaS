@@ -1,8 +1,8 @@
 package com.nstrange.saasmonolith.controller;
 
-import com.nstrange.saasmonolith.dto.CustomerCreateRequest;
+import com.nstrange.saasmonolith.dto.CustomerRequest;
 import com.nstrange.saasmonolith.dto.CustomerResponse;
-import com.nstrange.saasmonolith.dto.CustomerUpdateRequest;
+//import com.nstrange.saasmonolith.dto.CustomerUpdateRequest;
 import com.nstrange.saasmonolith.service.CustomerService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/customers")
+@RequestMapping("/customer")
 public class CustomerController {
 
     private final CustomerService customerService;
@@ -21,14 +21,20 @@ public class CustomerController {
     }
 
     @PostMapping
-    public ResponseEntity<CustomerResponse> createCustomer(@RequestBody CustomerCreateRequest request) {
+    public ResponseEntity<CustomerResponse> createCustomer(@RequestBody CustomerRequest request) {
         CustomerResponse response = customerService.createCustomer(request);
         return ResponseEntity.ok(response);
     }
 
+    // only for testing purposes, in production this should be limited to admin users
     @GetMapping
     public ResponseEntity<List<CustomerResponse>> getAllCustomers() {
         return ResponseEntity.ok(customerService.getAllCustomers());
+    }
+
+    @GetMapping("/tenant")
+    public ResponseEntity<List<CustomerResponse>> getCustomersByTenant(@RequestParam UUID tenantId) {
+        return ResponseEntity.ok(customerService.getCustomersByTenant(tenantId));
     }
 
     @GetMapping("/{id}")
@@ -41,7 +47,7 @@ public class CustomerController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<CustomerResponse> updateCustomer(@PathVariable UUID id, @RequestBody CustomerUpdateRequest request) {
+    public ResponseEntity<CustomerResponse> updateCustomer(@PathVariable UUID id, @RequestBody CustomerRequest request) {
         CustomerResponse response = customerService.updateCustomer(id, request);
         return ResponseEntity.ok(response);
     }

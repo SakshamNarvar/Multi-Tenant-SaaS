@@ -1,8 +1,8 @@
 package com.nstrange.saasmonolith.controller;
 
-import com.nstrange.saasmonolith.dto.AuthUserCreateRequest;
+//import com.nstrange.saasmonolith.dto.AuthUserCreateRequest;
 import com.nstrange.saasmonolith.dto.AuthUserResponse;
-import com.nstrange.saasmonolith.dto.AuthUserUpdateRequest;
+import com.nstrange.saasmonolith.dto.AuthUserRequest;
 import com.nstrange.saasmonolith.service.AuthUserService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,7 +21,7 @@ public class AuthUserController {
     }
 
     @PostMapping
-    public ResponseEntity<AuthUserResponse> createAuthUser(@RequestBody AuthUserCreateRequest request) {
+    public ResponseEntity<AuthUserResponse> createAuthUser(@RequestBody AuthUserRequest request) {
         AuthUserResponse response = authUserService.createAuthUser(request);
         return ResponseEntity.ok(response);
     }
@@ -41,7 +41,7 @@ public class AuthUserController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<AuthUserResponse> updateAuthUser(@PathVariable UUID id, @RequestBody AuthUserUpdateRequest request) {
+    public ResponseEntity<AuthUserResponse> updateAuthUser(@PathVariable UUID id, @RequestBody AuthUserRequest request) {
         AuthUserResponse response = authUserService.updateAuthUser(id, request);
         return ResponseEntity.ok(response);
     }

@@ -9,7 +9,11 @@ import java.util.UUID;
 @Getter
 @Setter
 public class AuthUserResponse {
+
+    @JsonProperty("id")
     private UUID id;
+
+    @JsonProperty("email")
     private String email;
 
     @JsonProperty("plain_password")

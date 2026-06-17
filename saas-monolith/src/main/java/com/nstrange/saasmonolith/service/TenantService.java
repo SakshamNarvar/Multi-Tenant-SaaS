@@ -65,7 +65,7 @@ public class TenantService {
 
         // Auto-create Customer for the new tenant
         log.info("Creating platform-level Customer profile for tenant name: {}, ID: {}", savedTenant.getName(), savedTenant.getId());
-        CustomerCreateRequest customer = new CustomerCreateRequest();
+        CustomerRequest customer = new CustomerRequest();
 
         customer.setName(savedTenant.getName());
         customer.setEmail(savedTenant.getContactEmail());

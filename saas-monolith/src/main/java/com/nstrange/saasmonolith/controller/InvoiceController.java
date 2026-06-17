@@ -1,8 +1,9 @@
 package com.nstrange.saasmonolith.controller;
 
-import com.nstrange.saasmonolith.dto.InvoiceCreateRequest;
+import com.nstrange.saasmonolith.dto.InvoiceRequest;
 import com.nstrange.saasmonolith.dto.InvoiceResponse;
-import com.nstrange.saasmonolith.dto.InvoiceUpdateRequest;
+//import com.nstrange.saasmonolith.dto.InvoiceUpdateRequest;
+import com.nstrange.saasmonolith.entity.InvoiceStatus;
 import com.nstrange.saasmonolith.service.InvoiceService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,7 +22,7 @@ public class InvoiceController {
     }
 
     @PostMapping
-    public ResponseEntity<InvoiceResponse> createInvoice(@RequestBody InvoiceCreateRequest request) {
+    public ResponseEntity<InvoiceResponse> createInvoice(@RequestBody InvoiceRequest request) {
         InvoiceResponse response = invoiceService.createFirstInvoice(request);
         return ResponseEntity.ok(response);
     }
@@ -41,8 +42,14 @@ public class InvoiceController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<InvoiceResponse> updateInvoice(@PathVariable UUID id, @RequestBody InvoiceUpdateRequest request) {
+    public ResponseEntity<InvoiceResponse> updateInvoice(@PathVariable UUID id, @RequestBody InvoiceRequest request) {
         InvoiceResponse response = invoiceService.updateInvoice(id, request);
+        return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<InvoiceResponse> updateInvoiceStatus(@PathVariable UUID id, @RequestParam InvoiceStatus status) {
+        InvoiceResponse response = invoiceService.updateInvoiceStatus(id, status);
         return ResponseEntity.ok(response);
     }
 

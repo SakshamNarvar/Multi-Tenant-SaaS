@@ -10,6 +10,7 @@ import java.util.UUID;
 @Getter
 @Setter
 public class TenantMemberResponse {
+    @JsonProperty("id")
     private UUID id;
 
     @JsonProperty("auth_user")
@@ -18,10 +19,13 @@ public class TenantMemberResponse {
     @JsonProperty("tenant")
     private UUID tenant;
 
+    @JsonProperty("email")
     private String email;
 
+    @JsonProperty("name")
     private String name;
 
+    @JsonProperty("role")
     private TenantRole role;
 
     @JsonProperty("is_active")

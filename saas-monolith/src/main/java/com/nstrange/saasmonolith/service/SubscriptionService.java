@@ -1,6 +1,6 @@
 package com.nstrange.saasmonolith.service;
 
-import com.nstrange.saasmonolith.dto.InvoiceCreateRequest;
+import com.nstrange.saasmonolith.dto.InvoiceRequest;
 import com.nstrange.saasmonolith.dto.SubscriptionCreateRequest;
 import com.nstrange.saasmonolith.dto.SubscriptionResponse;
 import com.nstrange.saasmonolith.dto.SubscriptionUpdateRequest;
@@ -35,17 +35,12 @@ public class SubscriptionService {
 
     public SubscriptionResponse createSubscription(SubscriptionCreateRequest request) {
         log.info("Checking if plan and customer exists.");
-        if (!planRepo.existsById(request.getPlan())) {
-            throw new IllegalArgumentException("Plan does not exists.");
-        }
-        log.info("Valid plan exists.");
-        if (!customerRepo.existsById(request.getCustomer())) {
-            throw new IllegalArgumentException("Customer does not exist.");
-        }
-        log.info("Valid customer exists.");
 
         Plan plan = planRepo.findById(request.getPlan()).orElseThrow(() -> new IllegalArgumentException("Plan not found"));
+        log.info("Valid plan exists.");
+
         Customer customer = customerRepo.findById(request.getCustomer()).orElseThrow(() -> new IllegalArgumentException("Customer not found"));
+        log.info("Valid customer exists.");
 
         log.info("Creating subscription with following details:");
         Subscription subscription = new Subscription();
@@ -74,7 +69,7 @@ public class SubscriptionService {
         // Create an invoice for the first billing cycle
         log.info("Creating invoice for the first billing cycle.");
 
-        InvoiceCreateRequest invoiceRequest = new InvoiceCreateRequest();
+        InvoiceRequest invoiceRequest = new InvoiceRequest();
         invoiceRequest.setCustomer(customer.getId());
         invoiceRequest.setSubscription(subscription.getId());
         invoiceRequest.setAmountDue(plan.getPrice());
