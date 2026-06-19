@@ -4,13 +4,19 @@ package com.nstrange.saasmonolith.service;
 import com.nstrange.saasmonolith.dto.AuthUserResponse;
 import com.nstrange.saasmonolith.dto.AuthUserRequest;
 import com.nstrange.saasmonolith.entity.AuthUser;
+import com.nstrange.saasmonolith.entity.AuthUserRole;
 import com.nstrange.saasmonolith.repository.AuthUserRepo;
+import lombok.extern.slf4j.Slf4j;
+//import org.springframework.lang.NonNull;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.security.SecureRandom;
+import java.util.Base64;
 import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 @Service
 public class AuthUserService {
 
@@ -40,6 +46,53 @@ public class AuthUserService {
 
         AuthUser savedAuthUser = authUserRepo.save(authUser);
         return mapToResponse(savedAuthUser);
+    }
+
+    public AuthUserResponse generateAdminAuthUserForTenant(String adminEmail) {
+        log.info("Checking if AuthUser already exists...");
+        if (adminEmail == null || adminEmail.isBlank()) {
+            throw new IllegalArgumentException("Email is required");
+        } else if (authUserRepo.existsByEmail(adminEmail)) {
+            throw new IllegalArgumentException("Auth user with this email already exists.");
+        } else {
+            log.info("No existing AuthUser found for email {}. Creating new admin user.", adminEmail);
+            String plainPassword = generateRandomPassword();
+            AuthUser newUser = new AuthUser();
+            newUser.setEmail(adminEmail);
+            newUser.setPlainPassword(plainPassword);
+            newUser.setPassword(passwordEncoder.encode(plainPassword));
+            newUser.setRole(AuthUserRole.TENANT_ADMIN);
+            AuthUser savedNewUser = authUserRepo.save(newUser);
+            log.info("Successfully created an AuthUser.");
+
+            log.info("MOCK EMAIL: Welcome to SmartBilling! Your admin account for {} has been created.", adminEmail);
+            log.info("MOCK EMAIL: Email: {} | Temporary Password: {}", adminEmail, plainPassword);
+            log.info("MOCK EMAIL: Please login and change your password immediately.");
+
+            return mapToResponse(savedNewUser);
+        }
+    }
+
+    public AuthUser generateAuthUserForTenantMember(String memberEmail, AuthUserRole role) {
+        log.info("Checking if AuthUser already exists...");
+        if (memberEmail == null || memberEmail.isBlank()) {
+            throw new IllegalArgumentException("Email is required");
+        } else if (authUserRepo.existsByEmail(memberEmail)) {
+            throw new IllegalArgumentException("Auth user with this email already exists.");
+        } else if (role == null) {
+            throw new IllegalArgumentException("Role is required");
+        } else {
+            log.info("No existing AuthUser found for email {}. Creating new tenant member user.", memberEmail);
+            String plainPassword = generateRandomPassword();
+            AuthUser newUser = new AuthUser();
+            newUser.setEmail(memberEmail);
+            newUser.setPlainPassword(plainPassword);
+            newUser.setPassword(passwordEncoder.encode(plainPassword));
+            newUser.setRole(role);
+            AuthUser savedNewUser = authUserRepo.save(newUser);
+            log.info("Successfully created an AuthUser. Email: {} | Temporary Password: {}", memberEmail, plainPassword);
+            return savedNewUser;
+        }
     }
 
     public List<AuthUserResponse> getAllAuthUsers() {
@@ -82,8 +135,18 @@ public class AuthUserService {
         AuthUserResponse response = new AuthUserResponse();
         response.setId(authUser.getId());
         response.setEmail(authUser.getEmail());
+        response.setPassword(authUser.getPassword());
         response.setPlainPassword(authUser.getPlainPassword());
+        response.setRole(authUser.getRole());
         return response;
+    }
+
+    private String generateRandomPassword() {
+        SecureRandom random = new SecureRandom();
+        byte[] bytes = new byte[12];
+        random.nextBytes(bytes);
+        log.info("Generated 12-byte random password with {}", random.getAlgorithm());
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 }
 

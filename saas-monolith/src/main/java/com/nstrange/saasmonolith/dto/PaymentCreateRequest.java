@@ -1,34 +1,25 @@
 package com.nstrange.saasmonolith.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.nstrange.saasmonolith.entity.PaymentStatus;
+//import com.nstrange.saasmonolith.entity.PaymentStatus;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 
-import java.math.BigDecimal;
-import java.time.Instant;
+//import java.math.BigDecimal;
+//import java.time.Instant;
 import java.util.UUID;
 
 @Getter
 public class PaymentCreateRequest {
+    @NotBlank(message = "Invoice id is required")
     @JsonProperty("invoice")
     private UUID invoice;
 
-//    @JsonProperty("amount")
-//    private BigDecimal amount;
-
-//    @JsonProperty("currency")
-//    private String currency;
-
+    @NotBlank(message = "Payment method is required")
     @JsonProperty("payment_method")
     private String paymentMethod;
 
+    @NotBlank(message = "external_transaction_id is required")
     @JsonProperty("external_transaction_id")
     private String externalTransactionId;
-
-//    @JsonProperty("status")
-//    private PaymentStatus status;
-
-//    @JsonProperty("processed_at")
-//    private Instant processedAt;
 }
-

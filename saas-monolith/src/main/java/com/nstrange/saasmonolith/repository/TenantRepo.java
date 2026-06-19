@@ -13,4 +13,6 @@ public interface TenantRepo extends JpaRepository<Tenant, UUID> {
     boolean existsByBillingAddress(String billingAddress);
     boolean existsByWebsite(String website);
     boolean existsByEmailDomain(String emailDomain);
+
+    Tenant findTenantById(UUID tenantId);
 }

@@ -1,7 +1,7 @@
 package com.nstrange.saasmonolith.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.nstrange.saasmonolith.entity.TenantRole;
+import com.nstrange.saasmonolith.entity.TenantMemberRole;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -26,9 +26,8 @@ public class TenantMemberResponse {
     private String name;
 
     @JsonProperty("role")
-    private TenantRole role;
+    private TenantMemberRole role;
 
     @JsonProperty("is_active")
     private Boolean isActive;
 }
-

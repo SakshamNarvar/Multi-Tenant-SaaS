@@ -41,11 +41,13 @@ public class PlanService {
         List<Plan> plans = planRepo.findByTenant(tenantRepo.findById(tenantId).orElseThrow(() -> new RuntimeException("Tenant not found")));
         return plans.stream().map(plan -> {
             PlanResponse response = new PlanResponse();
-            response.id = plan.getId();
-            response.name = plan.getName();
-            response.price = plan.getPrice();
-            response.billingCycle = plan.getBillingCycle();
-            response.isArchived = plan.getIsArchived();
+            response.setId(plan.getId());
+            response.setName(plan.getName());
+            response.setPrice(plan.getPrice());
+            response.setBillingCycle(plan.getBillingCycle());
+            response.setIsArchived(plan.getIsArchived());
+            response.setCreatedAt(plan.getCreatedAt());
+            response.setTenant(null);
             return response;
         }).toList();
     }
@@ -64,30 +66,53 @@ public class PlanService {
         List<Plan> plans = planRepo.findAll();
         return plans.stream().map(plan -> {
             PlanResponse response = new PlanResponse();
-            response.id = plan.getId();
-            response.name = plan.getName();
-            response.price = plan.getPrice();
-            response.billingCycle = plan.getBillingCycle();
-            response.isArchived = plan.getIsArchived();
-            response.tenant = plan.getTenant() != null ? plan.getTenant().getId() : null;
+            response.setId(plan.getId());
+            response.setName(plan.getName());
+            response.setPrice(plan.getPrice());
+            response.setBillingCycle(plan.getBillingCycle());
+            response.setIsArchived(plan.getIsArchived());
+            response.setCreatedAt(plan.getCreatedAt());
+            response.setTenant(plan.getTenant() != null ? plan.getTenant().getId() : null);
             return response;
         }).toList();
     }
 
     public PlanResponse updatePlan(UUID planId, PlanRequest request) {
         Plan plan = planRepo.findById(planId).orElseThrow(() -> new RuntimeException("Plan not found"));
-        if (request.name != null) {
-            plan.setName(request.name);
+        if (request.getName() != null) {
+            plan.setName(request.getName());
         }
-        if (request.price != null) {
-            plan.setPrice(request.price);
+        if (request.getPrice() != null) {
+            plan.setPrice(request.getPrice());
         }
-        if (request.billingCycle != null) {
-            plan.setBillingCycle(request.billingCycle);
+        if (request.getBillingCycle() != null) {
+            plan.setBillingCycle(request.getBillingCycle());
         }
         Plan savedPlan = planRepo.save(plan);
         return planMapper.toResponse(savedPlan);
     }
+
+    public PlanResponse updateTenantPlan(UUID tenantId, UUID planId, PlanRequest request) {
+        if (!tenantRepo.existsById(tenantId)) {
+            throw new RuntimeException("Tenant not found");
+        } else if (!planRepo.existsById(planId)) {
+            throw new RuntimeException("Plan not found");
+        } else {
+            Plan plan = planRepo.findPlanByTenantAndId(tenantRepo.findTenantById(tenantId), planId);
+            if (request.getName() != null) {
+                plan.setName(request.getName());
+            }
+            if (request.getPrice() != null) {
+                plan.setPrice(request.getPrice());
+            }
+            if (request.getBillingCycle() != null) {
+                plan.setBillingCycle(request.getBillingCycle());
+            }
+            Plan savedPlan = planRepo.save(plan);
+            return planMapper.toResponse(savedPlan);
+        }
+    }
+
 
     public void hardDeletePlan(UUID planId) {
         planRepo.deleteById(planId);

@@ -1,10 +1,6 @@
 package com.nstrange.saasmonolith.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -28,5 +24,9 @@ public class AuthUser {
 
     @Column(name = "plain_password")
     private String plainPassword; // Only for demo
+
+    @Column(name = "role")
+    @Enumerated(EnumType.STRING)
+    private AuthUserRole role;
 }
 

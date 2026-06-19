@@ -2,17 +2,19 @@ package com.nstrange.saasmonolith.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.nstrange.saasmonolith.entity.BillingCycle;
+import lombok.Getter;
 
 import java.math.BigDecimal;
-import java.util.UUID;
+//import java.util.UUID;
 
+@Getter
 public class PlanRequest {
     @JsonProperty("name")
-    public String name;
+    private String name;
 
     @JsonProperty("price")
-    public BigDecimal price;
+    private BigDecimal price;
 
     @JsonProperty("billing_cycle")
-    public BillingCycle billingCycle;
+    private BillingCycle billingCycle;
 }

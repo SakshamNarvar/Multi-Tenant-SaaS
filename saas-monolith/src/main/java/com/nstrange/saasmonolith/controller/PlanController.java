@@ -46,26 +46,31 @@ public class PlanController {
 
     @GetMapping("/tenant/{planId}")
     public ResponseEntity<PlanResponse> getTenantPlanById(@RequestHeader("X-Tenant-ID") UUID tenantId, @PathVariable UUID planId) {
-        PlanResponse plan = planService.getTenantPlanById(tenantId, planId);
-        return ResponseEntity.ok(plan);
-    }
-
-    @GetMapping("/{planId}")
-    public ResponseEntity<PlanResponse> getPlan(@PathVariable UUID planId) {
-        PlanResponse response = planService.getPlan(planId);
-        if (response == null) {
-            return ResponseEntity.notFound().build();
-        }
+        PlanResponse response = planService.getTenantPlanById(tenantId, planId);
         return ResponseEntity.ok(response);
     }
 
+    // only for developer
+    @GetMapping("/{planId}")
+    public ResponseEntity<PlanResponse> getPlan(@PathVariable UUID planId) {
+        PlanResponse response = planService.getPlan(planId);
+        return ResponseEntity.ok(response);
+    }
+
+    // only for developer
     @PatchMapping("/{planId}")
     public ResponseEntity<PlanResponse> updatePlan(@PathVariable UUID planId, @RequestBody PlanRequest request) {
         PlanResponse response = planService.updatePlan(planId, request);
         return ResponseEntity.ok(response);
     }
 
-    // Only for development/testing
+    @PatchMapping("/{planId}/update")
+    public ResponseEntity<PlanResponse> updateTenantPlan(@RequestHeader("X-Tenant-ID") UUID tenantId, @PathVariable UUID planId, @RequestBody PlanRequest request) {
+        PlanResponse response = planService.updateTenantPlan(tenantId, planId, request);
+        return ResponseEntity.ok(response);
+    }
+
+    // Only for developer
     @DeleteMapping("/{planId}")
     public ResponseEntity<Void> hardDeletePlan(@PathVariable UUID planId) {
         planService.hardDeletePlan(planId);

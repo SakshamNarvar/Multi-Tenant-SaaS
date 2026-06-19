@@ -4,7 +4,7 @@ import com.nstrange.saasmonolith.dto.CustomerRequest;
 import com.nstrange.saasmonolith.dto.CustomerResponse;
 //import com.nstrange.saasmonolith.dto.CustomerUpdateRequest;
 import com.nstrange.saasmonolith.entity.Customer;
-import com.nstrange.saasmonolith.entity.CustomerType;
+//import com.nstrange.saasmonolith.entity.CustomerType;
 import com.nstrange.saasmonolith.entity.Tenant;
 import com.nstrange.saasmonolith.repository.CustomerRepo;
 import com.nstrange.saasmonolith.repository.TenantRepo;

@@ -29,54 +29,81 @@ public class PaymentService {
     }
 
     public PaymentResponse createPayment(PaymentCreateRequest request) {
-        Payment payment = new Payment();
+        log.info("Checking if valid invoice exists.");
+        if (invoiceRepo.existsById(request.getInvoice())) {
+            Invoice invoice = invoiceRepo.findInvoiceById(request.getInvoice());
+            if (invoice.getStatus().equals(InvoiceStatus.OPEN)) {
+                if (invoice.getAttemptCount() < 5) {
+                    log.info("Invoice found valid. Creating payment request.");
+                    Payment payment = new Payment();
+                    payment.setInvoice(invoice);
+                    payment.setAmount(invoice.getAmountDue());
+                    payment.setCurrency(invoice.getCurrency());
+                    payment.setPaymentMethod(request.getPaymentMethod());
+                    payment.setExternalTransactionId(request.getExternalTransactionId());
+                    Instant processedTime = Instant.now();
+                    payment.setProcessedAt(processedTime);
+                    payment.setStatus(PaymentStatus.PENDING);
 
-        log.info("Checking if invoice exists.");
-        Invoice invoice = null;
-        if (request.getInvoice() != null) {
-            invoice = invoiceRepo.findById(request.getInvoice())
-                    .orElseThrow(() -> new IllegalArgumentException("Invoice not found"));
-            if (!invoice.getStatus().equals(InvoiceStatus.OPEN)) {
+                    Payment savedPayment = paymentRepo.save(payment);
+                    log.info("Payment created with id: {}", savedPayment.getId());
+                    invoice.setAttemptCount(invoice.getAttemptCount() + 1);
+                    invoiceRepo.save(invoice);
+                    return mapToResponse(savedPayment);
+                } else {
+                    invoice.setStatus(InvoiceStatus.VOID);
+                    invoiceRepo.save(invoice);
+                    log.error("Invoice with id {} has exceeded maximum payment attempts and is now marked as VOID", invoice.getId());
+                    throw new IllegalArgumentException("Invoice has exceeded maximum payment attempts");
+                }
+            } else {
+                log.error("Invoice with id {} is not in OPEN status, cannot process payment", invoice.getId());
                 throw new IllegalArgumentException("Invoice is not in OPEN status, cannot process payment");
             }
-            payment.setInvoice(invoice);
+        } else {
+            log.error("Invoice with id {} not found", request.getInvoice());
+            throw new IllegalArgumentException("Invoice not found");
         }
-        log.info("Valid invoice exists.");
-        // if attempt count > 5, mark invoice as VOID and do not allow new payment attempts
-        if (invoice.getAttemptCount() > 5) {
-            invoice.setStatus(InvoiceStatus.VOID);
-            invoiceRepo.save(invoice);
-            throw new IllegalArgumentException("Invoice has exceeded maximum payment attempts");
-        }
-        log.info("Creating payment request with following details:");
-        log.info("Invoice id: {}", request.getInvoice());
-//        payment.setAmount(request.getAmount());
-        payment.setAmount(invoice.getAmountDue());
-        log.info("Set amount as {}", invoice.getAmountDue());
-//        payment.setCurrency(request.getCurrency());
-        payment.setCurrency(invoice.getCurrency());
-        log.info("Set currency as {}", invoice.getCurrency());
-        payment.setPaymentMethod(request.getPaymentMethod());
-        log.info("Set payment method as {}", request.getPaymentMethod());
-        payment.setExternalTransactionId(request.getExternalTransactionId());
-        log.info("Set external transaction id as {}", request.getExternalTransactionId());
-//        payment.setProcessedAt(request.getProcessedAt());
-        Instant processedTime = Instant.now();
-        payment.setProcessedAt(processedTime);
-        log.info("Set processed at as {}", processedTime);
-        payment.setStatus(PaymentStatus.PENDING);
-        log.info("Set status as {}", PaymentStatus.PENDING);
-
-        Payment savedPayment = paymentRepo.save(payment);
-        log.info("Payment request created with id: {}", savedPayment.getId());
-        invoice = savedPayment.getInvoice();
-        invoice.setAttemptCount(invoice.getAttemptCount() + 1);
-//        if (invoice != null && invoice.getStatus().equals(InvoiceStatus.DRAFT)) {
-//            invoice.setStatus(InvoiceStatus.OPEN);
-//            invoiceRepo.save(invoice);
-//            log.info("Invoice with id {} marked as OPEN", invoice.getId());
+//        Payment payment = new Payment();
+//
+//        log.info("Checking if invoice exists.");
+//        Invoice invoice = null;
+//        if (request.getInvoice() != null) {
+//            invoice = invoiceRepo.findById(request.getInvoice())
+//                    .orElseThrow(() -> new IllegalArgumentException("Invoice not found"));
+//            if (!invoice.getStatus().equals(InvoiceStatus.OPEN)) {
+//                throw new IllegalArgumentException("Invoice is not in OPEN status, cannot process payment");
+//            }
+//            payment.setInvoice(invoice);
 //        }
-        return mapToResponse(savedPayment);
+//        log.info("Valid invoice exists.");
+//        // if attempt count > 5, mark invoice as VOID and do not allow new payment attempts
+//        if (invoice.getAttemptCount() > 5) {
+//            invoice.setStatus(InvoiceStatus.VOID);
+//            invoiceRepo.save(invoice);
+//            throw new IllegalArgumentException("Invoice has exceeded maximum payment attempts");
+//        }
+//        log.info("Creating payment request with following details:");
+//        log.info("Invoice id: {}", request.getInvoice());
+//        payment.setAmount(invoice.getAmountDue());
+//        log.info("Set amount as {}", invoice.getAmountDue());
+//        payment.setCurrency(invoice.getCurrency());
+//        log.info("Set currency as {}", invoice.getCurrency());
+//        payment.setPaymentMethod(request.getPaymentMethod());
+//        log.info("Set payment method as {}", request.getPaymentMethod());
+//        payment.setExternalTransactionId(request.getExternalTransactionId());
+//        log.info("Set external transaction id as {}", request.getExternalTransactionId());
+//        Instant processedTime = Instant.now();
+//        payment.setProcessedAt(processedTime);
+//        log.info("Set processed at as {}", processedTime);
+//        payment.setStatus(PaymentStatus.PENDING);
+//        log.info("Set status as {}", PaymentStatus.PENDING);
+//
+//        Payment savedPayment = paymentRepo.save(payment);
+//        log.info("Payment request created with id: {}", savedPayment.getId());
+//        invoice = savedPayment.getInvoice();
+//        invoice.setAttemptCount(invoice.getAttemptCount() + 1);
+//        return mapToResponse(savedPayment);
     }
 
     public PaymentResponse successfulPayment(UUID paymentId) {

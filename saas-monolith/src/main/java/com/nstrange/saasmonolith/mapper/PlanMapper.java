@@ -12,6 +12,7 @@ public interface PlanMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "isArchived", ignore = true)
     @Mapping(target = "tenant", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
     Plan toEntity(PlanRequest request);
 
     @Mapping(target = "tenant", source = "tenant.id")

@@ -32,21 +32,27 @@ public class TenantService {
     public TenantResponse createTenant(TenantCreateRequest tenantDto) {
         log.info("Checking duplicate tenants...");
         if (tenantRepo.existsByName(tenantDto.getName())) {
+            log.error("Tenant with this name already exists.");
             throw new IllegalArgumentException("Tenant with this name already exists.");
         }
         if (tenantRepo.existsByContactEmail(tenantDto.getContactEmail())) {
+            log.error("Tenant with this contact email already exists.");
             throw new IllegalArgumentException("Tenant with this contact email already exists.");
         }
         if (tenantRepo.existsByContactNumber(tenantDto.getContactNumber())) {
+            log.error("Tenant with this contact number already exists.");
             throw new IllegalArgumentException("Tenant with this contact number already exists.");
         }
         if (tenantRepo.existsByBillingAddress(tenantDto.getBillingAddress())) {
+            log.error("Tenant with this billing address already exists.");
             throw new IllegalArgumentException("Tenant with this billing address already exists.");
         }
         if (tenantRepo.existsByWebsite(tenantDto.getWebsite())) {
+            log.error("Tenant with this website already exists.");
             throw new IllegalArgumentException("Tenant with this website already exists.");
         }
         if (tenantRepo.existsByEmailDomain(tenantDto.getEmailDomain())) {
+            log.error("Email domain already exists. Choose a different one.");
             throw new IllegalArgumentException("Email domain already exists. Choose a different one.");
         }
         log.info("No duplicate tenants found.");

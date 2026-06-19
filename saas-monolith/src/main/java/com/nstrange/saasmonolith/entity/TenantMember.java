@@ -13,23 +13,26 @@ public class TenantMember {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(nullable = false, updatable = false)
+    @Column(name = "id", nullable = false, updatable = false)
     private UUID id;
 
     @OneToOne
+    @JoinColumn(name = "auth_user")
     private AuthUser authUser; // Links to AuthUser now, and Keycloak later!
 
     @ManyToOne
     @JoinColumn(name = "tenant")
     private Tenant tenant;
 
+    @Column(name = "email")
     private String email;
 
+    @Column(name = "name")
     private String name;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "role")
-    private TenantRole role;
+    private TenantMemberRole role;
 
     @Column(name = "is_active")
     private Boolean isActive = true;
