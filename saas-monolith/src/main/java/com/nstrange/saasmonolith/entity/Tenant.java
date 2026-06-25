@@ -49,7 +49,5 @@ public class Tenant {
     @Column(name = "onboarding_date")
     private Instant onboardingDate;
 
-    public Tenant() {
-    }
-
+    public Tenant() {}
 }

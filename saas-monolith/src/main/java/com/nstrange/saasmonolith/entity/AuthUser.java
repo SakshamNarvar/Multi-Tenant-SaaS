@@ -29,4 +29,3 @@ public class AuthUser {
     @Enumerated(EnumType.STRING)
     private AuthUserRole role;
 }
-

@@ -9,6 +9,7 @@ import org.mapstruct.MappingConstants;
 
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface TenantMapper {
+
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "onboardingDate", ignore = true)
@@ -17,4 +18,3 @@ public interface TenantMapper {
 
     TenantResponse toResponse(Tenant tenant);
 }
-

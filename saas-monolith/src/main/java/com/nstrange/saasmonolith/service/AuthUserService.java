@@ -1,13 +1,11 @@
 package com.nstrange.saasmonolith.service;
 
-//import com.nstrange.saasmonolith.dto.AuthUserCreateRequest;
 import com.nstrange.saasmonolith.dto.AuthUserResponse;
 import com.nstrange.saasmonolith.dto.AuthUserRequest;
 import com.nstrange.saasmonolith.entity.AuthUser;
 import com.nstrange.saasmonolith.entity.AuthUserRole;
 import com.nstrange.saasmonolith.repository.AuthUserRepo;
 import lombok.extern.slf4j.Slf4j;
-//import org.springframework.lang.NonNull;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -148,5 +146,18 @@ public class AuthUserService {
         log.info("Generated 12-byte random password with {}", random.getAlgorithm());
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
+
+    // only for one-time creation, comment out after first run
+//    public AuthUserResponse createPlatformAdminAuthUser() {
+//        String adminEmail = "platform-admin@example.com";
+//        String plainPassword = generateRandomPassword();
+//        AuthUser authUser = new AuthUser();
+//        authUser.setEmail(adminEmail);
+//        authUser.setPlainPassword(plainPassword);
+//        authUser.setPassword(passwordEncoder.encode(plainPassword));
+//        authUser.setRole(AuthUserRole.ADMIN);
+//        AuthUser savedAuthUser = authUserRepo.save(authUser);
+//        return mapToResponse(savedAuthUser);
+//    }
 }
 

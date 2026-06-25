@@ -6,6 +6,7 @@ import com.nstrange.saasmonolith.dto.SubscriptionUpdateRequest;
 import com.nstrange.saasmonolith.service.SubscriptionService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -13,6 +14,7 @@ import java.util.UUID;
 
 @Slf4j
 @RestController
+@RequestMapping("/subscription")
 public class SubscriptionController {
 
     private final SubscriptionService subscriptionService;
@@ -21,19 +23,32 @@ public class SubscriptionController {
         this.subscriptionService = subscriptionService;
     }
 
-    @PostMapping("/subscription/v1/create")
+    @PostMapping("/v1/create")
     public ResponseEntity<SubscriptionResponse> createSubscription(@RequestBody SubscriptionCreateRequest request) {
         log.info("Received request to create subscription");
         SubscriptionResponse response = subscriptionService.createSubscription(request);
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/subscriptions/v1/")
+    @GetMapping("/v1/")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<SubscriptionResponse>> getAllSubscriptions() {
         return ResponseEntity.ok(subscriptionService.getAllSubscriptions());
     }
 
-    @GetMapping("/subscriptions/v1/{id}")
+    @GetMapping("/v1/get-all")
+    @PreAuthorize("hasRole('TENANT_VIEWER')")
+    public ResponseEntity<List<SubscriptionResponse>> getTenantSubscriptions(@RequestHeader("X-Tenant-ID") UUID tenantId) {
+        return ResponseEntity.ok(subscriptionService.getTenantSubscriptions(tenantId));
+    }
+
+    @GetMapping("/v1/get-platform")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<List<SubscriptionResponse>> getPlatformSubscriptions() {
+        return ResponseEntity.ok(subscriptionService.getPlatformSubscriptions());
+    }
+
+    @GetMapping("/v1/{id}")
     public ResponseEntity<SubscriptionResponse> getSubscription(@PathVariable UUID id) {
         SubscriptionResponse response = subscriptionService.getSubscription(id);
         if (response == null) {
@@ -42,13 +57,15 @@ public class SubscriptionController {
         return ResponseEntity.ok(response);
     }
 
-    @PatchMapping("/subscriptions/v1/{id}")
+    @PatchMapping("/v1/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<SubscriptionResponse> updateSubscription(@PathVariable UUID id, @RequestBody SubscriptionUpdateRequest request) {
         SubscriptionResponse response = subscriptionService.updateSubscription(id, request);
         return ResponseEntity.ok(response);
     }
 
-    @DeleteMapping("/subscriptions/v1/{id}")
+    @DeleteMapping("/v1/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteSubscription(@PathVariable UUID id) {
         subscriptionService.deleteSubscription(id);
         return ResponseEntity.noContent().build();

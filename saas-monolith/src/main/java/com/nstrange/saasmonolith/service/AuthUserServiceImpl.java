@@ -2,12 +2,16 @@ package com.nstrange.saasmonolith.service;
 
 import com.nstrange.saasmonolith.entity.AuthUser;
 import com.nstrange.saasmonolith.repository.AuthUserRepo;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+//import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
 
-import java.util.Collections;
+//import java.util.Collections;
+import java.util.List;
 
 @Component
 public class AuthUserServiceImpl implements UserDetailsService {
@@ -23,10 +27,14 @@ public class AuthUserServiceImpl implements UserDetailsService {
         AuthUser authUser = authUserRepo.findByEmail(username)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
 
+        List<GrantedAuthority> authorities =
+                List.of(new SimpleGrantedAuthority(
+                        "ROLE_" + authUser.getRole().name()
+                ));
         return new org.springframework.security.core.userdetails.User(
                 authUser.getEmail(),
                 authUser.getPassword(),
-                Collections.emptyList() // Roles/Authorities are mapped during login using TenantUser later
+                authorities
         );
     }
 }

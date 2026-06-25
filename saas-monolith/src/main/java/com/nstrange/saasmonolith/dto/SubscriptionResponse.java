@@ -24,4 +24,3 @@ public class SubscriptionResponse {
     @JsonProperty("status")
     private SubscriptionStatus status;
 }
-

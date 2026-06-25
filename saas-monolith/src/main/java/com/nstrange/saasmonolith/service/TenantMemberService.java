@@ -5,13 +5,9 @@ import com.nstrange.saasmonolith.entity.*;
 import com.nstrange.saasmonolith.repository.TenantMemberRepo;
 import com.nstrange.saasmonolith.repository.AuthUserRepo;
 import com.nstrange.saasmonolith.repository.TenantRepo;
-//import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-//import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-//import java.security.SecureRandom;
-//import java.util.Base64;
 import java.util.List;
 import java.util.UUID;
 
@@ -78,27 +74,6 @@ public class TenantMemberService {
         TenantMember savedTenantMember = tenantMemberRepo.save(tenantMember);
         log.info("Successfully created tenant member {} for tenant {}", savedTenantMember.getName(), tenantId);
         return mapToResponse(savedTenantMember);
-
-//        TenantMember tenantMember = new TenantMember();
-//        try {
-//            AuthUser authUser = authUserRepo.findAuthUserById(request.getAuthUser());
-//            tenantMember.setAuthUser(authUser);
-//        } catch (Exception e) {
-//            throw new IllegalArgumentException("AuthUser not found with ID: " + request.getAuthUser());
-//        }
-//        tenantMember.setEmail(request.getEmail());
-//        tenantMember.setName(request.getName());
-//        tenantMember.setRole(request.getRole());
-//        tenantMember.setIsActive(true);
-//
-//        if (request.getTenant() != null) {
-//            Tenant tenant = tenantRepo.findById(request.getTenant())
-//                    .orElseThrow(() -> new IllegalArgumentException("Tenant not found"));
-//            tenantMember.setTenant(tenant);
-//        }
-//
-//        TenantMember savedTenantMember = tenantMemberRepo.save(tenantMember);
-//        return mapToResponse(savedTenantMember);
     }
 
     public List<TenantMemberResponse> getAllTenantMembers(UUID tenantId, UUID tenantAdminId) {
@@ -119,10 +94,6 @@ public class TenantMemberService {
         return tenantMemberRepo.findTenantMembersByTenant_Id(tenantId).stream()
                 .map(this::mapToResponse)
                 .toList();
-
-//        return tenantMemberRepo.findAll().stream()
-//                .map(this::mapToResponse)
-//                .toList();
     }
 
     public List<TenantMemberResponse> getAll() {
@@ -149,10 +120,6 @@ public class TenantMemberService {
             throw new IllegalArgumentException("User is not a tenant admin");
         }
         return mapToResponse(tenantMemberRepo.findTenantMemberById(id));
-
-//        return tenantMemberRepo.findById(id)
-//                .map(this::mapToResponse)
-//                .orElse(null);
     }
 
     public TenantMemberResponse getTenantMemberSelf(UUID tenantId, UUID tenantMemberId, UUID id) {
@@ -188,32 +155,15 @@ public class TenantMemberService {
 
         TenantMember tenantMember = tenantMemberRepo.findTenantMemberById(id);
 
-//        if (request.getAuthUser() != null) {
-//            try {
-//                AuthUser authUser = authUserRepo.findAuthUserById(request.getAuthUser());
-//                tenantMember.setAuthUser(authUser);
-//            } catch (Exception e) {
-//                throw new IllegalArgumentException("AuthUser not found with ID: " + request.getAuthUser());
-//            }
-//        }
         if (request.getEmail() != null) {
             tenantMember.setEmail(request.getEmail());
         }
-
         if (request.getName() != null) {
             tenantMember.setName(request.getName());
         }
-
         if (request.getRole() != null) {
             tenantMember.setRole(request.getRole());
         }
-//
-//        if (request.getTenant() != null) {
-//            Tenant tenant = tenantRepo.findById(request.getTenant())
-//                    .orElseThrow(() -> new IllegalArgumentException("Tenant not found"));
-//            tenantMember.setTenant(tenant);
-//        }
-
         return mapToResponse(tenantMemberRepo.save(tenantMember));
     }
 
@@ -232,11 +182,4 @@ public class TenantMemberService {
         response.setTenant(tenantMember.getTenant().getId());
         return response;
     }
-
-//    private String generateRandomPassword() {
-//        SecureRandom random = new SecureRandom();
-//        byte[] bytes = new byte[12];
-//        random.nextBytes(bytes);
-//        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-//    }
 }

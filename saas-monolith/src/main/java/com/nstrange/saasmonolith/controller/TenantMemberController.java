@@ -1,12 +1,12 @@
 package com.nstrange.saasmonolith.controller;
 
 import com.nstrange.saasmonolith.dto.TenantMemberCreateRequest;
-//import com.nstrange.saasmonolith.dto.TenantMemberRequest;
 import com.nstrange.saasmonolith.dto.TenantMemberResponse;
 import com.nstrange.saasmonolith.dto.TenantMemberUpdateRequest;
 import com.nstrange.saasmonolith.service.TenantMemberService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,6 +24,7 @@ public class TenantMemberController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('TENANT_ADMIN')")
     public ResponseEntity<TenantMemberResponse> createTenantMember(@RequestHeader("X-Tenant-ID") UUID tenantId, @RequestHeader("X-Tenant-Admin-ID") UUID tenantAdminId, @RequestBody TenantMemberCreateRequest request) {
         TenantMemberResponse response = tenantMemberService.createTenantMember(tenantId, tenantAdminId, request);
         return ResponseEntity.ok(response);
@@ -31,18 +32,21 @@ public class TenantMemberController {
 
     // only tenant admins can get all tenant members, but any tenant member can get their own details
     @GetMapping
+    @PreAuthorize("hasRole('TENANT_ADMIN')")
     public ResponseEntity<List<TenantMemberResponse>> getAllTenantMembers(@RequestHeader("X-Tenant-ID") UUID tenantId, @RequestHeader("X-Tenant-Admin-ID") UUID tenantAdminId) {
         return ResponseEntity.ok(tenantMemberService.getAllTenantMembers(tenantId, tenantAdminId));
     }
 
     // only for testing purposes to get all tenant members across all tenants
     @GetMapping("/all")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<TenantMemberResponse>> getAll() {
         return ResponseEntity.ok(tenantMemberService.getAll());
     }
 
     // only for testing purposes to get all tenant members across all tenants
-    @GetMapping("/{id}")
+    @GetMapping("/{id}/system")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<TenantMemberResponse> getTenantMember(@PathVariable UUID id) {
         TenantMemberResponse response = tenantMemberService.getTenantMember(id);
         if (response == null) {
@@ -51,7 +55,8 @@ public class TenantMemberController {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/{id}/admin")
+    @PreAuthorize("hasRole('TENANT_ADMIN')")
     public ResponseEntity<TenantMemberResponse> getTenantMemberByAdmin(@RequestHeader("X-Tenant-ID") UUID tenantId, @RequestHeader("X-Tenant-Admin-ID") UUID tenantAdminId, @PathVariable UUID id) {
         TenantMemberResponse response = tenantMemberService.getTenantMemberByAdmin(tenantId, tenantAdminId, id);
         if (response == null) {
@@ -73,12 +78,14 @@ public class TenantMemberController {
     }
 
     @PatchMapping("/{id}")
+    @PreAuthorize("hasRole('TENANT_ADMIN')")
     public ResponseEntity<TenantMemberResponse> updateTenantMember(@RequestHeader("X-Tenant-ID") UUID tenantId, @RequestHeader("X-Tenant-Admin-ID") UUID tenantAdminId, @PathVariable UUID id, @RequestBody TenantMemberUpdateRequest request) {
         TenantMemberResponse response = tenantMemberService.updateTenantMember(tenantId, tenantAdminId, id, request);
         return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteTenantMember(@PathVariable UUID id) {
         tenantMemberService.deleteTenantMember(id);
         return ResponseEntity.noContent().build();

@@ -25,5 +25,8 @@ public class CustomerResponse {
 
     @JsonProperty("type")
     private CustomerType type;
+
+    @JsonProperty("is_active")
+    private Boolean isActive;
 }
 

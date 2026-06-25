@@ -2,9 +2,9 @@ package com.nstrange.saasmonolith.service;
 
 import com.nstrange.saasmonolith.dto.CustomerRequest;
 import com.nstrange.saasmonolith.dto.CustomerResponse;
-//import com.nstrange.saasmonolith.dto.CustomerUpdateRequest;
+import com.nstrange.saasmonolith.dto.CustomerUpdateRequest;
 import com.nstrange.saasmonolith.entity.Customer;
-//import com.nstrange.saasmonolith.entity.CustomerType;
+import com.nstrange.saasmonolith.entity.CustomerType;
 import com.nstrange.saasmonolith.entity.Tenant;
 import com.nstrange.saasmonolith.repository.CustomerRepo;
 import com.nstrange.saasmonolith.repository.TenantRepo;
@@ -39,14 +39,36 @@ public class CustomerService {
             customer.setTenant(tenant);
         }
         log.info("Tenant ID valid for customer");
+        customer.setIsActive(true);
 
         Customer savedCustomer = customerRepo.save(customer);
         log.info("Customer created with name: {}, ID: {}", savedCustomer.getName(), savedCustomer.getId());
         return mapToResponse(savedCustomer);
     }
 
+    public CustomerResponse createTenantCustomer(UUID tenantId, CustomerRequest request) {
+        Tenant tenant = tenantRepo.findById(tenantId)
+                .orElseThrow(() -> new IllegalArgumentException("Tenant not found"));
+
+        Customer customer = new Customer();
+        customer.setName(request.getName());
+        customer.setEmail(request.getEmail());
+        customer.setType(CustomerType.END_USER);
+        customer.setTenant(tenant);
+        customer.setIsActive(true);
+
+        Customer savedCustomer = customerRepo.save(customer);
+        return mapToResponse(savedCustomer);
+    }
+
     public List<CustomerResponse> getAllCustomers() {
         return customerRepo.findAll().stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
+    public List<CustomerResponse> getPlatformCustomers() {
+        return customerRepo.findCustomersByType(CustomerType.PLATFORM_USER).stream()
                 .map(this::mapToResponse)
                 .toList();
     }
@@ -63,6 +85,11 @@ public class CustomerService {
                 .orElse(null);
     }
 
+    public CustomerResponse getCustomerByTenantAndId(UUID tenantId, UUID id) {
+        Customer customer = customerRepo.findCustomerByTenant_IdAndId(tenantId, id);
+        return mapToResponse(customer);
+    }
+
     public CustomerResponse updateCustomer(UUID id, CustomerRequest request) {
         Customer customer = customerRepo.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Customer not found"));
@@ -74,6 +101,12 @@ public class CustomerService {
         if (request.getEmail() != null) {
             customer.setEmail(request.getEmail());
         }
+        if (request.getType() != null) {
+            customer.setType(request.getType());
+        }
+        if (request.getIsActive() != null) {
+            customer.setIsActive(request.getIsActive());
+        }
 
         if (request.getTenant() != null) {
             Tenant tenant = tenantRepo.findById(request.getTenant())
@@ -81,6 +114,45 @@ public class CustomerService {
             customer.setTenant(tenant);
         }
 
+        Customer savedCustomer = customerRepo.save(customer);
+        return mapToResponse(savedCustomer);
+    }
+
+    public CustomerResponse updateTenantCustomer(UUID tenantId, UUID customerId, CustomerUpdateRequest request) {
+        if (!tenantRepo.existsById(tenantId)) {
+            throw new IllegalArgumentException("Tenant not found");
+        }
+        if (!customerRepo.existsById(customerId)) {
+            throw new IllegalArgumentException("Customer not found");
+        }
+        Customer customer = customerRepo.findCustomerByTenant_IdAndId(tenantId, customerId);
+        if (customer == null) {
+            throw new IllegalArgumentException("Customer not found for the given tenant");
+        }
+        if (request.getName() != null) {
+            customer.setName(request.getName());
+        }
+
+        if (request.getEmail() != null) {
+            customer.setEmail(request.getEmail());
+        }
+
+        Customer savedCustomer = customerRepo.save(customer);
+        return mapToResponse(savedCustomer);
+    }
+
+    public CustomerResponse archiveTenantCustomer(UUID tenantId, UUID customerId) {
+        if (!tenantRepo.existsById(tenantId)) {
+            throw new IllegalArgumentException("Tenant not found");
+        }
+        if (!customerRepo.existsById(customerId)) {
+            throw new IllegalArgumentException("Customer not found");
+        }
+        Customer customer = customerRepo.findCustomerByTenant_IdAndId(tenantId, customerId);
+        if (customer == null) {
+            throw new IllegalArgumentException("Customer not found for the given tenant");
+        }
+        customer.setIsActive(false);
         Customer savedCustomer = customerRepo.save(customer);
         return mapToResponse(savedCustomer);
     }
@@ -96,7 +168,7 @@ public class CustomerService {
         response.setEmail(customer.getEmail());
         response.setTenant(customer.getTenant().getId());
         response.setType(customer.getType());
+        response.setIsActive(customer.getIsActive());
         return response;
     }
 }
-

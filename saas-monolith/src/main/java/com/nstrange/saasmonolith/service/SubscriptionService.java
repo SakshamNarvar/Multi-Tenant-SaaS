@@ -73,12 +73,8 @@ public class SubscriptionService {
         invoiceRequest.setCustomer(customer.getId());
         invoiceRequest.setSubscription(subscription.getId());
         invoiceRequest.setAmountDue(plan.getPrice());
-//        invoiceRequest.setAmountPaid(0);
         invoiceRequest.setCurrency(customer.getTenant().getCurrency());
-//        invoiceRequest.setStatus(InvoiceStatus.DRAFT);
         invoiceRequest.setDueDate(subscription.getCurrentCycleStart().plus(7, ChronoUnit.DAYS));
-//        invoiceRequest.setPaidAt(null);
-//        invoiceRequest.setInvoicePdfUrl(null);
 
         invoiceService.createFirstInvoice(invoiceRequest);
 
@@ -87,6 +83,18 @@ public class SubscriptionService {
 
     public List<SubscriptionResponse> getAllSubscriptions() {
         return subscriptionRepo.findAll().stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
+    }
+
+    public List<SubscriptionResponse> getTenantSubscriptions(UUID tenantId) {
+        return subscriptionRepo.findSubscriptionsByCustomer_Tenant_Id(tenantId).stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
+    }
+
+    public List<SubscriptionResponse> getPlatformSubscriptions() {
+        return subscriptionRepo.findSubscriptionsByCustomer_Type(CustomerType.PLATFORM_USER).stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }

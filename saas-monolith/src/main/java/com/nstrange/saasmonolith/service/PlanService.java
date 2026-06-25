@@ -113,7 +113,6 @@ public class PlanService {
         }
     }
 
-
     public void hardDeletePlan(UUID planId) {
         planRepo.deleteById(planId);
     }

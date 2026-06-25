@@ -1,6 +1,5 @@
 package com.nstrange.saasmonolith.controller;
 
-//import com.nstrange.saasmonolith.dto.AuthUserCreateRequest;
 import com.nstrange.saasmonolith.dto.AuthUserResponse;
 import com.nstrange.saasmonolith.dto.AuthUserRequest;
 import com.nstrange.saasmonolith.service.AuthUserService;
@@ -51,4 +50,11 @@ public class AuthUserController {
         authUserService.deleteAuthUser(id);
         return ResponseEntity.noContent().build();
     }
+
+    // only for one-time creation, comment out after first run
+//    @PostMapping("/create-platform-admin")
+//    public ResponseEntity<AuthUserResponse> createPlatformAdminAuthUser() {
+//        AuthUserResponse response = authUserService.createPlatformAdminAuthUser();
+//        return ResponseEntity.ok(response);
+//    }
 }

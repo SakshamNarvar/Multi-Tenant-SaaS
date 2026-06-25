@@ -15,4 +15,3 @@ public interface AuthUserRepo extends JpaRepository<AuthUser, UUID> {
 
     AuthUser findAuthUserById(UUID id);
 }
-

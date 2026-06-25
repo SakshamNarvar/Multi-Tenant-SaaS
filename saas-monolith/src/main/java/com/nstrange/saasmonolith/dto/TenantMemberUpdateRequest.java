@@ -4,8 +4,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.nstrange.saasmonolith.entity.TenantMemberRole;
 import lombok.Getter;
 
-//import java.util.UUID;
-
 @Getter
 public class TenantMemberUpdateRequest {
 

@@ -33,4 +33,3 @@ public class PaymentUpdateRequest {
     @JsonProperty("processed_at")
     private Instant processedAt;
 }
-

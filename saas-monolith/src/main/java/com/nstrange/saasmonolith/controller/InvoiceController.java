@@ -2,10 +2,10 @@ package com.nstrange.saasmonolith.controller;
 
 import com.nstrange.saasmonolith.dto.InvoiceRequest;
 import com.nstrange.saasmonolith.dto.InvoiceResponse;
-//import com.nstrange.saasmonolith.dto.InvoiceUpdateRequest;
 import com.nstrange.saasmonolith.entity.InvoiceStatus;
 import com.nstrange.saasmonolith.service.InvoiceService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,18 +21,33 @@ public class InvoiceController {
         this.invoiceService = invoiceService;
     }
 
-    @PostMapping
-    public ResponseEntity<InvoiceResponse> createInvoice(@RequestBody InvoiceRequest request) {
-        InvoiceResponse response = invoiceService.createFirstInvoice(request);
-        return ResponseEntity.ok(response);
-    }
+//    @PostMapping
+//    public ResponseEntity<InvoiceResponse> createInvoice(@RequestBody InvoiceRequest request) {
+//        InvoiceResponse response = invoiceService.createFirstInvoice(request);
+//        return ResponseEntity.ok(response);
+//    }
 
-    @GetMapping
+    // not sure if this is needed, but for now, let's keep it for dev purposes
+    @GetMapping("/dev")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<InvoiceResponse>> getAllInvoices() {
         return ResponseEntity.ok(invoiceService.getAllInvoices());
     }
 
+    @GetMapping("/all")
+    @PreAuthorize("hasRole('TENANT_VIEWER')")
+    public ResponseEntity<List<InvoiceResponse>> getAllTenantInvoices(@RequestHeader("X-Tenant-ID") UUID tenantId) {
+        return ResponseEntity.ok(invoiceService.getAllTenantInvoices(tenantId));
+    }
+
+    @GetMapping("/customer/{customerId}")
+    @PreAuthorize("hasRole('TENANT_VIEWER')")
+    public ResponseEntity<List<InvoiceResponse>> getInvoicesByCustomer(@RequestHeader("X-Tenant-ID") UUID tenantId, @PathVariable UUID customerId) {
+        return ResponseEntity.ok(invoiceService.getInvoicesByCustomer(tenantId, customerId));
+    }
+
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<InvoiceResponse> getInvoice(@PathVariable UUID id) {
         InvoiceResponse response = invoiceService.getInvoice(id);
         if (response == null) {
@@ -42,18 +57,21 @@ public class InvoiceController {
     }
 
     @PatchMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<InvoiceResponse> updateInvoice(@PathVariable UUID id, @RequestBody InvoiceRequest request) {
         InvoiceResponse response = invoiceService.updateInvoice(id, request);
         return ResponseEntity.ok(response);
     }
 
     @PatchMapping("/{id}/status")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<InvoiceResponse> updateInvoiceStatus(@PathVariable UUID id, @RequestParam InvoiceStatus status) {
         InvoiceResponse response = invoiceService.updateInvoiceStatus(id, status);
         return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteInvoice(@PathVariable UUID id) {
         invoiceService.deleteInvoice(id);
         return ResponseEntity.noContent().build();

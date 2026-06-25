@@ -19,6 +19,4 @@ public interface InvoiceMapper {
     @Mapping(target = "customer", source = "customer.id")
     @Mapping(target = "subscription", source = "subscription.id")
     InvoiceResponse toResponse(Invoice invoice);
-
-
 }

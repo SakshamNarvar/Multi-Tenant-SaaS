@@ -10,6 +10,7 @@ import java.util.UUID;
 @Getter
 @Setter
 public class TenantMemberResponse {
+
     @JsonProperty("id")
     private UUID id;
 

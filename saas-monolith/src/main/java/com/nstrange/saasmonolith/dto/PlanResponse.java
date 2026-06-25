@@ -2,7 +2,6 @@ package com.nstrange.saasmonolith.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.nstrange.saasmonolith.entity.BillingCycle;
-//import com.nstrange.saasmonolith.entity.Plan;
 import lombok.Setter;
 
 import java.math.BigDecimal;

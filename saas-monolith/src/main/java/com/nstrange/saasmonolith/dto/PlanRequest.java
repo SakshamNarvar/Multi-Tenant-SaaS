@@ -5,7 +5,6 @@ import com.nstrange.saasmonolith.entity.BillingCycle;
 import lombok.Getter;
 
 import java.math.BigDecimal;
-//import java.util.UUID;
 
 @Getter
 public class PlanRequest {

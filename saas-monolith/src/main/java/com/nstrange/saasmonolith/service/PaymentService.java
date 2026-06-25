@@ -64,71 +64,25 @@ public class PaymentService {
             log.error("Invoice with id {} not found", request.getInvoice());
             throw new IllegalArgumentException("Invoice not found");
         }
-//        Payment payment = new Payment();
-//
-//        log.info("Checking if invoice exists.");
-//        Invoice invoice = null;
-//        if (request.getInvoice() != null) {
-//            invoice = invoiceRepo.findById(request.getInvoice())
-//                    .orElseThrow(() -> new IllegalArgumentException("Invoice not found"));
-//            if (!invoice.getStatus().equals(InvoiceStatus.OPEN)) {
-//                throw new IllegalArgumentException("Invoice is not in OPEN status, cannot process payment");
-//            }
-//            payment.setInvoice(invoice);
-//        }
-//        log.info("Valid invoice exists.");
-//        // if attempt count > 5, mark invoice as VOID and do not allow new payment attempts
-//        if (invoice.getAttemptCount() > 5) {
-//            invoice.setStatus(InvoiceStatus.VOID);
-//            invoiceRepo.save(invoice);
-//            throw new IllegalArgumentException("Invoice has exceeded maximum payment attempts");
-//        }
-//        log.info("Creating payment request with following details:");
-//        log.info("Invoice id: {}", request.getInvoice());
-//        payment.setAmount(invoice.getAmountDue());
-//        log.info("Set amount as {}", invoice.getAmountDue());
-//        payment.setCurrency(invoice.getCurrency());
-//        log.info("Set currency as {}", invoice.getCurrency());
-//        payment.setPaymentMethod(request.getPaymentMethod());
-//        log.info("Set payment method as {}", request.getPaymentMethod());
-//        payment.setExternalTransactionId(request.getExternalTransactionId());
-//        log.info("Set external transaction id as {}", request.getExternalTransactionId());
-//        Instant processedTime = Instant.now();
-//        payment.setProcessedAt(processedTime);
-//        log.info("Set processed at as {}", processedTime);
-//        payment.setStatus(PaymentStatus.PENDING);
-//        log.info("Set status as {}", PaymentStatus.PENDING);
-//
-//        Payment savedPayment = paymentRepo.save(payment);
-//        log.info("Payment request created with id: {}", savedPayment.getId());
-//        invoice = savedPayment.getInvoice();
-//        invoice.setAttemptCount(invoice.getAttemptCount() + 1);
-//        return mapToResponse(savedPayment);
     }
 
     public PaymentResponse successfulPayment(UUID paymentId) {
-        // check if payment exists
         Payment payment = paymentRepo.findById(paymentId)
                 .orElseThrow(() -> new IllegalArgumentException("Payment not found"));
         Invoice invoice = payment.getInvoice();
-        // check if valid invoice exists
         if (invoice == null) {
-            // should refund or void the payment, but for now just throw an error
             log.info("No valid invoice associated with payment id {}, refunding payment", paymentId);
             throw new IllegalArgumentException("No valid invoice associated with this payment");
         } else if (invoice.getStatus().equals(InvoiceStatus.DRAFT)) {
             log.info("Invoice associated with payment id {} is in DRAFT status, refunding payment", paymentId);
             throw new IllegalArgumentException("Cannot process payment for an invoice in DRAFT status");
         } else if (invoice.getStatus().equals(InvoiceStatus.PAID) || payment.getInvoice().getStatus().equals(InvoiceStatus.VOID)) {
-            // should refund or void the payment, but for now just throw an error
             log.info("Invoice associated with payment id {} is in {} status, refunding payment", paymentId, invoice.getStatus());
             throw new IllegalArgumentException("Cannot process payment for an invoice in PAID or VOID status");
         } else {
-            // update payment status to SUCCESS
             payment.setStatus(PaymentStatus.SUCCEEDED);
             Payment savedPayment = paymentRepo.save(payment);
             log.info("Payment with id {} marked as SUCCEEDED", paymentId);
-            // update invoice status to PAID
             invoice.setStatus(InvoiceStatus.PAID);
             invoice.setPaidAt(payment.getProcessedAt());
             invoiceRepo.save(invoice);
@@ -144,20 +98,15 @@ public class PaymentService {
     }
 
     public PaymentResponse failedPayment(UUID paymentId) {
-        // check if payment exists
         Payment payment = paymentRepo.findById(paymentId)
                 .orElseThrow(() -> new IllegalArgumentException("Payment not found"));
         Invoice invoice = payment.getInvoice();
-        // check if valid invoice exists
         if (invoice == null) {
             throw new IllegalArgumentException("No valid invoice associated with this payment");
         }
-        // update payment status to FAILED
         payment.setStatus(PaymentStatus.FAILED);
         Payment savedPayment = paymentRepo.save(payment);
         Invoice updatedInvoice = savedPayment.getInvoice();
-        // if invoice is in DRAFT or OPEN status, increment attempt count and if attempt count
-        // exceeds 5, mark invoice as VOID
         if (updatedInvoice.getStatus().equals(InvoiceStatus.OPEN)) {
             int attemptCount = updatedInvoice.getAttemptCount() + 1;
             updatedInvoice.setAttemptCount(attemptCount);
@@ -192,27 +141,21 @@ public class PaymentService {
                     .orElseThrow(() -> new IllegalArgumentException("Invoice not found"));
             payment.setInvoice(invoice);
         }
-
         if (request.getAmount() != null) {
             payment.setAmount(request.getAmount());
         }
-
         if (request.getCurrency() != null) {
             payment.setCurrency(request.getCurrency());
         }
-
         if (request.getPaymentMethod() != null) {
             payment.setPaymentMethod(request.getPaymentMethod());
         }
-
         if (request.getExternalTransactionId() != null) {
             payment.setExternalTransactionId(request.getExternalTransactionId());
         }
-
         if (request.getStatus() != null) {
             payment.setStatus(request.getStatus());
         }
-
         if (request.getProcessedAt() != null) {
             payment.setProcessedAt(request.getProcessedAt());
         }
@@ -240,4 +183,3 @@ public class PaymentService {
         return response;
     }
 }
-

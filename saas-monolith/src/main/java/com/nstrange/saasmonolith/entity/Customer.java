@@ -30,5 +30,8 @@ public class Customer {
     @Column(name = "type", nullable = false) // Added nullable = false here too for safety
     private CustomerType type;
 
+    @Column(name = "is_active")
+    private Boolean isActive = true; // Default to true
+
     public Customer() {}
 }

@@ -1,7 +1,7 @@
 package com.nstrange.saasmonolith.repository;
 
 import com.nstrange.saasmonolith.entity.Customer;
-//import com.nstrange.saasmonolith.entity.Tenant;
+import com.nstrange.saasmonolith.entity.CustomerType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -14,4 +14,8 @@ public interface CustomerRepo extends JpaRepository<Customer, UUID> {
 
     @Query("SELECT c FROM Customer c WHERE c.tenant.id = :tenantId and c.type = 'END_USER'")
     List<Customer> findCustomersByTenant_Id(UUID tenantId);
+
+    List<Customer> findCustomersByType(CustomerType type);
+
+    Customer findCustomerByTenant_IdAndId(UUID tenantId, UUID customerId);
 }
