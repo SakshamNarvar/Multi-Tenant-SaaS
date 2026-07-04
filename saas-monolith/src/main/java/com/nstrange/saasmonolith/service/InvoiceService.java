@@ -78,12 +78,14 @@ public class InvoiceService {
     }
 
     public List<InvoiceResponse> getAllInvoices() {
+        log.info("Fetching all invoices.");
         return invoiceRepo.findAll().stream()
                 .map(invoiceMapper::toResponse)
                 .toList();
     }
 
     public List<InvoiceResponse> getAllTenantInvoices(UUID tenantId) {
+        log.info("Fetching all invoices for tenant ID: {}", tenantId);
         if (tenantRepo.existsById(tenantId)) {
             return invoiceRepo.findInvoicesByCustomer_Tenant_Id(tenantId).stream()
                     .map(invoiceMapper::toResponse)
@@ -94,8 +96,10 @@ public class InvoiceService {
     }
 
     public List<InvoiceResponse> getInvoicesByCustomer(UUID customerId, UUID tenantId) {
+        log.info("Fetching invoices for customer ID: {} and tenant ID: {}", customerId, tenantId);
         if (tenantRepo.existsById(tenantId)) {
             if (customerRepo.existsById(customerId)) {
+                log.info("Found customer with ID: {}", customerId);
                 return invoiceRepo.findInvoicesByCustomer_Id(customerId).stream()
                         .map(invoiceMapper::toResponse)
                         .toList();
@@ -108,10 +112,12 @@ public class InvoiceService {
     }
 
     public InvoiceResponse getInvoice(UUID id) {
+        log.info("Fetching invoice with ID: {}", id);
         return invoiceMapper.toResponse(invoiceRepo.findInvoiceById(id));
     }
 
     public InvoiceResponse updateInvoice(UUID id, InvoiceRequest request) {
+        log.info("Updating invoice with ID: {}", id);
         Invoice invoice = invoiceRepo.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Invoice not found"));
 
@@ -146,20 +152,24 @@ public class InvoiceService {
         if (request.getInvoicePdfUrl() != null) {
             invoice.setInvoicePdfUrl(request.getInvoicePdfUrl());
         }
+        log.info("Saving updated invoice with ID: {}", id);
         Invoice savedInvoice = invoiceRepo.save(invoice);
         return invoiceMapper.toResponse(savedInvoice);
     }
 
     public void deleteInvoice(UUID id) {
+        log.info("Deleting invoice with ID: {}", id);
         invoiceRepo.deleteById(id);
     }
 
     public InvoiceResponse updateInvoiceStatus(UUID id, InvoiceStatus status) {
+        log.info("Updating invoice status with ID: {}", id);
         if (invoiceRepo.existsById(id)) {
             if (status != null) {
                 Invoice invoice = invoiceRepo.findById(id).orElseThrow(() -> new IllegalArgumentException("Invoice not found"));
                 invoice.setStatus(status);
                 Invoice savedInvoice = invoiceRepo.save(invoice);
+                log.info("Invoice status updated with ID: {}", id);
                 return invoiceMapper.toResponse(savedInvoice);
             } else {
                 throw new IllegalArgumentException("Status cannot be null");

@@ -20,14 +20,14 @@ public class PlanController {
         this.planService = planService;
     }
 
-    @PostMapping
+    @PostMapping("/platform")
     @PreAuthorize("hasRole('ADMIN')") // Only allow platform admins to access this endpoint
-    public ResponseEntity<PlanResponse> createPlan(@RequestBody PlanRequest request) {
+    public ResponseEntity<PlanResponse> createPlatformPlan(@RequestBody PlanRequest request) {
         PlanResponse response = planService.createPlan(request);
         return ResponseEntity.ok(response);
     }
 
-    @PostMapping("/tenant")
+    @PostMapping
     @PreAuthorize("hasRole('TENANT_DEVELOPER')") // Only allow platform admins to access this endpoint
     public ResponseEntity<PlanResponse> createTenantPlan(@RequestHeader("X-Tenant-ID") UUID tenantId, @RequestBody PlanRequest request) {
         PlanResponse response = planService.createTenantPlan(tenantId, request);
@@ -35,21 +35,28 @@ public class PlanController {
     }
 
     // only for developer
-    @GetMapping
+    @GetMapping("/admin")
     @PreAuthorize("hasRole('ADMIN')") // Only allow platform admins to access this endpoint
     public ResponseEntity<List<PlanResponse>> getAllPlans() {
         List<PlanResponse> plans = planService.getAllPlans();
         return ResponseEntity.ok(plans);
     }
 
-    @GetMapping("/tenant")
+    @GetMapping("/platform")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<List<PlanResponse>> getPlatformPlans() {
+        List<PlanResponse> plans = planService.getPlatformPlans();
+        return ResponseEntity.ok(plans);
+    }
+
+    @GetMapping
     @PreAuthorize("hasRole('TENANT_VIEWER')")
     public ResponseEntity<List<PlanResponse>> getTenantPlans(@RequestHeader("X-Tenant-ID") UUID tenantId) {
         List<PlanResponse> plans = planService.getTenantPlans(tenantId);
         return ResponseEntity.ok(plans);
     }
 
-    @GetMapping("/tenant/{planId}")
+    @GetMapping("/{planId}")
     @PreAuthorize("hasRole('TENANT_VIEWER')")
     public ResponseEntity<PlanResponse> getTenantPlanById(@RequestHeader("X-Tenant-ID") UUID tenantId, @PathVariable UUID planId) {
         PlanResponse response = planService.getTenantPlanById(tenantId, planId);
@@ -57,7 +64,7 @@ public class PlanController {
     }
 
     // only for developer
-    @GetMapping("/{planId}")
+    @GetMapping("/admin/{planId}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<PlanResponse> getPlan(@PathVariable UUID planId) {
         PlanResponse response = planService.getPlan(planId);
@@ -65,14 +72,14 @@ public class PlanController {
     }
 
     // only for developer
-    @PatchMapping("/{planId}")
+    @PatchMapping("/admin/{planId}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<PlanResponse> updatePlan(@PathVariable UUID planId, @RequestBody PlanRequest request) {
         PlanResponse response = planService.updatePlan(planId, request);
         return ResponseEntity.ok(response);
     }
 
-    @PatchMapping("/{planId}/update")
+    @PatchMapping("/{planId}")
     @PreAuthorize("hasRole('TENANT_DEVELOPER')")
     public ResponseEntity<PlanResponse> updateTenantPlan(@RequestHeader("X-Tenant-ID") UUID tenantId, @PathVariable UUID planId, @RequestBody PlanRequest request) {
         PlanResponse response = planService.updateTenantPlan(tenantId, planId, request);
@@ -80,17 +87,24 @@ public class PlanController {
     }
 
     // Only for developer
-    @DeleteMapping("/{planId}")
+    @DeleteMapping("/admin/{planId}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> hardDeletePlan(@PathVariable UUID planId) {
         planService.hardDeletePlan(planId);
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping("/{planId}/archive")
-    @PreAuthorize("hasRole('TENANT_ADMIN')")
+    @DeleteMapping("/admin/{planId}/archive")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<PlanResponse> archivePlan(@PathVariable UUID planId) {
         PlanResponse response = planService.archivePlan(planId);
+        return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/admin/{planId}/unarchive")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<PlanResponse> unarchivePlan(@PathVariable UUID planId) {
+        PlanResponse response = planService.unarchivePlan(planId);
         return ResponseEntity.ok(response);
     }
 }

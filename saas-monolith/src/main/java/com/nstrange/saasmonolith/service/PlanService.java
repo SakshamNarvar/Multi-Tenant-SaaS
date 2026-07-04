@@ -64,17 +64,12 @@ public class PlanService {
 
     public List<PlanResponse> getAllPlans() {
         List<Plan> plans = planRepo.findAll();
-        return plans.stream().map(plan -> {
-            PlanResponse response = new PlanResponse();
-            response.setId(plan.getId());
-            response.setName(plan.getName());
-            response.setPrice(plan.getPrice());
-            response.setBillingCycle(plan.getBillingCycle());
-            response.setIsArchived(plan.getIsArchived());
-            response.setCreatedAt(plan.getCreatedAt());
-            response.setTenant(plan.getTenant() != null ? plan.getTenant().getId() : null);
-            return response;
-        }).toList();
+        return plans.stream().map(planMapper::toResponse).toList();
+    }
+
+    public List<PlanResponse> getPlatformPlans() {
+        List<Plan> plans = planRepo.findPlatformPlans();
+        return plans.stream().map(planMapper::toResponse).toList();
     }
 
     public PlanResponse updatePlan(UUID planId, PlanRequest request) {
@@ -120,6 +115,13 @@ public class PlanService {
     public PlanResponse archivePlan(UUID planId) {
         Plan plan = planRepo.findById(planId).orElseThrow(() -> new RuntimeException("Plan not found"));
         plan.setIsArchived(true);
+        Plan savedPlan = planRepo.save(plan);
+        return planMapper.toResponse(savedPlan);
+    }
+
+    public PlanResponse unarchivePlan(UUID planId) {
+        Plan plan = planRepo.findById(planId).orElseThrow(() -> new RuntimeException("Plan not found"));
+        plan.setIsArchived(false);
         Plan savedPlan = planRepo.save(plan);
         return planMapper.toResponse(savedPlan);
     }

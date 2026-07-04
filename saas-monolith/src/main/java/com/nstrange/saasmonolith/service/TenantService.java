@@ -145,12 +145,18 @@ public class TenantService {
     }
 
     public List<TenantResponse> getAllTenants() {
+        log.info("Fetching all tenants from the repository");
         return tenantRepo.findAll().stream()
                 .map(tenantMapper::toResponse)
                 .toList();
     }
 
     public void deleteTenant(UUID tenantId) {
+        log.info("Checking valid tenant exists or not with tenant id: {}", tenantId);
+        Tenant tenant = tenantRepo.findById(tenantId).orElseThrow(
+                () -> new RuntimeException("Tenant not found")
+        );
+        log.info("Deleting tenant with ID: {}", tenantId);
         tenantRepo.deleteById(tenantId);
     }
 }

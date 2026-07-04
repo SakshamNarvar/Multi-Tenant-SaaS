@@ -36,13 +36,14 @@ public class AuthUserService {
         if (request.getPassword() == null || request.getPassword().isBlank()) {
             throw new IllegalArgumentException("Password is required");
         }
-
+        log.info("Creating new AuthUser with email: {}", request.getEmail());
         AuthUser authUser = new AuthUser();
         authUser.setEmail(request.getEmail());
         authUser.setPlainPassword(request.getPassword());
         authUser.setPassword(passwordEncoder.encode(request.getPassword()));
 
         AuthUser savedAuthUser = authUserRepo.save(authUser);
+        log.info("Successfully created an AuthUser with email: {}", savedAuthUser.getEmail());
         return mapToResponse(savedAuthUser);
     }
 
@@ -61,7 +62,7 @@ public class AuthUserService {
             newUser.setPassword(passwordEncoder.encode(plainPassword));
             newUser.setRole(AuthUserRole.TENANT_ADMIN);
             AuthUser savedNewUser = authUserRepo.save(newUser);
-            log.info("Successfully created an AuthUser.");
+            log.info("Successfully created an AuthUser with email: {}", savedNewUser.getEmail());
 
             log.info("MOCK EMAIL: Welcome to SmartBilling! Your admin account for {} has been created.", adminEmail);
             log.info("MOCK EMAIL: Email: {} | Temporary Password: {}", adminEmail, plainPassword);
@@ -94,12 +95,14 @@ public class AuthUserService {
     }
 
     public List<AuthUserResponse> getAllAuthUsers() {
+        log.info("Retrieving all AuthUsers from the database...");
         return authUserRepo.findAll().stream()
                 .map(this::mapToResponse)
                 .toList();
     }
 
     public AuthUserResponse getAuthUser(UUID id) {
+        log.info("Retrieving AuthUser with ID: {}", id);
         return authUserRepo.findById(id)
                 .map(this::mapToResponse)
                 .orElse(null);
@@ -108,7 +111,7 @@ public class AuthUserService {
     public AuthUserResponse updateAuthUser(UUID id, AuthUserRequest request) {
         AuthUser authUser = authUserRepo.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Auth user not found"));
-
+        log.info("Updating AuthUser with ID: {}", id);
         if (request.getEmail() != null) {
             if (!request.getEmail().equals(authUser.getEmail()) && authUserRepo.existsByEmail(request.getEmail())) {
                 throw new IllegalArgumentException("Auth user with this email already exists.");
@@ -121,11 +124,13 @@ public class AuthUserService {
             authUser.setPassword(passwordEncoder.encode(request.getPassword()));
         }
 
+        log.info("Saving updated AuthUser with ID: {}", id);
         AuthUser savedAuthUser = authUserRepo.save(authUser);
         return mapToResponse(savedAuthUser);
     }
 
     public void deleteAuthUser(UUID id) {
+        log.info("Deleting AuthUser with ID: {}", id);
         authUserRepo.deleteById(id);
     }
 
@@ -140,6 +145,7 @@ public class AuthUserService {
     }
 
     private String generateRandomPassword() {
+        log.info("Generating a secure random password...");
         SecureRandom random = new SecureRandom();
         byte[] bytes = new byte[12];
         random.nextBytes(bytes);

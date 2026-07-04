@@ -82,24 +82,28 @@ public class SubscriptionService {
     }
 
     public List<SubscriptionResponse> getAllSubscriptions() {
+        log.info("Fetching all subscriptions.");
         return subscriptionRepo.findAll().stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }
 
     public List<SubscriptionResponse> getTenantSubscriptions(UUID tenantId) {
+        log.info("Fetching subscriptions for tenant with ID: {}", tenantId);
         return subscriptionRepo.findSubscriptionsByCustomer_Tenant_Id(tenantId).stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }
 
     public List<SubscriptionResponse> getPlatformSubscriptions() {
+        log.info("Fetching subscriptions for platform users.");
         return subscriptionRepo.findSubscriptionsByCustomer_Type(CustomerType.PLATFORM_USER).stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }
 
     public SubscriptionResponse getSubscription(UUID id) {
+        log.info("Fetching subscription with ID: {}", id);
         Subscription subscription = subscriptionRepo.findById(id)
                 .orElse(null);
         if (subscription == null) return null;
@@ -121,10 +125,12 @@ public class SubscriptionService {
         }
 
         subscription = subscriptionRepo.save(subscription);
+        log.info("Subscription with ID: {} updated successfully.", id);
         return mapToResponse(subscription);
     }
 
     public void deleteSubscription(UUID id) {
+        log.info("Deleting subscription with ID: {}", id);
         subscriptionRepo.deleteById(id);
     }
 

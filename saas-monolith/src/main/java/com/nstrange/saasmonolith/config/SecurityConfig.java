@@ -35,7 +35,7 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .authenticationProvider(authenticationProvider)
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/health","/auth-users/create-platform-admin").permitAll()
+                .requestMatchers("/health","/tenant/v1/tenant-signup","/auth-users/create-platform-admin","/subscription/v1/create").permitAll()
                 .anyRequest().authenticated()
             ).httpBasic(Customizer.withDefaults());
         return http.build();

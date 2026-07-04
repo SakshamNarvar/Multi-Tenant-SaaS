@@ -121,12 +121,14 @@ public class PaymentService {
     }
 
     public List<PaymentResponse> getAllPayments() {
+        log.info("Retrieving all payments");
         return paymentRepo.findAll().stream()
                 .map(this::mapToResponse)
                 .toList();
     }
 
     public PaymentResponse getPayment(UUID id) {
+        log.info("Retrieving payment with id {}", id);
         return paymentRepo.findById(id)
                 .map(this::mapToResponse)
                 .orElse(null);
@@ -161,10 +163,12 @@ public class PaymentService {
         }
 
         Payment savedPayment = paymentRepo.save(payment);
+        log.info("Payment with id {} updated", id);
         return mapToResponse(savedPayment);
     }
 
     public void deletePayment(UUID id) {
+        log.info("Deleting payment with id {}", id);
         paymentRepo.deleteById(id);
     }
 

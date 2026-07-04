@@ -77,6 +77,7 @@ public class TenantMemberService {
     }
 
     public List<TenantMemberResponse> getAllTenantMembers(UUID tenantId, UUID tenantAdminId) {
+        log.info("Fetching all tenant members for tenant {} by admin {}", tenantId, tenantAdminId);
         if (!tenantRepo.existsById(tenantId)) {
             throw new IllegalArgumentException("Tenant not found");
         }
@@ -91,18 +92,21 @@ public class TenantMemberService {
             throw new IllegalArgumentException("User is not a tenant admin");
         }
 
+        log.info("Successfully fetched all tenant members for tenant {}", tenantId);
         return tenantMemberRepo.findTenantMembersByTenant_Id(tenantId).stream()
                 .map(this::mapToResponse)
                 .toList();
     }
 
     public List<TenantMemberResponse> getAll() {
+        log.info("Fetching all tenant members");
         return tenantMemberRepo.findAll().stream()
                 .map(this::mapToResponse)
                 .toList();
     }
 
     public TenantMemberResponse getTenantMember(UUID id) {
+        log.info("Fetching tenant member with id {}", id);
         return tenantMemberRepo.findById(id)
                 .map(this::mapToResponse)
                 .orElse(null);
@@ -119,6 +123,7 @@ public class TenantMemberService {
         if (adminMember.getRole() != TenantMemberRole.ADMIN) {
             throw new IllegalArgumentException("User is not a tenant admin");
         }
+        log.info("Fetching tenant member with id {} for tenant {} by admin {}", id, tenantId, tenantAdminId);
         return mapToResponse(tenantMemberRepo.findTenantMemberById(id));
     }
 
@@ -133,6 +138,7 @@ public class TenantMemberService {
             throw new IllegalArgumentException("Tenant member can only access their own details");
         }
 
+        log.info("Fetching tenant member with id {} for tenant {} by member {}", id, tenantId, tenantMemberId);
         return tenantMemberRepo.findById(tenantMemberId)
                 .map(this::mapToResponse)
                 .orElse(null);
@@ -164,10 +170,12 @@ public class TenantMemberService {
         if (request.getRole() != null) {
             tenantMember.setRole(request.getRole());
         }
+        log.info("Updating tenant member with id {} for tenant {} by admin {}", id, tenantId, tenantAdminId);
         return mapToResponse(tenantMemberRepo.save(tenantMember));
     }
 
     public void deleteTenantMember(UUID id) {
+        log.info("Deleting tenant member with id {}", id);
         tenantMemberRepo.deleteById(id);
     }
 
