@@ -19,37 +19,37 @@ public class AuthUserController {
         this.authUserService = authUserService;
     }
 
-    @PostMapping
-    public ResponseEntity<AuthUserResponse> createAuthUser(@RequestBody AuthUserRequest request) {
-        AuthUserResponse response = authUserService.createAuthUser(request);
-        return ResponseEntity.ok(response);
-    }
+//    @PostMapping
+//    public ResponseEntity<AuthUserResponse> createAuthUser(@RequestBody AuthUserRequest request) {
+//        AuthUserResponse response = authUserService.createAuthUser(request);
+//        return ResponseEntity.ok(response);
+//    }
+//
+//    @GetMapping
+//    public ResponseEntity<List<AuthUserResponse>> getAllAuthUsers() {
+//        return ResponseEntity.ok(authUserService.getAllAuthUsers());
+//    }
+//
+//    @GetMapping("/{id}")
+//    public ResponseEntity<AuthUserResponse> getAuthUser(@PathVariable UUID id) {
+//        AuthUserResponse response = authUserService.getAuthUser(id);
+//        if (response == null) {
+//            return ResponseEntity.notFound().build();
+//        }
+//        return ResponseEntity.ok(response);
+//    }
 
-    @GetMapping
-    public ResponseEntity<List<AuthUserResponse>> getAllAuthUsers() {
-        return ResponseEntity.ok(authUserService.getAllAuthUsers());
-    }
-
-    @GetMapping("/{id}")
-    public ResponseEntity<AuthUserResponse> getAuthUser(@PathVariable UUID id) {
-        AuthUserResponse response = authUserService.getAuthUser(id);
-        if (response == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(response);
-    }
-
-    @PatchMapping("/{id}")
-    public ResponseEntity<AuthUserResponse> updateAuthUser(@PathVariable UUID id, @RequestBody AuthUserRequest request) {
-        AuthUserResponse response = authUserService.updateAuthUser(id, request);
-        return ResponseEntity.ok(response);
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteAuthUser(@PathVariable UUID id) {
-        authUserService.deleteAuthUser(id);
-        return ResponseEntity.noContent().build();
-    }
+//    @PatchMapping("/{id}")
+//    public ResponseEntity<AuthUserResponse> updateAuthUser(@PathVariable UUID id, @RequestBody AuthUserRequest request) {
+//        AuthUserResponse response = authUserService.updateAuthUser(id, request);
+//        return ResponseEntity.ok(response);
+//    }
+//
+//    @DeleteMapping("/{id}")
+//    public ResponseEntity<Void> deleteAuthUser(@PathVariable UUID id) {
+//        authUserService.deleteAuthUser(id);
+//        return ResponseEntity.noContent().build();
+//    }
 
     // only for one-time creation, comment out after first run
 //    @PostMapping("/create-platform-admin")

@@ -20,10 +20,14 @@ public class AuthUserService {
 
     private final AuthUserRepo authUserRepo;
     private final PasswordEncoder passwordEncoder;
+    private final RefreshTokenService refreshTokenService;
+    private final JwtService jwtService;
 
-    public AuthUserService(AuthUserRepo authUserRepo, PasswordEncoder passwordEncoder) {
+    public AuthUserService(AuthUserRepo authUserRepo, PasswordEncoder passwordEncoder, RefreshTokenService refreshTokenService, JwtService jwtService) {
         this.authUserRepo = authUserRepo;
         this.passwordEncoder = passwordEncoder;
+        this.refreshTokenService = refreshTokenService;
+        this.jwtService = jwtService;
     }
 
     public AuthUserResponse createAuthUser(AuthUserRequest request) {
@@ -63,6 +67,14 @@ public class AuthUserService {
             newUser.setRole(AuthUserRole.TENANT_ADMIN);
             AuthUser savedNewUser = authUserRepo.save(newUser);
             log.info("Successfully created an AuthUser with email: {}", savedNewUser.getEmail());
+
+            log.info("Creating a refresh token for the new admin user...");
+            refreshTokenService.createRefreshToken(savedNewUser.getEmail());
+            log.info("Successfully created a refresh token for AuthUser with email: {}", savedNewUser.getEmail());
+
+            log.info("Generating an access token for the new admin user...");
+            String accessToken = jwtService.generateAccessToken(savedNewUser.getEmail());
+            log.info("Successfully generated an access token for AuthUser with email: {}, Access Token: {}", savedNewUser.getEmail(), accessToken);
 
             log.info("MOCK EMAIL: Welcome to SmartBilling! Your admin account for {} has been created.", adminEmail);
             log.info("MOCK EMAIL: Email: {} | Temporary Password: {}", adminEmail, plainPassword);

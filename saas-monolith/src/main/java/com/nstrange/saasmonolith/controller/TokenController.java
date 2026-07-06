@@ -1,0 +1,76 @@
+package com.nstrange.saasmonolith.controller;
+
+import com.nstrange.saasmonolith.dto.LoginRequestDto;
+import com.nstrange.saasmonolith.dto.JwtResponseDto;
+import com.nstrange.saasmonolith.entity.RefreshToken;
+import com.nstrange.saasmonolith.service.AuthUserServiceImpl;
+import com.nstrange.saasmonolith.service.JwtService;
+import com.nstrange.saasmonolith.service.RefreshTokenService;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@Slf4j
+@RequestMapping("/auth/v1")
+public class TokenController {
+
+    private final AuthenticationManager authenticationManager;
+    private final RefreshTokenService refreshTokenService;
+    private final AuthUserServiceImpl authUserService;
+    private final JwtService jwtService;
+
+    public TokenController(AuthenticationManager authenticationManager, RefreshTokenService refreshTokenService, AuthUserServiceImpl authUserService, JwtService jwtService) {
+        this.authenticationManager = authenticationManager;
+        this.refreshTokenService = refreshTokenService;
+        this.authUserService = authUserService;
+        this.jwtService = jwtService;
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<JwtResponseDto> authenticateAndGetToken(@RequestBody LoginRequestDto loginRequestDto) {
+        log.info("Authenticating user with email: {}", loginRequestDto.getEmail());
+        authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                        loginRequestDto.getEmail(),
+                        loginRequestDto.getPassword()
+                )
+        );
+        log.info("User authenticated successfully: {}", loginRequestDto.getEmail());
+        RefreshToken refreshToken = refreshTokenService.createRefreshToken(loginRequestDto.getEmail());
+        log.info("Refresh token created for user: {}", loginRequestDto.getEmail());
+        String AuthUserEmail = authUserService.getUserByEmail(loginRequestDto.getEmail());
+        String jwtToken = jwtService.generateAccessToken(loginRequestDto.getEmail());
+        log.info("Access token generated for user: {}", loginRequestDto.getEmail());
+
+        JwtResponseDto jwtResponseDto = new JwtResponseDto();
+        jwtResponseDto.setAccessToken(jwtToken);
+        jwtResponseDto.setRefreshToken(refreshToken.getToken());
+        jwtResponseDto.setUserEmail(AuthUserEmail);
+        log.info("Returning JWT response for user: {}", loginRequestDto.getEmail());
+        return ResponseEntity.ok(jwtResponseDto);
+    }
+
+    @GetMapping("/validate")
+    public ResponseEntity<String> validateToken(@RequestHeader("Authorization") String authHeader) {
+        log.info("Validating token from Authorization header");
+        log.info("Authorization header = [{}]", authHeader);
+        String token = authHeader.substring(7); // Remove "Bearer " prefix
+        log.info("Extracted token: {}", token);
+        String email = jwtService.extractEmail(token);
+        log.info("Extracted email from token: {}", email);
+        UserDetails userDetails = authUserService.loadUserByUsername(email);
+        log.info("Loaded user details for email: {}", email);
+        Boolean isValid = jwtService.validateToken(token, userDetails);
+        if (isValid) {
+            log.info("Token is valid for user: {}", email);
+            return ResponseEntity.ok("Token is valid");
+        } else {
+            log.warn("Token is invalid for user: {}", email);
+            return ResponseEntity.status(401).body("Token is invalid");
+        }
+    }
+}

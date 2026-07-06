@@ -2,6 +2,7 @@ package com.nstrange.saasmonolith.service;
 
 import com.nstrange.saasmonolith.entity.AuthUser;
 import com.nstrange.saasmonolith.repository.AuthUserRepo;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 //import org.springframework.security.core.userdetails.User;
@@ -12,7 +13,9 @@ import org.springframework.stereotype.Component;
 
 //import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
+@Slf4j
 @Component
 public class AuthUserServiceImpl implements UserDetailsService {
 
@@ -23,9 +26,11 @@ public class AuthUserServiceImpl implements UserDetailsService {
     }
 
     @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        AuthUser authUser = authUserRepo.findByEmail(username)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
+    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+        log.info("Loading user by email: {}", email);
+        AuthUser authUser = authUserRepo.findByEmail(email)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + email));
+        log.info("User found: {}", authUser.getEmail());
 
         List<GrantedAuthority> authorities =
                 List.of(new SimpleGrantedAuthority(
@@ -36,5 +41,11 @@ public class AuthUserServiceImpl implements UserDetailsService {
                 authUser.getPassword(),
                 authorities
         );
+    }
+
+    public String getUserByEmail(String email) {
+        log.info("Retrieving user by email: {}", email);
+        return Optional.of(authUserRepo.findAuthUserByEmail(email)).map(AuthUser::getEmail)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + email));
     }
 }
