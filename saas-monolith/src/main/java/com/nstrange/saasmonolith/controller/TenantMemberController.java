@@ -39,14 +39,14 @@ public class TenantMemberController {
 
     // only for testing purposes to get all tenant members across all tenants
     @GetMapping("/all")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<List<TenantMemberResponse>> getAll() {
         return ResponseEntity.ok(tenantMemberService.getAll());
     }
 
     // only for testing purposes to get all tenant members across all tenants
     @GetMapping("/{id}/system")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<TenantMemberResponse> getTenantMember(@PathVariable UUID id) {
         TenantMemberResponse response = tenantMemberService.getTenantMember(id);
         if (response == null) {
@@ -85,7 +85,7 @@ public class TenantMemberController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<Void> deleteTenantMember(@PathVariable UUID id) {
         tenantMemberService.deleteTenantMember(id);
         return ResponseEntity.noContent().build();

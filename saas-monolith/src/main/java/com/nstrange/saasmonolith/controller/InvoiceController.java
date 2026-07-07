@@ -29,7 +29,7 @@ public class InvoiceController {
 
     // not sure if this is needed, but for now, let's keep it for dev purposes
     @GetMapping("/dev")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<List<InvoiceResponse>> getAllInvoices() {
         return ResponseEntity.ok(invoiceService.getAllInvoices());
     }
@@ -47,7 +47,7 @@ public class InvoiceController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<InvoiceResponse> getInvoice(@PathVariable UUID id) {
         InvoiceResponse response = invoiceService.getInvoice(id);
         if (response == null) {
@@ -57,21 +57,21 @@ public class InvoiceController {
     }
 
     @PatchMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<InvoiceResponse> updateInvoice(@PathVariable UUID id, @RequestBody InvoiceRequest request) {
         InvoiceResponse response = invoiceService.updateInvoice(id, request);
         return ResponseEntity.ok(response);
     }
 
     @PatchMapping("/{id}/status")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<InvoiceResponse> updateInvoiceStatus(@PathVariable UUID id, @RequestParam InvoiceStatus status) {
         InvoiceResponse response = invoiceService.updateInvoiceStatus(id, status);
         return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<Void> deleteInvoice(@PathVariable UUID id) {
         invoiceService.deleteInvoice(id);
         return ResponseEntity.noContent().build();

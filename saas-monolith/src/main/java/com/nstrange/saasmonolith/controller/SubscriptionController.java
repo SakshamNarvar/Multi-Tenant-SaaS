@@ -24,6 +24,7 @@ public class SubscriptionController {
     }
 
     @PostMapping("/v1/create")
+    @PreAuthorize("hasRole('TENANT_ADMIN')")
     public ResponseEntity<SubscriptionResponse> createSubscription(@RequestBody SubscriptionCreateRequest request) {
         log.info("Received request to create subscription");
         SubscriptionResponse response = subscriptionService.createSubscription(request);
@@ -31,7 +32,7 @@ public class SubscriptionController {
     }
 
     @GetMapping("/v1/")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<List<SubscriptionResponse>> getAllSubscriptions() {
         return ResponseEntity.ok(subscriptionService.getAllSubscriptions());
     }
@@ -43,12 +44,13 @@ public class SubscriptionController {
     }
 
     @GetMapping("/v1/get-platform")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<List<SubscriptionResponse>> getPlatformSubscriptions() {
         return ResponseEntity.ok(subscriptionService.getPlatformSubscriptions());
     }
 
     @GetMapping("/v1/{id}")
+    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<SubscriptionResponse> getSubscription(@PathVariable UUID id) {
         SubscriptionResponse response = subscriptionService.getSubscription(id);
         if (response == null) {
@@ -58,14 +60,14 @@ public class SubscriptionController {
     }
 
     @PatchMapping("/v1/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<SubscriptionResponse> updateSubscription(@PathVariable UUID id, @RequestBody SubscriptionUpdateRequest request) {
         SubscriptionResponse response = subscriptionService.updateSubscription(id, request);
         return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/v1/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<Void> deleteSubscription(@PathVariable UUID id) {
         subscriptionService.deleteSubscription(id);
         return ResponseEntity.noContent().build();

@@ -51,7 +51,7 @@ public class TenantController {
 
     // only for developer
     @GetMapping("/v1")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<List<TenantResponse>> getAllTenants() {
         log.info("Received request to get all tenants");
         return ResponseEntity.ok(tenantService.getAllTenants());
@@ -59,7 +59,7 @@ public class TenantController {
 
     // only for developer
     @DeleteMapping("/v1/{tenantId}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<Void> deleteTenant(@PathVariable UUID tenantId) {
         log.info("Received request to delete tenant ID: {}", tenantId);
         tenantService.deleteTenant(tenantId);

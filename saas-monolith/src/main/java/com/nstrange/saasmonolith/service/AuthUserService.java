@@ -30,26 +30,26 @@ public class AuthUserService {
         this.jwtService = jwtService;
     }
 
-    public AuthUserResponse createAuthUser(AuthUserRequest request) {
-        if (request.getEmail() == null || request.getEmail().isBlank()) {
-            throw new IllegalArgumentException("Email is required");
-        }
-        if (authUserRepo.existsByEmail(request.getEmail())) {
-            throw new IllegalArgumentException("Auth user with this email already exists.");
-        }
-        if (request.getPassword() == null || request.getPassword().isBlank()) {
-            throw new IllegalArgumentException("Password is required");
-        }
-        log.info("Creating new AuthUser with email: {}", request.getEmail());
-        AuthUser authUser = new AuthUser();
-        authUser.setEmail(request.getEmail());
-        authUser.setPlainPassword(request.getPassword());
-        authUser.setPassword(passwordEncoder.encode(request.getPassword()));
-
-        AuthUser savedAuthUser = authUserRepo.save(authUser);
-        log.info("Successfully created an AuthUser with email: {}", savedAuthUser.getEmail());
-        return mapToResponse(savedAuthUser);
-    }
+//    public AuthUserResponse createAuthUser(AuthUserRequest request) {
+//        if (request.getEmail() == null || request.getEmail().isBlank()) {
+//            throw new IllegalArgumentException("Email is required");
+//        }
+//        if (authUserRepo.existsByEmail(request.getEmail())) {
+//            throw new IllegalArgumentException("Auth user with this email already exists.");
+//        }
+//        if (request.getPassword() == null || request.getPassword().isBlank()) {
+//            throw new IllegalArgumentException("Password is required");
+//        }
+//        log.info("Creating new AuthUser with email: {}", request.getEmail());
+//        AuthUser authUser = new AuthUser();
+//        authUser.setEmail(request.getEmail());
+//        authUser.setPlainPassword(request.getPassword());
+//        authUser.setPassword(passwordEncoder.encode(request.getPassword()));
+//
+//        AuthUser savedAuthUser = authUserRepo.save(authUser);
+//        log.info("Successfully created an AuthUser with email: {}", savedAuthUser.getEmail());
+//        return mapToResponse(savedAuthUser);
+//    }
 
     public AuthUserResponse generateAdminAuthUserForTenant(String adminEmail) {
         log.info("Checking if AuthUser already exists...");
@@ -106,45 +106,45 @@ public class AuthUserService {
         }
     }
 
-    public List<AuthUserResponse> getAllAuthUsers() {
-        log.info("Retrieving all AuthUsers from the database...");
-        return authUserRepo.findAll().stream()
-                .map(this::mapToResponse)
-                .toList();
-    }
+//    public List<AuthUserResponse> getAllAuthUsers() {
+//        log.info("Retrieving all AuthUsers from the database...");
+//        return authUserRepo.findAll().stream()
+//                .map(this::mapToResponse)
+//                .toList();
+//    }
+//
+//    public AuthUserResponse getAuthUser(UUID id) {
+//        log.info("Retrieving AuthUser with ID: {}", id);
+//        return authUserRepo.findById(id)
+//                .map(this::mapToResponse)
+//                .orElse(null);
+//    }
 
-    public AuthUserResponse getAuthUser(UUID id) {
-        log.info("Retrieving AuthUser with ID: {}", id);
-        return authUserRepo.findById(id)
-                .map(this::mapToResponse)
-                .orElse(null);
-    }
+//    public AuthUserResponse updateAuthUser(UUID id, AuthUserRequest request) {
+//        AuthUser authUser = authUserRepo.findById(id)
+//                .orElseThrow(() -> new IllegalArgumentException("Auth user not found"));
+//        log.info("Updating AuthUser with ID: {}", id);
+//        if (request.getEmail() != null) {
+//            if (!request.getEmail().equals(authUser.getEmail()) && authUserRepo.existsByEmail(request.getEmail())) {
+//                throw new IllegalArgumentException("Auth user with this email already exists.");
+//            }
+//            authUser.setEmail(request.getEmail());
+//        }
+//
+//        if (request.getPassword() != null) {
+//            authUser.setPlainPassword(request.getPassword());
+//            authUser.setPassword(passwordEncoder.encode(request.getPassword()));
+//        }
+//
+//        log.info("Saving updated AuthUser with ID: {}", id);
+//        AuthUser savedAuthUser = authUserRepo.save(authUser);
+//        return mapToResponse(savedAuthUser);
+//    }
 
-    public AuthUserResponse updateAuthUser(UUID id, AuthUserRequest request) {
-        AuthUser authUser = authUserRepo.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Auth user not found"));
-        log.info("Updating AuthUser with ID: {}", id);
-        if (request.getEmail() != null) {
-            if (!request.getEmail().equals(authUser.getEmail()) && authUserRepo.existsByEmail(request.getEmail())) {
-                throw new IllegalArgumentException("Auth user with this email already exists.");
-            }
-            authUser.setEmail(request.getEmail());
-        }
-
-        if (request.getPassword() != null) {
-            authUser.setPlainPassword(request.getPassword());
-            authUser.setPassword(passwordEncoder.encode(request.getPassword()));
-        }
-
-        log.info("Saving updated AuthUser with ID: {}", id);
-        AuthUser savedAuthUser = authUserRepo.save(authUser);
-        return mapToResponse(savedAuthUser);
-    }
-
-    public void deleteAuthUser(UUID id) {
-        log.info("Deleting AuthUser with ID: {}", id);
-        authUserRepo.deleteById(id);
-    }
+//    public void deleteAuthUser(UUID id) {
+//        log.info("Deleting AuthUser with ID: {}", id);
+//        authUserRepo.deleteById(id);
+//    }
 
     private AuthUserResponse mapToResponse(AuthUser authUser) {
         AuthUserResponse response = new AuthUserResponse();
@@ -166,16 +166,16 @@ public class AuthUserService {
     }
 
     // only for one-time creation, comment out after first run
-//    public AuthUserResponse createPlatformAdminAuthUser() {
-//        String adminEmail = "platform-admin@example.com";
-//        String plainPassword = generateRandomPassword();
-//        AuthUser authUser = new AuthUser();
-//        authUser.setEmail(adminEmail);
-//        authUser.setPlainPassword(plainPassword);
-//        authUser.setPassword(passwordEncoder.encode(plainPassword));
-//        authUser.setRole(AuthUserRole.ADMIN);
-//        AuthUser savedAuthUser = authUserRepo.save(authUser);
-//        return mapToResponse(savedAuthUser);
-//    }
+    public AuthUserResponse createPlatformAdminAuthUser() {
+        String adminEmail = "platform-admin@example.com";
+        String plainPassword = generateRandomPassword();
+        AuthUser authUser = new AuthUser();
+        authUser.setEmail(adminEmail);
+        authUser.setPlainPassword(plainPassword);
+        authUser.setPassword(passwordEncoder.encode(plainPassword));
+        authUser.setRole(AuthUserRole.SYSTEM_ADMIN);
+        AuthUser savedAuthUser = authUserRepo.save(authUser);
+        return mapToResponse(savedAuthUser);
+    }
 }
 

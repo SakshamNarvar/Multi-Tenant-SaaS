@@ -52,9 +52,9 @@ public class AuthUserController {
 //    }
 
     // only for one-time creation, comment out after first run
-//    @PostMapping("/create-platform-admin")
-//    public ResponseEntity<AuthUserResponse> createPlatformAdminAuthUser() {
-//        AuthUserResponse response = authUserService.createPlatformAdminAuthUser();
-//        return ResponseEntity.ok(response);
-//    }
+    @PostMapping("/create-platform-admin")
+    public ResponseEntity<AuthUserResponse> createPlatformAdminAuthUser() {
+        AuthUserResponse response = authUserService.createPlatformAdminAuthUser();
+        return ResponseEntity.ok(response);
+    }
 }

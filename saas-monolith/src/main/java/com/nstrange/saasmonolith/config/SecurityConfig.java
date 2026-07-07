@@ -78,7 +78,7 @@ public class SecurityConfig {
     @Bean
     public RoleHierarchy roleHierarchy() {
         return RoleHierarchyImpl.fromHierarchy(
-                "ROLE_ADMIN > ROLE_TENANT_ADMIN > ROLE_TENANT_DEVELOPER > ROLE_TENANT_VIEWER"
+                "ROLE_SYSTEM_ADMIN > ROLE_TENANT_ADMIN > ROLE_TENANT_DEVELOPER > ROLE_TENANT_VIEWER"
         );
     }
 }
