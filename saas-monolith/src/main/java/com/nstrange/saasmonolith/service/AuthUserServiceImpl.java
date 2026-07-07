@@ -34,6 +34,7 @@ public class AuthUserServiceImpl implements UserDetailsService {
                 List.of(new SimpleGrantedAuthority(
                         "ROLE_" + authUser.getRole().name()
                 ));
+        log.info("Authorities for user {}: {}", authUser.getEmail(), authorities);
         return new org.springframework.security.core.userdetails.User(
                 authUser.getEmail(),
                 authUser.getPassword(),

@@ -21,13 +21,6 @@ public class CustomerController {
         this.customerService = customerService;
     }
 
-//    @PostMapping
-//    @PreAuthorize("hasRole('TENANT_DEVELOPER')")
-//    public ResponseEntity<CustomerResponse> createCustomer(@RequestBody CustomerRequest request) {
-//        CustomerResponse response = customerService.createCustomer(request);
-//        return ResponseEntity.ok(response);
-//    }
-
     @PostMapping("/tenant")
     @PreAuthorize("hasRole('TENANT_DEVELOPER')")
     public ResponseEntity<CustomerResponse> createTenantCustomer(@RequestHeader("X-Tenant-ID") UUID tenantId, @RequestBody CustomerRequest request) {

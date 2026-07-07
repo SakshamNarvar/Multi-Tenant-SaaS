@@ -22,14 +22,6 @@ public class PlanController {
         this.planService = planService;
     }
 
-//    @PostMapping("/platform")
-//    @PreAuthorize("hasRole('SYSTEM_ADMIN')") // Only allow platform admins to access this endpoint
-//    public ResponseEntity<PlanResponse> createPlatformPlan(@RequestBody PlanRequest request) {
-//        log.info("Creating platform plan with request: {}", request);
-//        PlanResponse response = planService.createPlan(request);
-//        return ResponseEntity.ok(response);
-//    }
-
     // 2
     @PostMapping
     @PreAuthorize("hasRole('TENANT_DEVELOPER')") // Only allow tenant devs to access this endpoint
@@ -39,13 +31,6 @@ public class PlanController {
         return ResponseEntity.ok(response);
     }
 
-    // only for developer
-//    @GetMapping("/admin")
-//    @PreAuthorize("hasRole('SYSTEM_ADMIN')") // Only allow platform admins to access this endpoint
-//    public ResponseEntity<List<PlanResponse>> getAllPlans() {
-//        List<PlanResponse> plans = planService.getAllPlans();
-//        return ResponseEntity.ok(plans);
-//    }
 
     // 5
     @GetMapping("/platform")
@@ -74,21 +59,6 @@ public class PlanController {
         return ResponseEntity.ok(response);
     }
 
-    // only for developer
-//    @GetMapping("/admin/{planId}")
-//    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
-//    public ResponseEntity<PlanResponse> getPlan(@PathVariable UUID planId) {
-//        PlanResponse response = planService.getPlan(planId);
-//        return ResponseEntity.ok(response);
-//    }
-
-    // only for developer
-//    @PatchMapping("/admin/{planId}")
-//    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
-//    public ResponseEntity<PlanResponse> updatePlan(@PathVariable UUID planId, @RequestBody PlanRequest request) {
-//        PlanResponse response = planService.updatePlan(planId, request);
-//        return ResponseEntity.ok(response);
-//    }
 
     // 10
     @PatchMapping("/{planId}")
@@ -99,13 +69,6 @@ public class PlanController {
         return ResponseEntity.ok(response);
     }
 
-    // Only for developer
-//    @DeleteMapping("/admin/{planId}")
-//    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
-//    public ResponseEntity<Void> hardDeletePlan(@PathVariable UUID planId) {
-//        planService.hardDeletePlan(planId);
-//        return ResponseEntity.noContent().build();
-//    }
 
     // 14
     @DeleteMapping("/admin/{planId}/archive")

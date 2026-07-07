@@ -17,12 +17,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 @RequestMapping("/tenant")
 public class TenantController {
 
-//    private final AuthUserServiceImpl userDetailsService;
     private final TenantService tenantService;
     private final ObjectMapper objectMapper;
 
     public TenantController(TenantService tenantService, ObjectMapper objectMapper) {
-//        this.userDetailsService = userDetailsService;
         this.tenantService = tenantService;
         this.objectMapper = objectMapper;
     }
@@ -73,5 +71,4 @@ public class TenantController {
             return "error: " + e.getMessage();
         }
     }
-
 }

@@ -21,12 +21,6 @@ public class InvoiceController {
         this.invoiceService = invoiceService;
     }
 
-//    @PostMapping
-//    public ResponseEntity<InvoiceResponse> createInvoice(@RequestBody InvoiceRequest request) {
-//        InvoiceResponse response = invoiceService.createFirstInvoice(request);
-//        return ResponseEntity.ok(response);
-//    }
-
     // not sure if this is needed, but for now, let's keep it for dev purposes
     @GetMapping("/dev")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")

@@ -7,9 +7,12 @@ import com.nstrange.saasmonolith.service.AuthUserServiceImpl;
 import com.nstrange.saasmonolith.service.JwtService;
 import com.nstrange.saasmonolith.service.RefreshTokenService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
@@ -33,14 +36,20 @@ public class TokenController {
     @PostMapping("/login")
     public ResponseEntity<JwtResponseDto> authenticateAndGetToken(@RequestBody LoginRequestDto loginRequestDto) {
         log.info("Authenticating user with email: {}", loginRequestDto.getEmail());
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        loginRequestDto.getEmail(),
-                        loginRequestDto.getPassword()
-                )
-        );
+        try {
+            authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(
+                            loginRequestDto.getEmail(),
+                            loginRequestDto.getPassword()
+                    )
+            );
+        } catch (AuthenticationException ex) {
+            log.error("Authentication failed for user: {}", loginRequestDto.getEmail());
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(null);
+        }
         log.info("User authenticated successfully: {}", loginRequestDto.getEmail());
-        RefreshToken refreshToken = refreshTokenService.createRefreshToken(loginRequestDto.getEmail());
+        RefreshToken refreshToken = refreshTokenService.generateRefreshToken(loginRequestDto.getEmail());
         log.info("Refresh token created for user: {}", loginRequestDto.getEmail());
         String AuthUserEmail = authUserService.getUserByEmail(loginRequestDto.getEmail());
         String jwtToken = jwtService.generateAccessToken(loginRequestDto.getEmail());
@@ -54,6 +63,7 @@ public class TokenController {
         return ResponseEntity.ok(jwtResponseDto);
     }
 
+    // remove in next commit
     @GetMapping("/validate")
     public ResponseEntity<String> validateToken(@RequestHeader("Authorization") String authHeader) {
         log.info("Validating token from Authorization header");
@@ -72,5 +82,17 @@ public class TokenController {
             log.warn("Token is invalid for user: {}", email);
             return ResponseEntity.status(401).body("Token is invalid");
         }
+    }
+
+    @GetMapping("/validate-v2")
+    public ResponseEntity<String> validateTokenV2(Authentication authentication) {
+
+        log.info("Validating token using Authentication object");
+        if (authentication == null || !authentication.isAuthenticated()) {
+            log.error("Authentication object is null or not authenticated");
+            return ResponseEntity.status(401).body("Token is invalid");
+        }
+        log.info("Token is valid for user: {}", authentication.getName());
+        return ResponseEntity.ok("Token is valid");
     }
 }

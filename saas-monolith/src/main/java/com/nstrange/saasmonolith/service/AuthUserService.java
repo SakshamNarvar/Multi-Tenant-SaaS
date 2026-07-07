@@ -69,7 +69,7 @@ public class AuthUserService {
             log.info("Successfully created an AuthUser with email: {}", savedNewUser.getEmail());
 
             log.info("Creating a refresh token for the new admin user...");
-            refreshTokenService.createRefreshToken(savedNewUser.getEmail());
+            refreshTokenService.generateRefreshToken(savedNewUser.getEmail());
             log.info("Successfully created a refresh token for AuthUser with email: {}", savedNewUser.getEmail());
 
             log.info("Generating an access token for the new admin user...");

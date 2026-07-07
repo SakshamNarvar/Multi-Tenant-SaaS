@@ -45,6 +45,30 @@ public class PlanService {
         return planMapper.toResponse(savedPlan);
     }
 
+    // 3
+    public List<PlanResponse> getAllPlans() {
+        log.info("Fetching all plans for system admin");
+        List<Plan> plans = planRepo.findAll();
+        log.info("Found {} plans for system admin", plans.size());
+        return plans.stream().map(planMapper::toResponse).toList();
+    }
+
+    //4
+    public List<PlanResponse> getPlatformPlansAll() {
+        log.info("Fetching all platform plans");
+        List<Plan> plans = planRepo.findPlatformPlansAll();
+        log.info("Found {} platform plans", plans.size());
+        return plans.stream().map(planMapper::toResponse).toList();
+    }
+
+    // 5
+    public List<PlanResponse> getPlatformPlans() {
+        log.info("Fetching platform plans non-archived");
+        List<Plan> plans = planRepo.findPlatformPlans();
+        log.info("Found {} platform plans with status 'non-archived'", plans.size());
+        return plans.stream().map(planMapper::toResponse).toList();
+    }
+
     // 6
     public List<PlanResponse> getTenantPlans(UUID tenantId) {
         log.info("Fetching plans for tenant ID: {}", tenantId);
@@ -77,30 +101,6 @@ public class PlanService {
         Plan plan = planRepo.findPlanByTenantAndId(tenantRepo.findById(tenantId).orElseThrow(() -> new RuntimeException("Tenant not found")), planId);
         log.info("Found tenant plan with ID: {}", plan.getId());
         return planMapper.toResponse(plan);
-    }
-
-    // 3
-    public List<PlanResponse> getAllPlans() {
-        log.info("Fetching all plans for system admin");
-        List<Plan> plans = planRepo.findAll();
-        log.info("Found {} plans for system admin", plans.size());
-        return plans.stream().map(planMapper::toResponse).toList();
-    }
-
-    // 5
-    public List<PlanResponse> getPlatformPlans() {
-        log.info("Fetching platform plans non-archived");
-        List<Plan> plans = planRepo.findPlatformPlans();
-        log.info("Found {} platform plans with status 'non-archived'", plans.size());
-        return plans.stream().map(planMapper::toResponse).toList();
-    }
-
-    //4
-    public List<PlanResponse> getPlatformPlansAll() {
-        log.info("Fetching all platform plans");
-        List<Plan> plans = planRepo.findPlatformPlansAll();
-        log.info("Found {} platform plans", plans.size());
-        return plans.stream().map(planMapper::toResponse).toList();
     }
 
     // 9

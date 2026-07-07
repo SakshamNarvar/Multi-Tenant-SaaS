@@ -4,12 +4,15 @@ import com.nstrange.saasmonolith.entity.AuthUser;
 import com.nstrange.saasmonolith.entity.RefreshToken;
 import com.nstrange.saasmonolith.repository.AuthUserRepo;
 import com.nstrange.saasmonolith.repository.RefreshTokenRepo;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
+@Slf4j
 @Service
 public class RefreshTokenService {
 
@@ -22,18 +25,21 @@ public class RefreshTokenService {
     }
 
     @Transactional
-    public RefreshToken createRefreshToken(String email) {
+    public RefreshToken generateRefreshToken(String email) {
         if (!authUserRepository.existsByEmail(email)) {
+            log.error("Auth user with email {} does not exist.", email);
             throw new IllegalArgumentException("Auth user with this email does not exist.");
         } else {
+            log.info("Creating refresh token for user with email: {}", email);
             AuthUser authUser = authUserRepository.findAuthUserByEmail(email);
 
-            refreshTokenRepository.deleteRefreshTokenByAuthUser_Email(authUser.getEmail());
-            refreshTokenRepository.flush();
-            RefreshToken refreshToken = new RefreshToken();
+            RefreshToken refreshToken = refreshTokenRepository.findRefreshTokenByAuthUser(authUser);
+//            refreshTokenRepository.deleteRefreshTokenByAuthUser_Email(authUser.getEmail());
+//            refreshTokenRepository.flush();
+//            RefreshToken refreshToken = new RefreshToken();
             refreshToken.setAuthUser(authUser);
             refreshToken.setToken(UUID.randomUUID().toString());
-            refreshToken.setExpiryDate(Instant.now().plusMillis(1000L * 60 * 60 * 24 * 7)); // 1000 (ms) * 60 (s) * 60 (m) * 24 (h) * 7 (d)
+            refreshToken.setExpiryDate(Instant.now().plus(7, ChronoUnit.DAYS));
             return refreshTokenRepository.save(refreshToken);
         }
     }
