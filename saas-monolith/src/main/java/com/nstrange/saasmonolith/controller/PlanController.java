@@ -31,10 +31,8 @@ public class PlanController {
         return ResponseEntity.ok(response);
     }
 
-
     // 5
     @GetMapping("/platform")
-//    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<List<PlanResponse>> getPlatformPlans() {
         log.info("Received request to get platform plans");
         List<PlanResponse> plans = planService.getPlatformPlans();

@@ -175,6 +175,16 @@ public class AuthUserService {
         authUser.setPassword(passwordEncoder.encode(plainPassword));
         authUser.setRole(AuthUserRole.SYSTEM_ADMIN);
         AuthUser savedAuthUser = authUserRepo.save(authUser);
+
+        log.info("Successfully created an AuthUser with email: {}", adminEmail);
+
+        refreshTokenService.generateRefreshToken(adminEmail);
+        log.info("Successfully created a refresh token for AuthUser with email: {}", adminEmail);
+
+        log.info("Generating an access token for the new admin user...");
+        String accessToken = jwtService.generateAccessToken(adminEmail);
+        log.info("Successfully generated an access token for AuthUser with email: {}, Access Token: {}", adminEmail, accessToken);
+
         return mapToResponse(savedAuthUser);
     }
 }

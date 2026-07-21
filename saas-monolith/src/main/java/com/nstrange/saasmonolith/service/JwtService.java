@@ -23,44 +23,22 @@ public class JwtService {
     private final long JWT_EXPIRATION = 1000 * 60 * 60; // 1 hour
 
     public String extractEmail(String token) {
-//        log.info("Extracting email from token");
         return extractClaim(token, Claims::getSubject);
     }
 
     public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
-//        log.info("Extracting claim from token");
         final Claims claims = extractAllClaims(token);
-//        log.info("Extracted claims: {}", claims);
         return claimsResolver.apply(claims);
     }
 
-//    public Date extractExpiration(String token) {
-//        log.info("Extracting expiration from token");
-//        return extractClaim(token, Claims::getExpiration);
-//    }
-
-//    public Boolean isTokenExpired(String token) {
-//        log.info("Checking if token is expired");
-//        Date expiration = extractExpiration(token);
-//        log.info("Extracted expiration: {}", expiration);
-//        return expiration.before(new Date());
-//    }
-
     public Boolean validateToken(String token, UserDetails userDetails) {
-//        final String extractedEmail = extractEmail(token);
-//        log.info("Extracted email: {}", extractedEmail);
-//        log.info("User details username: {}", userDetails.getUsername());
-//        return (extractedEmail.equals(userDetails.getUsername()) && !isTokenExpired(token));
         Claims claims = extractAllClaims(token);
         String extractedEmail = claims.getSubject();
-//        log.info("Extracted email: {}", extractedEmail);
         Date expiration = claims.getExpiration();
-//        log.info("Extracted expiration: {}", expiration);
         return extractedEmail.equals(userDetails.getUsername()) && expiration.after(new Date());
     }
 
     public Claims extractAllClaims(String token) {
-//        log.info("Extracting all claims from token");
         return Jwts.parser()
                 .verifyWith(getSignKey())
                 .build()

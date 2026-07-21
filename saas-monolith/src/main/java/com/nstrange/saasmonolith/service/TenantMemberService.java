@@ -174,6 +174,25 @@ public class TenantMemberService {
         return mapToResponse(tenantMemberRepo.save(tenantMember));
     }
 
+    public void deactivateTenantMember(UUID tenantId, UUID tenantAdminId, UUID id) {
+        if (!tenantRepo.existsById(tenantId)) {
+            throw new IllegalArgumentException("Tenant not found");
+        }
+        if (!tenantMemberRepo.existsById(tenantAdminId)) {
+            throw new IllegalArgumentException("Tenant admin not found");
+        }
+        TenantMember adminMember = tenantMemberRepo.findTenantMemberById(tenantAdminId);
+        if (adminMember.getRole() != TenantMemberRole.ADMIN) {
+            throw new IllegalArgumentException("User is not a tenant admin");
+        }
+        if (!tenantMemberRepo.existsById(id)) {
+            throw new IllegalArgumentException("Tenant member not found");
+        }
+        TenantMember tenantMember = tenantMemberRepo.findTenantMemberById(id);
+        tenantMember.setIsActive(false);
+        tenantMemberRepo.save(tenantMember);
+    }
+
     public void deleteTenantMember(UUID id) {
         log.info("Deleting tenant member with id {}", id);
         tenantMemberRepo.deleteById(id);

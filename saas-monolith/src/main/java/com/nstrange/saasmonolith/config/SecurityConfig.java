@@ -30,7 +30,9 @@ public class SecurityConfig {
             "/auth-users/create-platform-admin",
             "/subscription/v1/create",
             "/auth/v1/login",
-            "/auth/v1/validate"
+            "/auth/v1/validate",
+            "/auth/v1/refresh-token",
+            "/plans/v1/platform"
     };
 
     @Bean

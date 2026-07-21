@@ -1,6 +1,7 @@
 package com.nstrange.saasmonolith.controller;
 
 import com.nstrange.saasmonolith.dto.*;
+import com.nstrange.saasmonolith.entity.TenantStatus;
 import com.nstrange.saasmonolith.service.TenantService;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
@@ -53,6 +54,14 @@ public class TenantController {
     public ResponseEntity<List<TenantResponse>> getAllTenants() {
         log.info("Received request to get all tenants");
         return ResponseEntity.ok(tenantService.getAllTenants());
+    }
+
+    @PatchMapping("/v1/{tenantId}/status")
+    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
+    public ResponseEntity<String> updateTenantStatus(@PathVariable UUID tenantId, @RequestBody @Valid TenantStatus status) {
+        log.info("Received request to update status for tenant ID: {} to {}", tenantId, status);
+        tenantService.updateTenantStatus(tenantId, status);
+        return ResponseEntity.ok("Tenant status updated successfully.");
     }
 
     // only for developer

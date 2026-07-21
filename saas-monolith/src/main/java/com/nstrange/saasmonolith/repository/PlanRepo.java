@@ -13,10 +13,10 @@ public interface PlanRepo extends JpaRepository<Plan, UUID> {
     @Query("SELECT p FROM Plan p WHERE p.tenant = :tenant")
     List<Plan> findByTenant(Tenant tenant);
 
-    @Query("SELECT p FROM Plan p WHERE p.tenant = null AND p.isArchived = false")
+    @Query("SELECT p FROM Plan p WHERE p.tenant IS NULL AND p.isArchived = false")
     List<Plan> findPlatformPlans();
 
-    @Query("SELECT p FROM Plan p WHERE p.tenant = null")
+    @Query("SELECT p FROM Plan p WHERE p.tenant IS NULL")
     List<Plan> findPlatformPlansAll();
 
     @Query("SELECT p FROM Plan p WHERE p.tenant = :tenant AND p.id = :id")

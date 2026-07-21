@@ -24,6 +24,8 @@ public class RefreshTokenService {
         this.authUserRepository = authUserRepository;
     }
 
+    private static final int REFRESH_TOKEN_EXPIRATION_DAYS = 7;
+
     @Transactional
     public RefreshToken generateRefreshToken(String email) {
         if (!authUserRepository.existsByEmail(email)) {
@@ -34,13 +36,23 @@ public class RefreshTokenService {
             AuthUser authUser = authUserRepository.findAuthUserByEmail(email);
 
             RefreshToken refreshToken = refreshTokenRepository.findRefreshTokenByAuthUser(authUser);
-//            refreshTokenRepository.deleteRefreshTokenByAuthUser_Email(authUser.getEmail());
-//            refreshTokenRepository.flush();
-//            RefreshToken refreshToken = new RefreshToken();
-            refreshToken.setAuthUser(authUser);
-            refreshToken.setToken(UUID.randomUUID().toString());
-            refreshToken.setExpiryDate(Instant.now().plus(7, ChronoUnit.DAYS));
-            return refreshTokenRepository.save(refreshToken);
+
+            if (refreshToken != null) {
+                refreshToken.setAuthUser(authUser);
+                refreshToken.setToken(UUID.randomUUID());
+                refreshToken.setExpiryDate(Instant.now().plus(REFRESH_TOKEN_EXPIRATION_DAYS, ChronoUnit.DAYS));
+                return refreshTokenRepository.save(refreshToken);
+            } else {
+                refreshToken = new RefreshToken();
+                refreshToken.setAuthUser(authUser);
+                refreshToken.setToken(UUID.randomUUID());
+                refreshToken.setExpiryDate(Instant.now().plus(REFRESH_TOKEN_EXPIRATION_DAYS, ChronoUnit.DAYS));
+                return refreshTokenRepository.save(refreshToken);
+            }
         }
+    }
+
+    public Boolean isExpired(RefreshToken token) {
+        return token.getExpiryDate().compareTo(Instant.now()) < 0;
     }
 }

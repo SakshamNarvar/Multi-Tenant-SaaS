@@ -7,6 +7,7 @@ import com.nstrange.saasmonolith.mapper.PlanMapper;
 import com.nstrange.saasmonolith.repository.PlanRepo;
 import com.nstrange.saasmonolith.repository.TenantRepo;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -39,7 +40,7 @@ public class PlanService {
     public PlanResponse createTenantPlan(UUID tenantId, PlanRequest request) {
         log.info("Creating tenant plan for tenant ID: {} with name: {}", tenantId, request.getName());
         Plan plan = planMapper.toEntity(request);
-        plan.setTenant(tenantRepo.findById(tenantId).orElseThrow(() -> new RuntimeException("Tenant not found")));
+        plan.setTenant(tenantRepo.findById(tenantId).orElseThrow(() -> new ResourceNotFoundException("Tenant not found")));
         Plan savedPlan = planRepo.save(plan);
         log.info("Tenant plan created with ID: {}", savedPlan.getId());
         return planMapper.toResponse(savedPlan);

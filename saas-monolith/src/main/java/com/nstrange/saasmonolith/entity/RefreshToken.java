@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 @Getter
@@ -16,7 +17,7 @@ public class RefreshToken {
     private Integer id;
 
     @Column(name = "token", nullable = false, unique = true)
-    private String token;
+    private UUID token;
 
     @Column(name = "expiry_date", nullable = false)
     private Instant expiryDate;

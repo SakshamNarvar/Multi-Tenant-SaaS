@@ -151,9 +151,20 @@ public class TenantService {
                 .toList();
     }
 
-    public void deleteTenant(UUID tenantId) {
+    public String updateTenantStatus(UUID tenantId, TenantStatus status) {
         log.info("Checking valid tenant exists or not with tenant id: {}", tenantId);
         Tenant tenant = tenantRepo.findById(tenantId).orElseThrow(
+                () -> new RuntimeException("Tenant not found")
+        );
+        log.info("Updating status for tenant with ID: {} to {}", tenantId, status);
+        tenant.setStatus(status);
+        tenantRepo.save(tenant);
+        return "Tenant status updated successfully to " + status;
+    }
+
+    public void deleteTenant(UUID tenantId) {
+        log.info("Checking valid tenant exists or not with tenant id: {}", tenantId);
+        tenantRepo.findById(tenantId).orElseThrow(
                 () -> new RuntimeException("Tenant not found")
         );
         log.info("Deleting tenant with ID: {}", tenantId);

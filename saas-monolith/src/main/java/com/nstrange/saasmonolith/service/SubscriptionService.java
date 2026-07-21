@@ -66,9 +66,7 @@ public class SubscriptionService {
         subscriptionRepo.save(subscription);
         log.info("Draft subscription created.");
 
-        // Create an invoice for the first billing cycle
         log.info("Creating invoice for the first billing cycle.");
-
         InvoiceRequest invoiceRequest = new InvoiceRequest();
         invoiceRequest.setCustomer(customer.getId());
         invoiceRequest.setSubscription(subscription.getId());
