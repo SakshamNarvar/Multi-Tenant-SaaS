@@ -31,6 +31,7 @@ public class SecurityConfig {
             "/subscription/v1/create",
             "/auth/v1/login",
             "/auth/v1/validate",
+            "/auth/v1/validate-v2",
             "/auth/v1/refresh-token",
             "/plans/v1/platform"
     };

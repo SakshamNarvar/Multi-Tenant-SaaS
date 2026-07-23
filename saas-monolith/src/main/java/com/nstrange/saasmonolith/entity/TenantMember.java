@@ -24,7 +24,7 @@ public class TenantMember {
     @JoinColumn(name = "tenant")
     private Tenant tenant;
 
-    @Column(name = "email")
+    @Column(name = "email", unique = true)
     private String email;
 
     @Column(name = "name")

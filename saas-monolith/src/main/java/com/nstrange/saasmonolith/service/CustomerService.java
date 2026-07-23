@@ -7,6 +7,7 @@ import com.nstrange.saasmonolith.entity.Customer;
 import com.nstrange.saasmonolith.entity.CustomerType;
 import com.nstrange.saasmonolith.entity.Tenant;
 import com.nstrange.saasmonolith.repository.CustomerRepo;
+import com.nstrange.saasmonolith.repository.TenantMemberRepo;
 import com.nstrange.saasmonolith.repository.TenantRepo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -20,13 +21,19 @@ public class CustomerService {
 
     private final CustomerRepo customerRepo;
     private final TenantRepo tenantRepo;
+    private final TenantMemberRepo tenantMemberRepo;
 
-    public CustomerService(CustomerRepo customerRepo, TenantRepo tenantRepo) {
+    public CustomerService(
+            CustomerRepo customerRepo,
+            TenantRepo tenantRepo,
+            TenantMemberRepo tenantMemberRepo
+    ) {
         this.customerRepo = customerRepo;
         this.tenantRepo = tenantRepo;
+        this.tenantMemberRepo = tenantMemberRepo;
     }
 
-    public CustomerResponse createCustomer(CustomerRequest request) {
+    public void createCustomer(CustomerRequest request) {
         Customer customer = new Customer();
         customer.setName(request.getName());
         customer.setEmail(request.getEmail());
@@ -43,10 +50,27 @@ public class CustomerService {
 
         Customer savedCustomer = customerRepo.save(customer);
         log.info("Customer created with name: {}, ID: {}", savedCustomer.getName(), savedCustomer.getId());
-        return mapToResponse(savedCustomer);
     }
 
-    public CustomerResponse createTenantCustomer(UUID tenantId, CustomerRequest request) {
+//    public CustomerResponse createTenantCustomer(UUID tenantId, CustomerRequest request) {
+//        log.info("Creating customer for tenant ID: {}", tenantId);
+//        Tenant tenant = tenantRepo.findById(tenantId)
+//                .orElseThrow(() -> new IllegalArgumentException("Tenant not found"));
+//
+//        Customer customer = new Customer();
+//        customer.setName(request.getName());
+//        customer.setEmail(request.getEmail());
+//        customer.setType(CustomerType.END_USER);
+//        customer.setTenant(tenant);
+//        customer.setIsActive(true);
+//
+//        Customer savedCustomer = customerRepo.save(customer);
+//        log.info("Customer created with name: {}, email: {}, type: {}", savedCustomer.getName(), savedCustomer.getEmail(), savedCustomer.getType());
+//        return mapToResponse(savedCustomer);
+//    }
+
+    public CustomerResponse createTenantCustomer(String tenantMemberEmail, CustomerRequest request) {
+        UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
         log.info("Creating customer for tenant ID: {}", tenantId);
         Tenant tenant = tenantRepo.findById(tenantId)
                 .orElseThrow(() -> new IllegalArgumentException("Tenant not found"));
@@ -77,7 +101,15 @@ public class CustomerService {
                 .toList();
     }
 
-    public List<CustomerResponse> getCustomersByTenant(UUID tenantId) {
+//    public List<CustomerResponse> getCustomersByTenant(UUID tenantId) {
+//        log.info("Retrieving customers for tenant ID: {}", tenantId);
+//        return customerRepo.findCustomersByTenant_Id(tenantId).stream()
+//                .map(this::mapToResponse)
+//                .toList();
+//    }
+
+    public List<CustomerResponse> getCustomersByTenant(String tenantMemberEmail) {
+        UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
         log.info("Retrieving customers for tenant ID: {}", tenantId);
         return customerRepo.findCustomersByTenant_Id(tenantId).stream()
                 .map(this::mapToResponse)
@@ -91,7 +123,15 @@ public class CustomerService {
                 .orElse(null);
     }
 
-    public CustomerResponse getCustomerByTenantAndId(UUID tenantId, UUID id) {
+//    public CustomerResponse getCustomerByTenantAndId(UUID tenantId, UUID id) {
+//        log.info("Retrieving customer with ID: {} for tenant ID: {}", id, tenantId);
+//        Customer customer = customerRepo.findCustomerByTenant_IdAndId(tenantId, id);
+//        log.info("Found customer: {}", customer);
+//        return mapToResponse(customer);
+//    }
+
+    public CustomerResponse getCustomerByTenantAndId(String tenantMemberEmail, UUID id) {
+        UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
         log.info("Retrieving customer with ID: {} for tenant ID: {}", id, tenantId);
         Customer customer = customerRepo.findCustomerByTenant_IdAndId(tenantId, id);
         log.info("Found customer: {}", customer);
@@ -105,7 +145,6 @@ public class CustomerService {
         if (request.getName() != null) {
             customer.setName(request.getName());
         }
-
         if (request.getEmail() != null) {
             customer.setEmail(request.getEmail());
         }
@@ -115,7 +154,6 @@ public class CustomerService {
         if (request.getIsActive() != null) {
             customer.setIsActive(request.getIsActive());
         }
-
         if (request.getTenant() != null) {
             Tenant tenant = tenantRepo.findById(request.getTenant())
                     .orElseThrow(() -> new IllegalArgumentException("Tenant not found"));
@@ -126,11 +164,33 @@ public class CustomerService {
         return mapToResponse(savedCustomer);
     }
 
-    public CustomerResponse updateTenantCustomer(UUID tenantId, UUID customerId, CustomerUpdateRequest request) {
-        log.info("Updating customer with ID: {} for tenant ID: {}", customerId, tenantId);
-        if (!tenantRepo.existsById(tenantId)) {
-            throw new IllegalArgumentException("Tenant not found");
-        }
+//    public CustomerResponse updateTenantCustomer(UUID tenantId, UUID customerId, CustomerUpdateRequest request) {
+//        log.info("Updating customer with ID: {} for tenant ID: {}", customerId, tenantId);
+//        if (!tenantRepo.existsById(tenantId)) {
+//            throw new IllegalArgumentException("Tenant not found");
+//        }
+//        if (!customerRepo.existsById(customerId)) {
+//            throw new IllegalArgumentException("Customer not found");
+//        }
+//        Customer customer = customerRepo.findCustomerByTenant_IdAndId(tenantId, customerId);
+//        if (customer == null) {
+//            throw new IllegalArgumentException("Customer not found for the given tenant");
+//        }
+//        if (request.getName() != null) {
+//            customer.setName(request.getName());
+//        }
+//
+//        if (request.getEmail() != null) {
+//            customer.setEmail(request.getEmail());
+//        }
+//
+//        Customer savedCustomer = customerRepo.save(customer);
+//        log.info("Customer with ID: {} updated successfully", customerId);
+//        return mapToResponse(savedCustomer);
+//    }
+
+    public CustomerResponse updateTenantCustomer(String tenantMemberEmail, UUID customerId, CustomerUpdateRequest request) {
+        UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
         if (!customerRepo.existsById(customerId)) {
             throw new IllegalArgumentException("Customer not found");
         }
@@ -151,11 +211,27 @@ public class CustomerService {
         return mapToResponse(savedCustomer);
     }
 
-    public CustomerResponse archiveTenantCustomer(UUID tenantId, UUID customerId) {
+//    public CustomerResponse archiveTenantCustomer(UUID tenantId, UUID customerId) {
+//        log.info("Archiving customer with ID: {} for tenant ID: {}", customerId, tenantId);
+//        if (!tenantRepo.existsById(tenantId)) {
+//            throw new IllegalArgumentException("Tenant not found");
+//        }
+//        if (!customerRepo.existsById(customerId)) {
+//            throw new IllegalArgumentException("Customer not found");
+//        }
+//        Customer customer = customerRepo.findCustomerByTenant_IdAndId(tenantId, customerId);
+//        if (customer == null) {
+//            throw new IllegalArgumentException("Customer not found for the given tenant");
+//        }
+//        customer.setIsActive(false);
+//        Customer savedCustomer = customerRepo.save(customer);
+//        log.info("Customer with ID: {} archived successfully", customerId);
+//        return mapToResponse(savedCustomer);
+//    }
+
+    public CustomerResponse archiveTenantCustomer(String tenantMemberEmail, UUID customerId) {
+        UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
         log.info("Archiving customer with ID: {} for tenant ID: {}", customerId, tenantId);
-        if (!tenantRepo.existsById(tenantId)) {
-            throw new IllegalArgumentException("Tenant not found");
-        }
         if (!customerRepo.existsById(customerId)) {
             throw new IllegalArgumentException("Customer not found");
         }

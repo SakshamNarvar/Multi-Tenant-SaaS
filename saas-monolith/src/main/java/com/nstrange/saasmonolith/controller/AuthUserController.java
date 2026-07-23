@@ -51,10 +51,12 @@ public class AuthUserController {
 //        return ResponseEntity.noContent().build();
 //    }
 
-    // only for one-time creation, comment out after first run
     @PostMapping("/create-platform-admin")
-    public ResponseEntity<AuthUserResponse> createPlatformAdminAuthUser() {
-        AuthUserResponse response = authUserService.createPlatformAdminAuthUser();
-        return ResponseEntity.ok(response);
+    public ResponseEntity<AuthUserResponse> createPlatformAdminAuthUser(@RequestHeader String email, @RequestHeader String secureKey) {
+        if (!"narvar007".equals(secureKey)) {
+            return ResponseEntity.status(403).build(); // Forbidden
+        }
+        AuthUserResponse response = authUserService.createPlatformAdminAuthUser(email);
+        return ResponseEntity.status(201).body(response);
     }
 }

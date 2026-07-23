@@ -4,6 +4,7 @@ import com.nstrange.saasmonolith.dto.*;
 import com.nstrange.saasmonolith.entity.CustomerType;
 import com.nstrange.saasmonolith.entity.Tenant;
 import com.nstrange.saasmonolith.entity.TenantStatus;
+import com.nstrange.saasmonolith.repository.TenantMemberRepo;
 import com.nstrange.saasmonolith.repository.TenantRepo;
 import com.nstrange.saasmonolith.mapper.TenantMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -21,12 +22,19 @@ public class TenantService {
     private final TenantMapper tenantMapper;
     private final TenantMemberService tenantMemberService;
     private final CustomerService customerService;
+    private final TenantMemberRepo tenantMemberRepo;
 
-    public TenantService(TenantRepo tenantRepo, TenantMapper tenantMapper, TenantMemberService tenantMemberService, CustomerService customerService) {
+    public TenantService(
+            TenantRepo tenantRepo,
+            TenantMapper tenantMapper,
+            TenantMemberService tenantMemberService,
+            CustomerService customerService,
+            TenantMemberRepo tenantMemberRepo) {
         this.tenantRepo = tenantRepo;
         this.tenantMapper = tenantMapper;
         this.tenantMemberService = tenantMemberService;
         this.customerService = customerService;
+        this.tenantMemberRepo = tenantMemberRepo;
     }
 
     public TenantResponse createTenant(TenantCreateRequest tenantDto) {
@@ -88,13 +96,71 @@ public class TenantService {
         return tenantMapper.toResponse(savedTenant);
     }
 
-    public TenantResponse getTenantDetails(UUID tenantId) {
+    public TenantResponse getTenantDetailsSys(UUID tenantId) {
         return tenantRepo.findById(tenantId)
                 .map(tenantMapper::toResponse)
                 .orElseThrow(() -> new RuntimeException("Tenant not found"));
     }
 
-    public TenantResponse updateTenant(UUID tenantId, TenantUpdateRequest tenantDto) {
+    public TenantResponse getTenantDetails(String tenantMemberEmail) {
+        UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
+        return tenantRepo.findById(tenantId)
+                .map(tenantMapper::toResponse)
+                .orElseThrow(() -> new RuntimeException("Tenant not found"));
+    }
+
+//    public TenantResponse updateTenant(UUID tenantId, TenantUpdateRequest tenantDto) {
+//        log.info("Checking valid tenant exists or not with tenant id: {}", tenantId);
+//        Tenant tenant = tenantRepo.findById(tenantId).orElseThrow(
+//                () -> new RuntimeException("Tenant not found")
+//        );
+//        // check existing tenant with same contact email, contact number, website or email domain (if being updated)
+//        log.info("Starting update for tenantId={} with payload={}", tenantId, tenantDto);
+//        if (tenantDto.getName() != null) {
+//            tenant.setName(tenantDto.getName());
+//        }
+//        if (tenantDto.getContactEmail() != null) {
+//            tenant.setContactEmail(tenantDto.getContactEmail());
+//        }
+//        if (tenantDto.getCountry() != null) {
+//            tenant.setCountry(tenantDto.getCountry());
+//        }
+//        if (tenantDto.getTimezone() != null) {
+//            tenant.setTimezone(tenantDto.getTimezone());
+//        }
+//        if (tenantDto.getCurrency() != null) {
+//            tenant.setCurrency(tenantDto.getCurrency());
+//        }
+//        if (tenantDto.getBillingAddress() != null) {
+//            tenant.setBillingAddress(tenantDto.getBillingAddress());
+//        }
+//        if (tenantDto.getContactNumber() != null) {
+//            tenant.setContactNumber(tenantDto.getContactNumber());
+//        }
+//        if (tenantDto.getWebsite() != null) {
+//            tenant.setWebsite(tenantDto.getWebsite());
+//        }
+//        if (tenantDto.getEmailDomain() != null) {
+//            tenant.setEmailDomain(tenantDto.getEmailDomain());
+//        }
+//        if (tenantDto.getLogoUrl() != null) {
+//            tenant.setLogoUrl(tenantDto.getLogoUrl());
+//        }
+//        if (tenantDto.getStatus() != null) {
+//            tenant.setStatus(tenantDto.getStatus());
+//        }
+//        if (tenantDto.getOnboardingDate() != null) {
+//            tenant.setOnboardingDate(tenantDto.getOnboardingDate());
+//        }
+//
+//        Tenant updatedTenant = tenantRepo.save(tenant);
+//        log.info("Tenant updated and saved with ID={}", updatedTenant.getId());
+//
+//        return tenantMapper.toResponse(updatedTenant);
+//    }
+
+    public TenantResponse updateTenant(String tenantAdminEmail, TenantUpdateRequest tenantDto) {
+        UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantAdminEmail);
         log.info("Checking valid tenant exists or not with tenant id: {}", tenantId);
         Tenant tenant = tenantRepo.findById(tenantId).orElseThrow(
                 () -> new RuntimeException("Tenant not found")

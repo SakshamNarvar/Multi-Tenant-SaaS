@@ -4,10 +4,7 @@ import com.nstrange.saasmonolith.dto.InvoiceRequest;
 import com.nstrange.saasmonolith.dto.InvoiceResponse;
 import com.nstrange.saasmonolith.entity.*;
 import com.nstrange.saasmonolith.mapper.InvoiceMapper;
-import com.nstrange.saasmonolith.repository.CustomerRepo;
-import com.nstrange.saasmonolith.repository.InvoiceRepo;
-import com.nstrange.saasmonolith.repository.SubscriptionRepo;
-import com.nstrange.saasmonolith.repository.TenantRepo;
+import com.nstrange.saasmonolith.repository.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -23,16 +20,24 @@ public class InvoiceService {
     private final SubscriptionRepo subscriptionRepo;
     private final InvoiceMapper invoiceMapper;
     private final TenantRepo tenantRepo;
+    private final TenantMemberRepo tenantMemberRepo;
 
-    public InvoiceService(InvoiceRepo invoiceRepo, CustomerRepo customerRepo, SubscriptionRepo subscriptionRepo, InvoiceMapper invoiceMapper, TenantRepo tenantRepo) {
+    public InvoiceService(
+            InvoiceRepo invoiceRepo,
+            CustomerRepo customerRepo,
+            SubscriptionRepo subscriptionRepo,
+            InvoiceMapper invoiceMapper,
+            TenantRepo tenantRepo,
+            TenantMemberRepo tenantMemberRepo) {
         this.invoiceRepo = invoiceRepo;
         this.customerRepo = customerRepo;
         this.subscriptionRepo = subscriptionRepo;
         this.invoiceMapper = invoiceMapper;
         this.tenantRepo = tenantRepo;
+        this.tenantMemberRepo = tenantMemberRepo;
     }
 
-    public InvoiceResponse createFirstInvoice(InvoiceRequest request) {
+    public void createFirstInvoice(InvoiceRequest request) {
 
         log.info("Checking if customer and subscription exists.");
 
@@ -70,7 +75,7 @@ public class InvoiceService {
             subscriptionRepo.save(subscription);
             log.info("Subscription status updated to TRIAL for subscription ID: {}", subscription.getId());
 
-            return invoiceMapper.toResponse(savedInvoice);
+//            return invoiceMapper.toResponse(savedInvoice);
 
         } else {
             throw new IllegalArgumentException("Customer and Subscription not provided");
@@ -84,7 +89,19 @@ public class InvoiceService {
                 .toList();
     }
 
-    public List<InvoiceResponse> getAllTenantInvoices(UUID tenantId) {
+//    public List<InvoiceResponse> getAllTenantInvoices(UUID tenantId) {
+//        log.info("Fetching all invoices for tenant ID: {}", tenantId);
+//        if (tenantRepo.existsById(tenantId)) {
+//            return invoiceRepo.findInvoicesByCustomer_Tenant_Id(tenantId).stream()
+//                    .map(invoiceMapper::toResponse)
+//                    .toList();
+//        } else {
+//            throw new IllegalArgumentException("Tenant not found");
+//        }
+//    }
+
+    public List<InvoiceResponse> getAllTenantInvoices(String tenantMemberEmail) {
+        UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
         log.info("Fetching all invoices for tenant ID: {}", tenantId);
         if (tenantRepo.existsById(tenantId)) {
             return invoiceRepo.findInvoicesByCustomer_Tenant_Id(tenantId).stream()
@@ -95,7 +112,24 @@ public class InvoiceService {
         }
     }
 
-    public List<InvoiceResponse> getInvoicesByCustomer(UUID customerId, UUID tenantId) {
+//    public List<InvoiceResponse> getInvoicesByCustomer(UUID customerId, UUID tenantId) {
+//        log.info("Fetching invoices for customer ID: {} and tenant ID: {}", customerId, tenantId);
+//        if (tenantRepo.existsById(tenantId)) {
+//            if (customerRepo.existsById(customerId)) {
+//                log.info("Found customer with ID: {}", customerId);
+//                return invoiceRepo.findInvoicesByCustomer_Id(customerId).stream()
+//                        .map(invoiceMapper::toResponse)
+//                        .toList();
+//            } else {
+//                throw new IllegalArgumentException("Customer not found");
+//            }
+//        } else {
+//            throw new IllegalArgumentException("Tenant not found");
+//        }
+//    }
+
+    public List<InvoiceResponse> getInvoicesByCustomer(String tenantMemberEmail, UUID customerId) {
+        UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
         log.info("Fetching invoices for customer ID: {} and tenant ID: {}", customerId, tenantId);
         if (tenantRepo.existsById(tenantId)) {
             if (customerRepo.existsById(customerId)) {

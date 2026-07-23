@@ -1,13 +1,11 @@
 package com.nstrange.saasmonolith.service;
 
-import com.nstrange.saasmonolith.dto.InvoiceRequest;
-import com.nstrange.saasmonolith.dto.SubscriptionCreateRequest;
-import com.nstrange.saasmonolith.dto.SubscriptionResponse;
-import com.nstrange.saasmonolith.dto.SubscriptionUpdateRequest;
+import com.nstrange.saasmonolith.dto.*;
 import com.nstrange.saasmonolith.entity.*;
 import com.nstrange.saasmonolith.repository.SubscriptionRepo;
 import com.nstrange.saasmonolith.repository.CustomerRepo;
 import com.nstrange.saasmonolith.repository.PlanRepo;
+import com.nstrange.saasmonolith.repository.TenantMemberRepo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -25,12 +23,19 @@ public class SubscriptionService {
     private final CustomerRepo customerRepo;
     private final PlanRepo planRepo;
     private final InvoiceService invoiceService;
+    private final TenantMemberRepo tenantMemberRepo;
 
-    public SubscriptionService(SubscriptionRepo subscriptionRepo, CustomerRepo customerRepo, PlanRepo planRepo, InvoiceService invoiceService) {
+    public SubscriptionService(
+            SubscriptionRepo subscriptionRepo,
+            CustomerRepo customerRepo,
+            PlanRepo planRepo,
+            InvoiceService invoiceService,
+            TenantMemberRepo tenantMemberRepo) {
         this.subscriptionRepo = subscriptionRepo;
         this.customerRepo = customerRepo;
         this.planRepo = planRepo;
         this.invoiceService = invoiceService;
+        this.tenantMemberRepo = tenantMemberRepo;
     }
 
     public SubscriptionResponse createSubscription(SubscriptionCreateRequest request) {
@@ -86,7 +91,15 @@ public class SubscriptionService {
                 .collect(Collectors.toList());
     }
 
-    public List<SubscriptionResponse> getTenantSubscriptions(UUID tenantId) {
+//    public List<SubscriptionResponse> getTenantSubscriptions(UUID tenantId) {
+//        log.info("Fetching subscriptions for tenant with ID: {}", tenantId);
+//        return subscriptionRepo.findSubscriptionsByCustomer_Tenant_Id(tenantId).stream()
+//                .map(this::mapToResponse)
+//                .collect(Collectors.toList());
+//    }
+
+    public List<SubscriptionResponse> getTenantSubscriptions(String tenantMemberEmail) {
+        UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
         log.info("Fetching subscriptions for tenant with ID: {}", tenantId);
         return subscriptionRepo.findSubscriptionsByCustomer_Tenant_Id(tenantId).stream()
                 .map(this::mapToResponse)
@@ -106,6 +119,21 @@ public class SubscriptionService {
                 .orElse(null);
         if (subscription == null) return null;
         return mapToResponse(subscription);
+    }
+
+    public SubscriptionDetailsDto getSubscriptionDetails(UUID id) {
+        Subscription subscription = subscriptionRepo.findById(id)
+                .orElse(null);
+        if (subscription == null) return null;
+        SubscriptionDetailsDto detailsDto = new SubscriptionDetailsDto();
+        detailsDto.setCustomerEmail(subscription.getCustomer().getEmail());
+        detailsDto.setPlanName(subscription.getPlan().getName());
+        detailsDto.setPlanPrice(subscription.getPlan().getPrice().toString());
+        detailsDto.setPlanCurrency(subscription.getCustomer().getTenant().getCurrency());
+        detailsDto.setBillingCycle(subscription.getPlan().getBillingCycle().name());
+        detailsDto.setSubscriptionEndDate(subscription.getCurrentCycleEnd());
+        detailsDto.setSubscriptionStatus(subscription.getStatus());
+        return detailsDto;
     }
 
     public SubscriptionResponse updateSubscription(UUID id, SubscriptionUpdateRequest request) {
