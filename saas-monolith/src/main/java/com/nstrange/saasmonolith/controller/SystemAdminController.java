@@ -98,6 +98,12 @@ public class SystemAdminController {
         tenantMemberService.deleteTenantMember(id);
         return ResponseEntity.noContent().build();
     }
+    @DeleteMapping("/tenant-member/tenant/{tenantId}")
+    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
+    public ResponseEntity<Void> deleteTenantMembersByTenant(@PathVariable UUID tenantId) {
+        tenantMemberService.deleteAllTenantMembersForTenant(tenantId);
+        return ResponseEntity.noContent().build();
+    }
 
     // PLAN
 
@@ -204,7 +210,7 @@ public class SystemAdminController {
     }
     @PatchMapping("/invoice/{id}")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
-    public ResponseEntity<InvoiceResponse> updateInvoice(@PathVariable UUID id, @RequestBody InvoiceRequest request) {
+    public ResponseEntity<InvoiceResponse> updateInvoice(@PathVariable UUID id, @RequestBody InvoiceUpdateRequest request) {
         InvoiceResponse response = invoiceService.updateInvoice(id, request);
         return ResponseEntity.ok(response);
     }
@@ -223,13 +229,13 @@ public class SystemAdminController {
 
     // PAYMENT
 
-    @PatchMapping("/plan/{id}")
+    @PatchMapping("/payment/{id}")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<PaymentResponse> updatePayment(@PathVariable UUID id, @RequestBody PaymentUpdateRequest request) {
         PaymentResponse response = paymentService.updatePayment(id, request);
         return ResponseEntity.ok(response);
     }
-    @DeleteMapping("/plan/{id}")
+    @DeleteMapping("/payment/{id}")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<Void> deletePayment(@PathVariable UUID id) {
         paymentService.deletePayment(id);

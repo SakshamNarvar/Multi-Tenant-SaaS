@@ -10,17 +10,23 @@ import java.time.Instant;
 public class SubscriptionDetailsDto {
 
     @JsonProperty("customer_email")
-    String CustomerEmail;
+    private String CustomerEmail;
+
     @JsonProperty("plan_name")
-    String PlanName;
+    private String PlanName;
+
     @JsonProperty("plan_price")
-    String PlanPrice;
+    private String PlanPrice;
+
     @JsonProperty("plan_currency")
-    String PlanCurrency;
+    private String PlanCurrency;
+
     @JsonProperty("billing_cycle")
-    String BillingCycle;
+    private String BillingCycle;
+
     @JsonProperty("subscription_end_date")
-    Instant SubscriptionEndDate;
+    private Instant SubscriptionEndDate;
+
     @JsonProperty("subscription_status")
-    SubscriptionStatus subscriptionStatus;
+    private SubscriptionStatus subscriptionStatus;
 }

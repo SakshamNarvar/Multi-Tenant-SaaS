@@ -10,6 +10,7 @@ public class LoginRequestDto {
     @NotBlank(message = "Email is required")
     @JsonProperty("email")
     private String email;
+
     @NotBlank(message = "Password is required")
     @JsonProperty("password")
     private String password;

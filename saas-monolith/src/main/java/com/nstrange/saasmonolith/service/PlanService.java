@@ -2,6 +2,7 @@ package com.nstrange.saasmonolith.service;
 
 import com.nstrange.saasmonolith.dto.PlanRequest;
 import com.nstrange.saasmonolith.dto.PlanResponse;
+import com.nstrange.saasmonolith.entity.BillingCycle;
 import com.nstrange.saasmonolith.entity.Plan;
 import com.nstrange.saasmonolith.mapper.PlanMapper;
 import com.nstrange.saasmonolith.repository.PlanRepo;
@@ -11,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -42,15 +44,6 @@ public class PlanService {
     }
 
     // 2
-//    public PlanResponse createTenantPlan(UUID tenantId, PlanRequest request) {
-//        log.info("Creating tenant plan for tenant ID: {} with name: {}", tenantId, request.getName());
-//        Plan plan = planMapper.toEntity(request);
-//        plan.setTenant(tenantRepo.findById(tenantId).orElseThrow(() -> new ResourceNotFoundException("Tenant not found")));
-//        Plan savedPlan = planRepo.save(plan);
-//        log.info("Tenant plan created with ID: {}", savedPlan.getId());
-//        return planMapper.toResponse(savedPlan);
-//    }
-
     public PlanResponse createTenantPlan(String tenantMemberEmail, PlanRequest request) {
         UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
         log.info("Creating tenant plan for tenant ID: {} with name: {}", tenantId, request.getName());
@@ -86,7 +79,8 @@ public class PlanService {
     }
 
     // 6
-//    public List<PlanResponse> getTenantPlans(UUID tenantId) {
+//    public List<PlanResponse> getTenantPlans(String tenantMemberEmail) {
+//        UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
 //        log.info("Fetching plans for tenant ID: {}", tenantId);
 //        List<Plan> plans = planRepo.findByTenant(tenantRepo.findById(tenantId).orElseThrow(() -> new RuntimeException("Tenant not found")));
 //        log.info("Found {} plans for tenant ID: {}", plans.size(), tenantId);
@@ -107,19 +101,9 @@ public class PlanService {
     public List<PlanResponse> getTenantPlans(String tenantMemberEmail) {
         UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
         log.info("Fetching plans for tenant ID: {}", tenantId);
-        List<Plan> plans = planRepo.findByTenant(tenantRepo.findById(tenantId).orElseThrow(() -> new RuntimeException("Tenant not found")));
+        List<Plan> plans = planRepo.findPlansByTenant_Id(tenantId);
         log.info("Found {} plans for tenant ID: {}", plans.size(), tenantId);
-        return plans.stream().map(plan -> {
-            PlanResponse response = new PlanResponse();
-            response.setId(plan.getId());
-            response.setName(plan.getName());
-            response.setPrice(plan.getPrice());
-            response.setBillingCycle(plan.getBillingCycle());
-            response.setIsArchived(plan.getIsArchived());
-            response.setCreatedAt(plan.getCreatedAt());
-            response.setTenant(null);
-            return response;
-        }).toList();
+        return plans.stream().map(planMapper::toResponse).toList();
     }
 
     // 7
@@ -129,14 +113,6 @@ public class PlanService {
         log.info("Found plan with ID: {}", plan.getId());
         return planMapper.toResponse(plan);
     }
-
-//    // 8
-//    public PlanResponse getTenantPlanById(UUID tenantId, UUID planId) {
-//        log.info("Fetching tenant plan with ID: {}", planId);
-//        Plan plan = planRepo.findPlanByTenantAndId(tenantRepo.findById(tenantId).orElseThrow(() -> new RuntimeException("Tenant not found")), planId);
-//        log.info("Found tenant plan with ID: {}", plan.getId());
-//        return planMapper.toResponse(plan);
-//    }
 
     // 8
     public PlanResponse getTenantPlanById(String tenantMemberEmail, UUID planId) {
@@ -148,28 +124,39 @@ public class PlanService {
     }
 
     // 9
+//    public PlanResponse updateAnyPlan(UUID planId, PlanRequest request) {
+//        log.info("Updating plan with ID: {}", planId);
+//        Plan plan = planRepo.findById(planId).orElseThrow(() -> new RuntimeException("Plan not found"));
+//        if (request.getName() != null) {
+//            plan.setName(request.getName());
+//            log.info("Updated plan name to: {}", request.getName());
+//        }
+//        if (request.getPrice() != null) {
+//            plan.setPrice(request.getPrice());
+//            log.info("Updated plan price to: {}", request.getPrice());
+//        }
+//        if (request.getBillingCycle() != null) {
+//            plan.setBillingCycle(request.getBillingCycle());
+//            log.info("Updated plan billing cycle to: {}", request.getBillingCycle());
+//        }
+//        Plan savedPlan = planRepo.save(plan);
+//        log.info("Plan with ID: {} has been updated", savedPlan.getId());
+//        return planMapper.toResponse(savedPlan);
+//    }
+
+    // 9
     public PlanResponse updateAnyPlan(UUID planId, PlanRequest request) {
         log.info("Updating plan with ID: {}", planId);
         Plan plan = planRepo.findById(planId).orElseThrow(() -> new RuntimeException("Plan not found"));
-        if (request.getName() != null) {
-            plan.setName(request.getName());
-            log.info("Updated plan name to: {}", request.getName());
-        }
-        if (request.getPrice() != null) {
-            plan.setPrice(request.getPrice());
-            log.info("Updated plan price to: {}", request.getPrice());
-        }
-        if (request.getBillingCycle() != null) {
-            plan.setBillingCycle(request.getBillingCycle());
-            log.info("Updated plan billing cycle to: {}", request.getBillingCycle());
-        }
-        Plan savedPlan = planRepo.save(plan);
+        Plan savedPlan = validatePlanUpdateRequest(plan, request);
         log.info("Plan with ID: {} has been updated", savedPlan.getId());
+
         return planMapper.toResponse(savedPlan);
     }
 
-//    // 10
-//    public PlanResponse updateTenantPlan(UUID tenantId, UUID planId, PlanRequest request) {
+    // 10
+//    public PlanResponse updateTenantPlan(String tenantMemberEmail, UUID planId, PlanRequest request) {
+//        UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
 //        log.info("Updating tenant plan with ID: {}", planId);
 //        if (!tenantRepo.existsById(tenantId)) {
 //            throw new RuntimeException("Tenant not found");
@@ -198,29 +185,18 @@ public class PlanService {
     // 10
     public PlanResponse updateTenantPlan(String tenantMemberEmail, UUID planId, PlanRequest request) {
         UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
-        log.info("Updating tenant plan with ID: {}", planId);
         if (!tenantRepo.existsById(tenantId)) {
             throw new RuntimeException("Tenant not found");
-        } else if (!planRepo.existsById(planId)) {
-            throw new RuntimeException("Plan not found");
-        } else {
-            Plan plan = planRepo.findPlanByTenantAndId(tenantRepo.findTenantById(tenantId), planId);
-            if (request.getName() != null) {
-                plan.setName(request.getName());
-                log.info("Updated tenant plan name to: {}", request.getName());
-            }
-            if (request.getPrice() != null) {
-                plan.setPrice(request.getPrice());
-                log.info("Updated tenant plan price to: {}", request.getPrice());
-            }
-            if (request.getBillingCycle() != null) {
-                plan.setBillingCycle(request.getBillingCycle());
-                log.info("Updated tenant plan billing cycle to: {}", request.getBillingCycle());
-            }
-            Plan savedPlan = planRepo.save(plan);
-            log.info("Tenant plan with ID: {} has been updated", savedPlan.getId());
-            return planMapper.toResponse(savedPlan);
         }
+        if (!planRepo.existsById(planId)) {
+            throw new RuntimeException("Plan not found");
+        }
+        log.info("Updating tenant plan with ID: {}", planId);
+        Plan plan = planRepo.findPlanByTenantAndId(tenantRepo.findTenantById(tenantId), planId);
+        Plan savedPlan = validatePlanUpdateRequest(plan, request);
+        log.info("Tenant plan with ID: {} has been updated", savedPlan.getId());
+
+        return planMapper.toResponse(savedPlan);
     }
 
     // 11
@@ -250,16 +226,6 @@ public class PlanService {
         return planMapper.toResponse(savedPlan);
     }
 
-//    // 14
-//    public PlanResponse archiveTenantPlan(UUID tenantId, UUID planId) {
-//        log.info("Archiving tenant plan with ID: {}", planId);
-//        Plan plan = planRepo.findPlanByTenantAndId(tenantRepo.findTenantById(tenantId), planId);
-//        plan.setIsArchived(true);
-//        Plan savedPlan = planRepo.save(plan);
-//        log.info("Tenant plan with ID: {} has been archived", savedPlan.getId());
-//        return planMapper.toResponse(savedPlan);
-//    }
-
     // 14
     public PlanResponse archiveTenantPlan(String tenantMemberEmail, UUID planId) {
         UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
@@ -271,16 +237,6 @@ public class PlanService {
         return planMapper.toResponse(savedPlan);
     }
 
-//    // 15
-//    public PlanResponse unarchiveTenantPlan(UUID tenantId, UUID planId) {
-//        log.info("Unarchiving tenant plan with ID: {}", planId);
-//        Plan plan = planRepo.findPlanByTenantAndId(tenantRepo.findTenantById(tenantId), planId);
-//        plan.setIsArchived(false);
-//        Plan savedPlan = planRepo.save(plan);
-//        log.info("Tenant plan with ID: {} has been unarchived", savedPlan.getId());
-//        return planMapper.toResponse(savedPlan);
-//    }
-
     // 15
     public PlanResponse unarchiveTenantPlan(String tenantMemberEmail, UUID planId) {
         UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
@@ -290,5 +246,18 @@ public class PlanService {
         Plan savedPlan = planRepo.save(plan);
         log.info("Tenant plan with ID: {} has been unarchived", savedPlan.getId());
         return planMapper.toResponse(savedPlan);
+    }
+
+    private Plan validatePlanUpdateRequest(Plan plan, PlanRequest request) {
+        if (request.getName() != null && !request.getName().isEmpty()) {
+            plan.setName(request.getName());
+        }
+        if (request.getPrice() != null && request.getPrice().compareTo(BigDecimal.ZERO) > 0) {
+            plan.setPrice(request.getPrice());
+        }
+        if (request.getBillingCycle() != null && !request.getBillingCycle().isEmpty()) {
+            plan.setBillingCycle(BillingCycle.valueOf(request.getBillingCycle()));
+        }
+        return planRepo.save(plan);
     }
 }

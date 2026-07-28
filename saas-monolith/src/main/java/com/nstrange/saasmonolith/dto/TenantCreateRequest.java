@@ -7,31 +7,30 @@ import lombok.Getter;
 @Getter
 public class TenantCreateRequest {
 
-    @NotBlank
-    @JsonProperty("name")
+    @NotBlank @JsonProperty("name")
     private String name;
-    @NotBlank
-    @JsonProperty("contact_email")
+
+    @NotBlank @JsonProperty("contact_email")
     private String contactEmail;
-    @NotBlank
-    @JsonProperty("country")
+
+    @NotBlank @JsonProperty("country")
     private String country;
-    @NotBlank
-    @JsonProperty("timezone")
+
+    @NotBlank @JsonProperty("timezone")
     private String timezone;
-    @NotBlank
-    @JsonProperty("currency")
+
+    @NotBlank @JsonProperty("currency")
     private String currency;
-    @NotBlank
-    @JsonProperty("billing_address")
+
+    @NotBlank @JsonProperty("billing_address")
     private String billingAddress;
-    @NotBlank
-    @JsonProperty("contact_number")
+
+    @NotBlank @JsonProperty("contact_number")
     private String contactNumber;
-    @NotBlank
-    @JsonProperty("website")
+
+    @NotBlank @JsonProperty("website")
     private String website;
-    @NotBlank
-    @JsonProperty("email_domain")
+
+    @NotBlank @JsonProperty("email_domain")
     private String emailDomain;
 }

@@ -20,13 +20,13 @@ public class JwtService {
 
     public static final String JWT_SECRET = "sspICtmSRA5hlxDqStFA9WrgAkHLgf1vc5Gz4zCZbmx";
 
-    private final long JWT_EXPIRATION = 1000 * 60 * 60; // 1 hour
+    public static final long JWT_EXPIRATION = 1000 * 60 * 60; // 1 hour
 
     public String extractEmail(String token) {
         return extractClaim(token, Claims::getSubject);
     }
 
-    public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
+    private  <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
         final Claims claims = extractAllClaims(token);
         return claimsResolver.apply(claims);
     }
@@ -38,7 +38,7 @@ public class JwtService {
         return extractedEmail.equals(userDetails.getUsername()) && expiration.after(new Date());
     }
 
-    public Claims extractAllClaims(String token) {
+    private Claims extractAllClaims(String token) {
         return Jwts.parser()
                 .verifyWith(getSignKey())
                 .build()
@@ -48,10 +48,11 @@ public class JwtService {
 
     public String generateAccessToken(String email) {
         Map<String, Object> claims = new HashMap<>();
+        log.info("Access token generated for user: {}", email);
         return createToken(claims, email);
     }
 
-    public String createToken(Map<String, Object> claims, String email) {
+    private String createToken(Map<String, Object> claims, String email) {
         return Jwts.builder()
                 .claims(claims)
                 .subject(email)
@@ -61,7 +62,7 @@ public class JwtService {
                 .compact();
     }
 
-    public SecretKey getSignKey() {
+    private SecretKey getSignKey() {
         byte[] keyBytes = Decoders.BASE64.decode(JWT_SECRET);
         return Keys.hmacShaKeyFor(keyBytes);
     }

@@ -13,12 +13,16 @@ public class CustomerRequest {
 
     @JsonProperty("name")
     private String name;
+
     @JsonProperty("email")
     private String email;
+
     @JsonProperty("tenant")
     private UUID tenant;
+
     @JsonProperty("type")
     private CustomerType type;
+
     @JsonProperty("is_active")
     private Boolean isActive;
 }

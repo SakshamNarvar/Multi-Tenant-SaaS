@@ -7,9 +7,10 @@ import lombok.Setter;
 @Getter
 @Setter
 public class AuthUserRequest {
+
     @JsonProperty("email")
     private String email;
+
     @JsonProperty("password")
     private String password;
 }
-

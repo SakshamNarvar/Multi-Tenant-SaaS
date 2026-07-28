@@ -5,8 +5,10 @@ import lombok.Getter;
 
 @Getter
 public class CustomerUpdateRequest {
+
     @JsonProperty("name")
     private String name;
+
     @JsonProperty("email")
     private String email;
 }

@@ -12,6 +12,7 @@ import java.util.UUID;
 @Getter
 @Setter
 public class InvoiceRequest {
+
     @JsonProperty("customer")
     private UUID customer;
 
@@ -39,4 +40,3 @@ public class InvoiceRequest {
     @JsonProperty("invoice_pdf_url")
     private String invoicePdfUrl;
 }
-

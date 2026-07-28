@@ -10,8 +10,10 @@ public class JwtResponseDto {
 
     @JsonProperty("access_token")
     private String accessToken;
+
     @JsonProperty("refresh_token")
     private UUID refreshToken;
+
     @JsonProperty("user_email")
     private String userEmail;
 }

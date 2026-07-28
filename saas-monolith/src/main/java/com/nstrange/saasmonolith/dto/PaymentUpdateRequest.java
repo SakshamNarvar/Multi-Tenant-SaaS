@@ -12,6 +12,7 @@ import java.util.UUID;
 @Getter
 @Setter
 public class PaymentUpdateRequest {
+
     @JsonProperty("invoice")
     private UUID invoice;
 

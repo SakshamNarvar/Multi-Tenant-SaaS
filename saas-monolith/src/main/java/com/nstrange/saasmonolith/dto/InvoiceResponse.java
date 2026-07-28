@@ -12,6 +12,7 @@ import java.util.UUID;
 @Getter
 @Setter
 public class InvoiceResponse {
+
     @JsonProperty("id")
     private UUID id;
 
@@ -45,4 +46,3 @@ public class InvoiceResponse {
     @JsonProperty("attempt_count")
     private Integer attemptCount;
 }
-

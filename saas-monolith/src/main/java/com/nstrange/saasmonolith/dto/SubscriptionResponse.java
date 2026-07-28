@@ -11,16 +11,22 @@ import com.nstrange.saasmonolith.entity.SubscriptionStatus;
 @Getter
 @Setter
 public class SubscriptionResponse {
+
     @JsonProperty("id")
     private UUID id;
+
     @JsonProperty("customer")
     private UUID customer;
+
     @JsonProperty("plan")
     private UUID plan;
+
     @JsonProperty("current_cycle_start")
     private Instant currentCycleStart;
+
     @JsonProperty("current_cycle_end")
     private Instant currentCycleEnd;
+
     @JsonProperty("status")
     private SubscriptionStatus status;
 }

@@ -29,4 +29,3 @@ public class CustomerResponse {
     @JsonProperty("is_active")
     private Boolean isActive;
 }
-

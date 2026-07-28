@@ -30,8 +30,8 @@ public class TenantUpdateRequest {
     private String emailDomain;
     @JsonProperty("logo_url")
     private String logoUrl;
-    @JsonProperty("status")
-    private TenantStatus status;
-    @JsonProperty("onboarding_date")
-    private Instant onboardingDate;
+//    @JsonProperty("status")
+//    private TenantStatus status;
+//    @JsonProperty("onboarding_date")
+//    private Instant onboardingDate;
 }

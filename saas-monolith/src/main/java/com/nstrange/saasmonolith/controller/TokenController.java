@@ -44,33 +44,65 @@ public class TokenController {
         this.refreshTokenRepo = refreshTokenRepo;
     }
 
+//    @PostMapping("/login")
+//    public ResponseEntity<JwtResponseDto> authenticateAndGetToken(@RequestBody LoginRequestDto loginRequestDto) {
+//        log.info("Authenticating user with email: {}", loginRequestDto.getEmail());
+//        try {
+//            authenticationManager.authenticate(
+//                    new UsernamePasswordAuthenticationToken(
+//                            loginRequestDto.getEmail(),
+//                            loginRequestDto.getPassword()
+//                    )
+//            );
+//        } catch (AuthenticationException ex) {
+//            log.error("Authentication failed for user: {}", loginRequestDto.getEmail());
+//            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+//                    .body(null);
+//        }
+//        log.info("User authenticated successfully: {}", loginRequestDto.getEmail());
+//        RefreshToken refreshToken = refreshTokenService.generateRefreshToken(loginRequestDto.getEmail());
+//        log.info("Refresh token created for user: {}", loginRequestDto.getEmail());
+//        String AuthUserEmail = authUserService.getUserByEmail(loginRequestDto.getEmail());
+//        String jwtToken = jwtService.generateAccessToken(loginRequestDto.getEmail());
+//        log.info("Access token generated for user: {}", loginRequestDto.getEmail());
+//
+//        JwtResponseDto jwtResponseDto = new JwtResponseDto();
+//        jwtResponseDto.setAccessToken(jwtToken);
+//        jwtResponseDto.setRefreshToken(refreshToken.getToken());
+//        jwtResponseDto.setUserEmail(AuthUserEmail);
+//        log.info("Returning JWT response for user: {}", loginRequestDto.getEmail());
+//        return ResponseEntity.ok(jwtResponseDto);
+//    }
+
     @PostMapping("/login")
     public ResponseEntity<JwtResponseDto> authenticateAndGetToken(@RequestBody LoginRequestDto loginRequestDto) {
-        log.info("Authenticating user with email: {}", loginRequestDto.getEmail());
+        String email = loginRequestDto.getEmail();
+
+        log.info("Authenticating user with email: {}", email);
         try {
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(
-                            loginRequestDto.getEmail(),
+                            email,
                             loginRequestDto.getPassword()
                     )
             );
         } catch (AuthenticationException ex) {
-            log.error("Authentication failed for user: {}", loginRequestDto.getEmail());
+            log.error("Authentication failed for user: {}", email);
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(null);
         }
-        log.info("User authenticated successfully: {}", loginRequestDto.getEmail());
-        RefreshToken refreshToken = refreshTokenService.generateRefreshToken(loginRequestDto.getEmail());
-        log.info("Refresh token created for user: {}", loginRequestDto.getEmail());
-        String AuthUserEmail = authUserService.getUserByEmail(loginRequestDto.getEmail());
-        String jwtToken = jwtService.generateAccessToken(loginRequestDto.getEmail());
-        log.info("Access token generated for user: {}", loginRequestDto.getEmail());
+        log.info("User authenticated successfully: {}", email);
+
+        RefreshToken refreshToken = refreshTokenService.generateRefreshToken(email);
+
+        String jwtToken = jwtService.generateAccessToken(email);
 
         JwtResponseDto jwtResponseDto = new JwtResponseDto();
         jwtResponseDto.setAccessToken(jwtToken);
         jwtResponseDto.setRefreshToken(refreshToken.getToken());
-        jwtResponseDto.setUserEmail(AuthUserEmail);
-        log.info("Returning JWT response for user: {}", loginRequestDto.getEmail());
+        jwtResponseDto.setUserEmail(email);
+        log.info("Returning JWT response for user: {}", email);
+
         return ResponseEntity.ok(jwtResponseDto);
     }
 

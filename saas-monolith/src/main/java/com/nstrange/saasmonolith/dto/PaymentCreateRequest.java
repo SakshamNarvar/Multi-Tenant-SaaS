@@ -8,6 +8,7 @@ import java.util.UUID;
 
 @Getter
 public class PaymentCreateRequest {
+
     @NotBlank(message = "Invoice id is required")
     @JsonProperty("invoice")
     private UUID invoice;
