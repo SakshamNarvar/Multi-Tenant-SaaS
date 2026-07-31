@@ -10,9 +10,6 @@ import java.util.UUID;
 
 public interface PlanRepo extends JpaRepository<Plan, UUID> {
 
-//    @Query("SELECT p FROM Plan p WHERE p.tenant = :tenant")
-//    List<Plan> findByTenant(Tenant tenant);
-
     List<Plan> findPlansByTenant_Id(UUID tenantId);
 
     @Query("SELECT p FROM Plan p WHERE p.tenant IS NULL AND p.isArchived = false")

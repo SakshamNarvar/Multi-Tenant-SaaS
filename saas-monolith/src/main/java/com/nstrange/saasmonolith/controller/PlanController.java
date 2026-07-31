@@ -44,6 +44,7 @@ public class PlanController {
     @GetMapping
     @PreAuthorize("hasRole('TENANT_VIEWER')")
     public ResponseEntity<List<PlanResponse>> getTenantPlans(Authentication authentication) {
+        log.info("Received request to get tenant plans for user: {}", authentication.getName());
         List<PlanResponse> plans = planService.getTenantPlans(authentication.getName());
         return ResponseEntity.ok(plans);
     }
@@ -52,6 +53,7 @@ public class PlanController {
     @GetMapping("/{planId}")
     @PreAuthorize("hasRole('TENANT_VIEWER')")
     public ResponseEntity<PlanResponse> getPlanById(Authentication authentication, @PathVariable UUID planId) {
+        log.info("Received request to get plan by ID for user: {}", authentication.getName());
         PlanResponse response = planService.getTenantPlanById(authentication.getName(), planId);
         return ResponseEntity.ok(response);
     }
@@ -60,6 +62,7 @@ public class PlanController {
     @PatchMapping("/{planId}")
     @PreAuthorize("hasRole('TENANT_DEVELOPER')")
     public ResponseEntity<PlanResponse> updateTenantPlan(Authentication authentication, @PathVariable UUID planId, @RequestBody PlanRequest request) {
+        log.info("Received request to update tenant plan for user: {}", authentication.getName());
         PlanResponse response = planService.updateTenantPlan(authentication.getName(), planId, request);
         return ResponseEntity.ok(response);
     }
@@ -68,6 +71,7 @@ public class PlanController {
     @DeleteMapping("/admin/{planId}/archive")
     @PreAuthorize("hasRole('TENANT_ADMIN')")
     public ResponseEntity<PlanResponse> archiveTenantPlan(Authentication authentication, @PathVariable UUID planId) {
+        log.info("Received request to archive tenant plan for user: {}", authentication.getName());
         PlanResponse response = planService.archiveTenantPlan(authentication.getName(), planId);
         return ResponseEntity.ok(response);
     }
@@ -76,6 +80,7 @@ public class PlanController {
     @PatchMapping("/admin/{planId}/unarchive")
     @PreAuthorize("hasRole('TENANT_ADMIN')")
     public ResponseEntity<PlanResponse> unarchiveTenantPlan(Authentication authentication, @PathVariable UUID planId) {
+        log.info("Received request to unarchive tenant plan for user: {}", authentication.getName());
         PlanResponse response = planService.unarchiveTenantPlan(authentication.getName(), planId);
         return ResponseEntity.ok(response);
     }

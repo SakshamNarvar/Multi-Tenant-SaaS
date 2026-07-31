@@ -39,6 +39,7 @@ dependencies {
 
     implementation 'com.azure.spring:spring-cloud-azure-starter-keyvault-secrets'
     implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
+    implementation 'org.springframework.boot:spring-boot-starter-mail'
 
     runtimeOnly 'org.postgresql:postgresql'
     runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'

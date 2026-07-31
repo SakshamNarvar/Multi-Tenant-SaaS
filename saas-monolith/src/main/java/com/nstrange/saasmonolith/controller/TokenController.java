@@ -44,40 +44,10 @@ public class TokenController {
         this.refreshTokenRepo = refreshTokenRepo;
     }
 
-//    @PostMapping("/login")
-//    public ResponseEntity<JwtResponseDto> authenticateAndGetToken(@RequestBody LoginRequestDto loginRequestDto) {
-//        log.info("Authenticating user with email: {}", loginRequestDto.getEmail());
-//        try {
-//            authenticationManager.authenticate(
-//                    new UsernamePasswordAuthenticationToken(
-//                            loginRequestDto.getEmail(),
-//                            loginRequestDto.getPassword()
-//                    )
-//            );
-//        } catch (AuthenticationException ex) {
-//            log.error("Authentication failed for user: {}", loginRequestDto.getEmail());
-//            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-//                    .body(null);
-//        }
-//        log.info("User authenticated successfully: {}", loginRequestDto.getEmail());
-//        RefreshToken refreshToken = refreshTokenService.generateRefreshToken(loginRequestDto.getEmail());
-//        log.info("Refresh token created for user: {}", loginRequestDto.getEmail());
-//        String AuthUserEmail = authUserService.getUserByEmail(loginRequestDto.getEmail());
-//        String jwtToken = jwtService.generateAccessToken(loginRequestDto.getEmail());
-//        log.info("Access token generated for user: {}", loginRequestDto.getEmail());
-//
-//        JwtResponseDto jwtResponseDto = new JwtResponseDto();
-//        jwtResponseDto.setAccessToken(jwtToken);
-//        jwtResponseDto.setRefreshToken(refreshToken.getToken());
-//        jwtResponseDto.setUserEmail(AuthUserEmail);
-//        log.info("Returning JWT response for user: {}", loginRequestDto.getEmail());
-//        return ResponseEntity.ok(jwtResponseDto);
-//    }
-
     @PostMapping("/login")
     public ResponseEntity<JwtResponseDto> authenticateAndGetToken(@RequestBody LoginRequestDto loginRequestDto) {
         String email = loginRequestDto.getEmail();
-
+        log.info("Received login request for user: {}", email);
         log.info("Authenticating user with email: {}", email);
         try {
             authenticationManager.authenticate(
@@ -107,29 +77,30 @@ public class TokenController {
     }
 
     // remove in next commit
-    @GetMapping("/validate")
-    public ResponseEntity<String> validateToken(@RequestHeader("Authorization") String authHeader) {
-        log.info("Validating token from Authorization header");
-        log.info("Authorization header = [{}]", authHeader);
-        String token = authHeader.substring(7); // Remove "Bearer " prefix
-        log.info("Extracted token: {}", token);
-        String email = jwtService.extractEmail(token);
-        log.info("Extracted email from token: {}", email);
-        UserDetails userDetails = authUserService.loadUserByUsername(email);
-        log.info("Loaded user details for email: {}", email);
-        Boolean isValid = jwtService.validateToken(token, userDetails);
-        if (isValid) {
-            log.info("Token is valid for user: {}", email);
-            return ResponseEntity.ok("Token is valid");
-        } else {
-            log.warn("Token is invalid for user: {}", email);
-            return ResponseEntity.status(401).body("Token is invalid");
-        }
-    }
+//    @GetMapping("/validate")
+//    public ResponseEntity<String> validateToken(@RequestHeader("Authorization") String authHeader) {
+//        log.info("Received request to validate token from Authorization header");
+//        log.info("Validating token from Authorization header");
+//        log.info("Authorization header = [{}]", authHeader);
+//        String token = authHeader.substring(7); // Remove "Bearer " prefix
+//        log.info("Extracted token: {}", token);
+//        String email = jwtService.extractEmail(token);
+//        log.info("Extracted email from token: {}", email);
+//        UserDetails userDetails = authUserService.loadUserByUsername(email);
+//        log.info("Loaded user details for email: {}", email);
+//        Boolean isValid = jwtService.validateToken(token, userDetails);
+//        if (isValid) {
+//            log.info("Token is valid for user: {}", email);
+//            return ResponseEntity.ok("Token is valid");
+//        } else {
+//            log.warn("Token is invalid for user: {}", email);
+//            return ResponseEntity.status(401).body("Token is invalid");
+//        }
+//    }
 
     @GetMapping("/validate-v2")
     public ResponseEntity<String> validateTokenV2(Authentication authentication) {
-
+        log.info("Received request to validate token.");
         log.info("Validating token using Authentication object");
         if (authentication == null || !authentication.isAuthenticated()) {
             log.error("Authentication object is null or not authenticated");

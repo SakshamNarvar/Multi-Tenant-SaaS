@@ -30,7 +30,7 @@ public class TenantMemberService {
 
     public void createAdminForTenant(Tenant tenant, String adminEmail) {
 
-        AuthUser authUser = authUserService.generateAdminAuthUserForTenant(adminEmail);
+        AuthUser authUser = authUserService.generateAdminAuthUserForTenant(adminEmail, tenant.getName());
 
         log.info("Auto-creating admin user for new tenant.");
         TenantMember admin = new TenantMember();
@@ -57,13 +57,7 @@ public class TenantMemberService {
         if (!tenantRepo.existsById(tenantId)) {
             throw new ResourceNotFoundException("Tenant not found");
         }
-//        AuthUserRole role;
-//        switch (request.getRole()) {
-//            case ADMIN -> role = AuthUserRole.TENANT_ADMIN;
-//            case DEVELOPER -> role = AuthUserRole.TENANT_DEVELOPER;
-//            case VIEWER -> role = AuthUserRole.TENANT_VIEWER;
-//            default -> throw new IllegalArgumentException("Invalid role: " + request.getRole());
-//        }
+
         AuthUserRole role = mapTenantMemberRoleToAuthUserRole(request.getRole());
 
         log.info("Generating AuthUser for tenant member with email {} and role {}", request.getEmail(), role);
@@ -136,24 +130,6 @@ public class TenantMemberService {
         return mapToResponse(response);
     }
 
-//    public TenantMemberResponse updateTenantMember(String tenantAdminEmail, UUID id, TenantMemberUpdateRequest request) {
-//        UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantAdminEmail);
-//        if (!tenantRepo.existsById(tenantId)) {
-//            throw new IllegalArgumentException("Tenant not found");
-//        }
-//        if (!tenantMemberRepo.existsById(id)) {
-//            throw new IllegalArgumentException("Tenant member not found");
-//        }
-//
-//        TenantMember tenantMember = tenantMemberRepo.findTenantMemberById(id);
-//        if (request.getEmail() != null) tenantMember.setEmail(request.getEmail());
-//        if (request.getName() != null) tenantMember.setName(request.getName());
-//        if (request.getRole() != null) tenantMember.setRole(request.getRole());
-//
-//        log.info("Updating tenant member with id {} for tenant {} by admin {}", id, tenantId, tenantAdminEmail);
-//        return mapToResponse(tenantMemberRepo.save(tenantMember));
-//    }
-
     public TenantMemberResponse updateTenantMember(String tenantAdminEmail, UUID id, TenantMemberUpdateRequest request) {
         TenantMember tenantMember = validateTenantAndMember(tenantAdminEmail, id);
 
@@ -171,20 +147,6 @@ public class TenantMemberService {
         return mapToResponse(tenantMemberRepo.save(tenantMember));
     }
 
-//    public void deactivateTenantMember(String tenantAdminEmail, UUID id) {
-//        UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantAdminEmail);
-//        if (!tenantRepo.existsById(tenantId)) {
-//            throw new IllegalArgumentException("Tenant not found");
-//        }
-//        if (!tenantMemberRepo.existsById(id)) {
-//            throw new IllegalArgumentException("Tenant member not found");
-//        }
-//        TenantMember tenantMember = tenantMemberRepo.findTenantMemberById(id);
-//        authUserService.deleteAuthUser(tenantMember.getAuthUser().getId());
-//        tenantMember.setIsActive(false);
-//        tenantMemberRepo.save(tenantMember);
-//    }
-
     public void deactivateTenantMember(String tenantAdminEmail, UUID id) {
         TenantMember tenantMember = validateTenantAndMember(tenantAdminEmail, id);
         UUID authUserId = tenantMember.getAuthUser().getId();
@@ -193,28 +155,6 @@ public class TenantMemberService {
         tenantMember.setIsActive(false);
         tenantMemberRepo.save(tenantMember);
     }
-
-//    public AuthUser activateTenantMember(String tenantAdminEmail, UUID id) {
-//        UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantAdminEmail);
-//        if (!tenantRepo.existsById(tenantId)) {
-//            throw new IllegalArgumentException("Tenant not found");
-//        }
-//        if (!tenantMemberRepo.existsById(id)) {
-//            throw new IllegalArgumentException("Tenant member not found");
-//        }
-//        TenantMember tenantMember = tenantMemberRepo.findTenantMemberById(id);
-//        AuthUserRole role;
-//        switch (tenantMember.getRole()) {
-//            case ADMIN -> role = AuthUserRole.TENANT_ADMIN;
-//            case DEVELOPER -> role = AuthUserRole.TENANT_DEVELOPER;
-//            case VIEWER -> role = AuthUserRole.TENANT_VIEWER;
-//            default -> throw new IllegalArgumentException("Invalid role: " + tenantMember.getRole());
-//        }
-//        AuthUser authUser = authUserService.generateAuthUserForTenantMember(tenantMember.getEmail(), role);
-//        tenantMember.setIsActive(true);
-//        tenantMemberRepo.save(tenantMember);
-//        return authUser;
-//    }
 
     public AuthUser activateTenantMember(String tenantAdminEmail, UUID id) {
         TenantMember tenantMember = validateTenantAndMember(tenantAdminEmail, id);
@@ -228,11 +168,6 @@ public class TenantMemberService {
 
         return authUser;
     }
-
-//    public void deleteTenantMember(UUID id) {
-//        log.info("Deleting tenant member with id {}", id);
-//        tenantMemberRepo.deleteById(id);
-//    }
 
     public void deleteTenantMember(UUID id) {
         if (!tenantMemberRepo.existsById(id)) {

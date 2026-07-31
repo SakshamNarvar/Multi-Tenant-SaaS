@@ -18,7 +18,7 @@ public class TenantMember {
 
     @OneToOne
     @JoinColumn(name = "auth_user")
-    private AuthUser authUser; // Links to AuthUser now, and Keycloak later!
+    private AuthUser authUser;
 
     @ManyToOne
     @JoinColumn(name = "tenant")

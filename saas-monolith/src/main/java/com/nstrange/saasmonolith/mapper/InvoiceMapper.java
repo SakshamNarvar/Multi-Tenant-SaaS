@@ -8,9 +8,6 @@ import com.nstrange.saasmonolith.entity.Invoice;
 import com.nstrange.saasmonolith.entity.Subscription;
 import org.mapstruct.Mapper;
 
-//import org.mapstruct.Mapper;
-//import org.mapstruct.Mapping;
-//import org.mapstruct.MappingConstants;
 @Mapper(componentModel = "spring")
 public class InvoiceMapper {
 

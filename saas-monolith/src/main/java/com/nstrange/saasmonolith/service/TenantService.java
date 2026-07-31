@@ -109,57 +109,6 @@ public class TenantService {
                 .orElseThrow(() -> new RuntimeException("Tenant not found"));
     }
 
-//    public TenantResponse updateTenant(String tenantAdminEmail, TenantUpdateRequest tenantDto) {
-//        UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantAdminEmail);
-//        log.info("Checking valid tenant exists or not with tenant id: {}", tenantId);
-//        Tenant tenant = tenantRepo.findById(tenantId).orElseThrow(
-//                () -> new RuntimeException("Tenant not found")
-//        );
-//        // check existing tenant with same contact email, contact number, website or email domain (if being updated)
-//        log.info("Starting update for tenantId={} with payload={}", tenantId, tenantDto);
-//        if (tenantDto.getName() != null) {
-//            tenant.setName(tenantDto.getName());
-//        }
-//        if (tenantDto.getContactEmail() != null) {
-//            tenant.setContactEmail(tenantDto.getContactEmail());
-//        }
-//        if (tenantDto.getCountry() != null) {
-//            tenant.setCountry(tenantDto.getCountry());
-//        }
-//        if (tenantDto.getTimezone() != null) {
-//            tenant.setTimezone(tenantDto.getTimezone());
-//        }
-//        if (tenantDto.getCurrency() != null) {
-//            tenant.setCurrency(tenantDto.getCurrency());
-//        }
-//        if (tenantDto.getBillingAddress() != null) {
-//            tenant.setBillingAddress(tenantDto.getBillingAddress());
-//        }
-//        if (tenantDto.getContactNumber() != null) {
-//            tenant.setContactNumber(tenantDto.getContactNumber());
-//        }
-//        if (tenantDto.getWebsite() != null) {
-//            tenant.setWebsite(tenantDto.getWebsite());
-//        }
-//        if (tenantDto.getEmailDomain() != null) {
-//            tenant.setEmailDomain(tenantDto.getEmailDomain());
-//        }
-//        if (tenantDto.getLogoUrl() != null) {
-//            tenant.setLogoUrl(tenantDto.getLogoUrl());
-//        }
-//        if (tenantDto.getStatus() != null) {
-//            tenant.setStatus(tenantDto.getStatus());
-//        }
-//        if (tenantDto.getOnboardingDate() != null) {
-//            tenant.setOnboardingDate(tenantDto.getOnboardingDate());
-//        }
-//
-//        Tenant updatedTenant = tenantRepo.save(tenant);
-//        log.info("Tenant updated and saved with ID={}", updatedTenant.getId());
-//
-//        return tenantMapper.toResponse(updatedTenant);
-//    }
-
     public TenantResponse updateTenant(String tenantAdminEmail, TenantUpdateRequest tenantDto) {
         UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantAdminEmail);
         Tenant tenant = validateTenantExists(tenantId);
@@ -211,10 +160,7 @@ public class TenantService {
     }
 
     public String updateTenantStatus(UUID tenantId, TenantStatus status) {
-//        log.info("Finding valid tenant with tenant id: {}", tenantId);
-//        Tenant tenant = tenantRepo.findById(tenantId).orElseThrow(
-//                () -> new RuntimeException("Tenant not found")
-//        );
+
         Tenant tenant = validateTenantExists(tenantId);
         log.info("Updating status for tenant with ID: {} to {}", tenantId, status);
         tenant.setStatus(status);
@@ -222,15 +168,6 @@ public class TenantService {
 
         return "Tenant status updated successfully to " + status;
     }
-
-//    public void deleteTenant(UUID tenantId) {
-//        log.info("Checking valid tenant exists or not with tenant id: {}", tenantId);
-//        tenantRepo.findById(tenantId).orElseThrow(
-//                () -> new RuntimeException("Tenant not found")
-//        );
-//        log.info("Deleting tenant with ID: {}", tenantId);
-//        tenantRepo.deleteById(tenantId);
-//    }
 
     public void deleteTenant(UUID tenantId) {
         log.info("Checking valid tenant exists or not with tenant id: {}", tenantId);

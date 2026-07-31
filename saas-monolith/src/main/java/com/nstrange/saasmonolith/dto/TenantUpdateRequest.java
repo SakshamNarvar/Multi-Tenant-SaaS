@@ -1,11 +1,8 @@
 package com.nstrange.saasmonolith.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.nstrange.saasmonolith.entity.TenantStatus;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.time.Instant;
 
 @Getter
 @Setter
@@ -30,8 +27,4 @@ public class TenantUpdateRequest {
     private String emailDomain;
     @JsonProperty("logo_url")
     private String logoUrl;
-//    @JsonProperty("status")
-//    private TenantStatus status;
-//    @JsonProperty("onboarding_date")
-//    private Instant onboardingDate;
 }

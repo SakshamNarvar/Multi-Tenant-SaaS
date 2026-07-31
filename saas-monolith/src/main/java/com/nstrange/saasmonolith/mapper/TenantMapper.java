@@ -5,10 +5,8 @@ import com.nstrange.saasmonolith.dto.TenantResponse;
 import com.nstrange.saasmonolith.entity.Tenant;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-//import org.mapstruct.MappingConstants;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 
-//@Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 @Mapper(componentModel = "spring", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 public interface TenantMapper {
 

@@ -27,11 +27,11 @@ public class Customer {
     private Tenant tenant; // Always populated. If PLATFORM_USER, this is the Tenant itself. If END_USER, this is the Tenant they belong to.
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "type", nullable = false) // Added nullable = false here too for safety
+    @Column(name = "type", nullable = false)
     private CustomerType type;
 
     @Column(name = "is_active")
-    private Boolean isActive = true; // Default to true
+    private Boolean isActive = true;
 
     public Customer() {}
 }

@@ -1,9 +1,7 @@
 package com.nstrange.saasmonolith.controller;
 
-//import com.nstrange.saasmonolith.dto.SubscriptionCreateRequest;
 import com.nstrange.saasmonolith.dto.SubscriptionDetailsDto;
 import com.nstrange.saasmonolith.dto.SubscriptionResponse;
-//import com.nstrange.saasmonolith.dto.SubscriptionUpdateRequest;
 import com.nstrange.saasmonolith.service.SubscriptionService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -33,23 +31,17 @@ public class SubscriptionController {
         return ResponseEntity.ok(response);
     }
 
-//    @PostMapping("/v1/create")
-//    @PreAuthorize("hasRole('TENANT_ADMIN')")
-//    public ResponseEntity<SubscriptionResponse> createSubscription(@RequestBody SubscriptionCreateRequest request) {
-//        log.info("Received request to create subscription");
-//        SubscriptionResponse response = subscriptionService.createSubscription(request);
-//        return ResponseEntity.ok(response);
-//   }
-
     @GetMapping("/v1/get-all")
     @PreAuthorize("hasRole('TENANT_VIEWER')")
     public ResponseEntity<List<SubscriptionResponse>> getTenantSubscriptions(Authentication authentication) {
+        log.info("Received request to get all subscriptions for tenant: {}", authentication.getName());
         return ResponseEntity.ok(subscriptionService.getTenantSubscriptions(authentication.getName()));
     }
 
     @GetMapping("/v1/{id}")
     @PreAuthorize("hasRole('TENANT_VIEWER')")
     public ResponseEntity<SubscriptionDetailsDto> getSubscriptionDetails(@PathVariable UUID id) {
+        log.info("Received request to get subscription details for ID: {}", id);
         SubscriptionDetailsDto response = subscriptionService.getSubscriptionDetails(id);
         if (response == null) {
             return ResponseEntity.notFound().build();

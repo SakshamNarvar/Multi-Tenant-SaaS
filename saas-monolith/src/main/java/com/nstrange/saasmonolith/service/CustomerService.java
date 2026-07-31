@@ -155,22 +155,6 @@ public class CustomerService {
         return mapToResponse(savedCustomer);
     }
 
-//    public CustomerResponse archiveTenantCustomer(String tenantMemberEmail, UUID customerId) {
-//        UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
-//        log.info("Archiving customer with ID: {} for tenant ID: {}", customerId, tenantId);
-//        if (!customerRepo.existsById(customerId)) {
-//            throw new IllegalArgumentException("Customer not found");
-//        }
-//        Customer customer = customerRepo.findCustomerByTenant_IdAndId(tenantId, customerId);
-//        if (customer == null) {
-//            throw new IllegalArgumentException("Customer not found for the given tenant");
-//        }
-//        customer.setIsActive(false);
-//        Customer savedCustomer = customerRepo.save(customer);
-//        log.info("Customer with ID: {} and tenant ID: {} archived successfully", customerId, tenantId);
-//        return mapToResponse(savedCustomer);
-//    }
-
     public CustomerResponse archiveTenantCustomer(String tenantMemberEmail, UUID customerId) {
         UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
         log.info("Archiving customer with ID: {} for tenant ID: {}", customerId, tenantId);
@@ -180,22 +164,6 @@ public class CustomerService {
         log.info("Customer with ID: {} and tenant ID: {} archived successfully", customerId, tenantId);
         return mapToResponse(savedCustomer);
     }
-
-//    public CustomerResponse unarchiveTenantCustomer(String tenantMemberEmail, UUID customerId) {
-//        UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
-//        log.info("Unarchiving customer with ID: {} for tenant ID: {}", customerId, tenantId);
-//        if (!customerRepo.existsById(customerId)) {
-//            throw new IllegalArgumentException("Customer not found");
-//        }
-//        Customer customer = customerRepo.findCustomerByTenant_IdAndId(tenantId, customerId);
-//        if (customer == null) {
-//            throw new IllegalArgumentException("Customer not found for the given tenant");
-//        }
-//        customer.setIsActive(true);
-//        Customer savedCustomer = customerRepo.save(customer);
-//        log.info("Customer with ID: {} and tenant ID: {} unarchived successfully", customerId, tenantId);
-//        return mapToResponse(savedCustomer);
-//    }
 
     public CustomerResponse unarchiveTenantCustomer(String tenantMemberEmail, UUID customerId) {
         UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);

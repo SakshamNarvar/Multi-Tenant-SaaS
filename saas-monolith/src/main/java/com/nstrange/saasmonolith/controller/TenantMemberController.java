@@ -28,6 +28,7 @@ public class TenantMemberController {
     @PostMapping
     @PreAuthorize("hasRole('TENANT_ADMIN')")
     public ResponseEntity<TenantMemberResponse> createTenantMember(Authentication authentication, @RequestBody TenantMemberCreateRequest request) {
+        log.info("Received request to create tenant member: {}", request);
         TenantMemberResponse response = tenantMemberService.createTenantMember(authentication.getName(), request);
         return ResponseEntity.ok(response);
     }
@@ -35,12 +36,14 @@ public class TenantMemberController {
     @GetMapping("/all")
     @PreAuthorize("hasRole('TENANT_ADMIN')")
     public ResponseEntity<List<TenantMemberResponse>> getAllTenantMembers(Authentication authentication) {
+        log.info("Received request to get all tenant members for user: {}", authentication.getName());
         return ResponseEntity.ok(tenantMemberService.getAllTenantMembers(authentication.getName()));
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasRole('TENANT_ADMIN')")
     public ResponseEntity<TenantMemberResponse> getTenantMemberByAdmin(Authentication authentication, @PathVariable UUID id) {
+        log.info("Received request to get tenant member with ID: {}", id);
         TenantMemberResponse response = tenantMemberService.getTenantMemberByAdmin(authentication.getName(), id);
         if (response == null) {
             return ResponseEntity.notFound().build();
@@ -50,6 +53,7 @@ public class TenantMemberController {
 
     @GetMapping
     public ResponseEntity<TenantMemberResponse> getTenantMemberSelf(Authentication authentication) {
+        log.info("Received request to get self tenant member for user: {}", authentication.getName());
         TenantMemberResponse response = tenantMemberService.getTenantMemberSelf(authentication.getName());
         if (response == null) {
             return ResponseEntity.notFound().build();
@@ -60,6 +64,7 @@ public class TenantMemberController {
     @PatchMapping("/{id}")
     @PreAuthorize("hasRole('TENANT_ADMIN')")
     public ResponseEntity<TenantMemberResponse> updateTenantMember(Authentication authentication, @PathVariable UUID id, @RequestBody TenantMemberUpdateRequest request) {
+        log.info("Received request to update tenant member with ID: {}", id);
         TenantMemberResponse response = tenantMemberService.updateTenantMember(authentication.getName(), id, request);
         return ResponseEntity.ok(response);
     }
@@ -67,6 +72,7 @@ public class TenantMemberController {
     @DeleteMapping("/{id}/deactivate")
     @PreAuthorize("hasRole('TENANT_ADMIN')")
     public ResponseEntity<String> deactivateTenantMember(Authentication authentication, @PathVariable UUID id) {
+        log.info("Received request to deactivate tenant member with ID: {}", id);
         tenantMemberService.deactivateTenantMember(authentication.getName(), id);
         return ResponseEntity.status(200).body("Tenant member deactivated successfully");
     }
@@ -74,6 +80,7 @@ public class TenantMemberController {
     @PostMapping("/{id}/activate")
     @PreAuthorize("hasRole('TENANT_ADMIN')")
     public ResponseEntity<AuthUser> activateTenantMember(Authentication authentication, @PathVariable UUID id) {
+        log.info("Received request to activate tenant member with ID: {}", id);
         AuthUser authUser = tenantMemberService.activateTenantMember(authentication.getName(), id);
         return ResponseEntity.ok(authUser);
     }

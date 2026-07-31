@@ -1,7 +1,6 @@
 package com.nstrange.saasmonolith.controller;
 
 import com.nstrange.saasmonolith.dto.*;
-//import com.nstrange.saasmonolith.entity.TenantStatus;
 import com.nstrange.saasmonolith.service.TenantService;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
@@ -9,10 +8,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-
-//import java.util.List;
-//import java.util.UUID;
-//import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Slf4j
 @RestController
@@ -35,6 +30,7 @@ public class TenantController {
     @GetMapping
     @PreAuthorize("hasRole('TENANT_VIEWER')")
     public ResponseEntity<TenantResponse> getTenantDetails(Authentication authentication) {
+        log.info("Received request to get tenant details for user: {}", authentication.getName());
         TenantResponse response = tenantService.getTenantDetails(authentication.getName());
         return ResponseEntity.ok(response);
     }
@@ -42,6 +38,7 @@ public class TenantController {
     @PatchMapping
     @PreAuthorize("hasRole('TENANT_ADMIN')")
     public ResponseEntity<TenantResponse> updateTenantDetails(Authentication authentication, @RequestBody @Valid TenantUpdateRequest tenantDto) {
+        log.info("Received request to update tenant details for user: {}", authentication.getName());
         TenantResponse response = tenantService.updateTenant(authentication.getName(), tenantDto);
         return ResponseEntity.ok(response);
     }

@@ -17,15 +17,19 @@ public class Tenant {
     @Column(nullable = false, updatable = false)
     private UUID id;
 
+    @Column(name = "name", nullable = false, unique = true)
     private String name;
 
     @Column(name = "contact_email")
     private String contactEmail;
 
+    @Column(name = "country")
     private String country;
 
+    @Column(name = "timezone")
     private String timezone;
 
+    @Column(name = "currency")
     private String currency;
 
     @Column(name = "billing_address")
@@ -34,6 +38,7 @@ public class Tenant {
     @Column(name = "contact_number")
     private String contactNumber;
 
+    @Column(name = "website")
     private String website;
 
     @Column(name = "email_domain")

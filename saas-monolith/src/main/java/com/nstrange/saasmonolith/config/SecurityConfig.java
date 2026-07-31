@@ -28,6 +28,8 @@ public class SecurityConfig {
             "/health",
             "/tenant/v1/tenant-signup",
             "/auth-users/create-platform-admin",
+            "/auth-users/otp-login/generate",
+            "/auth-users/otp-login/verify",
             "/subscription/v1/create",
             "/auth/v1/login",
             "/auth/v1/validate",
