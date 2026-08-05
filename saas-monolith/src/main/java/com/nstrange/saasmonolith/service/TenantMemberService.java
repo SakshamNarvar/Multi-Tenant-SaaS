@@ -2,12 +2,14 @@ package com.nstrange.saasmonolith.service;
 
 import com.nstrange.saasmonolith.dto.*;
 import com.nstrange.saasmonolith.entity.*;
+import com.nstrange.saasmonolith.exception.ChargePilotException;
 import com.nstrange.saasmonolith.repository.TenantMemberRepo;
 import com.nstrange.saasmonolith.repository.AuthUserRepo;
 import com.nstrange.saasmonolith.repository.TenantRepo;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.kafka.common.errors.ResourceNotFoundException;
+//import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -45,17 +47,18 @@ public class TenantMemberService {
         log.info("Auto-created admin user {} for new tenant {}", savedAdmin.getEmail(), tenant.getId());
     }
 
+    @Transactional
     public TenantMemberResponse createTenantMember(String tenantAdminEmail, TenantMemberCreateRequest request) {
         if (tenantMemberRepo.existsByEmail(request.getEmail())) {
-            throw new IllegalArgumentException("Tenant member with this email already exists");
+            throw new ChargePilotException(ErrorCode.TENANT_MEMBER_EMAIL_ALREADY_EXISTS);
         }
         UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantAdminEmail);
         log.info("Creating tenant member for tenant by admin {}", tenantAdminEmail);
         if (!tenantMemberRepo.existsByEmail(tenantAdminEmail)) {
-            throw new ResourceNotFoundException("Tenant admin not found");
+            throw new ChargePilotException(ErrorCode.TENANT_MEMBER_ADMIN_EMAIL_NOT_FOUND);
         }
         if (!tenantRepo.existsById(tenantId)) {
-            throw new ResourceNotFoundException("Tenant not found");
+            throw new ChargePilotException(ErrorCode.TENANT_NOT_FOUND_BY_ID);
         }
 
         AuthUserRole role = mapTenantMemberRoleToAuthUserRole(request.getRole());
@@ -80,7 +83,7 @@ public class TenantMemberService {
         UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantAdminEmail);
         log.info("Fetching all tenant members for tenant {} by admin {}", tenantId, tenantAdminEmail);
         if (!tenantRepo.existsById(tenantId)) {
-            throw new IllegalArgumentException("Tenant not found");
+            throw new ChargePilotException(ErrorCode.TENANT_NOT_FOUND_BY_ID);
         }
 
         log.info("Successfully fetched all tenant members for tenant {}", tenantId);
@@ -105,11 +108,11 @@ public class TenantMemberService {
 
     public TenantMemberResponse getTenantMemberByAdmin(String tenantAdminEmail, UUID id) {
         if (!tenantMemberRepo.existsByEmail(tenantAdminEmail)) {
-            throw new IllegalArgumentException("Tenant admin not found");
+            throw new ChargePilotException(ErrorCode.TENANT_MEMBER_ADMIN_EMAIL_NOT_FOUND);
         }
         UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantAdminEmail);
         if (!tenantRepo.existsById(tenantId)) {
-            throw new IllegalArgumentException("Tenant not found");
+            throw new ChargePilotException(ErrorCode.TENANT_NOT_FOUND_BY_ID);
         }
         log.info("Fetching tenant member with id {} for tenant {} ", id, tenantId);
         return mapToResponse(tenantMemberRepo.findTenantMemberById(id));
@@ -117,11 +120,11 @@ public class TenantMemberService {
 
     public TenantMemberResponse getTenantMemberSelf(String tenantMemberEmail) {
         if (!tenantMemberRepo.existsByEmail(tenantMemberEmail)) {
-            throw new IllegalArgumentException("Tenant member not found");
+            throw new ChargePilotException(ErrorCode.TENANT_MEMBER_EMAIL_NOT_FOUND);
         }
         UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
         if (!tenantRepo.existsById(tenantId)) {
-            throw new IllegalArgumentException("Tenant not found");
+            throw new ChargePilotException(ErrorCode.TENANT_NOT_FOUND_BY_ID);
         }
 
         log.info("Fetching tenant member with email {} of tenant {} by self.", tenantMemberEmail, tenantId);
@@ -156,6 +159,7 @@ public class TenantMemberService {
         tenantMemberRepo.save(tenantMember);
     }
 
+    @Transactional
     public AuthUser activateTenantMember(String tenantAdminEmail, UUID id) {
         TenantMember tenantMember = validateTenantAndMember(tenantAdminEmail, id);
 
@@ -169,19 +173,21 @@ public class TenantMemberService {
         return authUser;
     }
 
+    @Transactional
     public void deleteTenantMember(UUID id) {
         if (!tenantMemberRepo.existsById(id)) {
             log.warn("Attempted to delete tenant member with id {} but it does not exist.", id);
-            throw new IllegalArgumentException("Tenant member not found");
+            throw new ChargePilotException(ErrorCode.TENANT_MEMBER_ID_NOT_FOUND);
         }
         authUserService.deleteAuthUser(tenantMemberRepo.findTenantMemberById(id).getAuthUser().getId());
         log.info("Deleting tenant member with id {}", id);
         tenantMemberRepo.deleteById(id);
     }
 
+    @Transactional
     public void deleteAllTenantMembersForTenant(UUID tenantId) {
         if (!tenantRepo.existsById(tenantId)) {
-            throw new IllegalArgumentException("Tenant not found");
+            throw new ChargePilotException(ErrorCode.TENANT_NOT_FOUND_BY_ID);
         }
         List<TenantMember> tenantMembers = tenantMemberRepo.findTenantMembersByTenant_Id(tenantId);
         for (TenantMember tenantMember : tenantMembers) {
@@ -193,10 +199,10 @@ public class TenantMemberService {
     private TenantMember validateTenantAndMember(String tenantAdminEmail, UUID id) {
         UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantAdminEmail);
         if (!tenantRepo.existsById(tenantId)) {
-            throw new IllegalArgumentException("Tenant not found");
+            throw new ChargePilotException(ErrorCode.TENANT_NOT_FOUND_BY_ID);
         }
         if (!tenantMemberRepo.existsById(id)) {
-            throw new IllegalArgumentException("Tenant member not found");
+            throw new ChargePilotException(ErrorCode.TENANT_MEMBER_ID_NOT_FOUND);
         }
         return tenantMemberRepo.findTenantMemberById(id);
     }
@@ -207,7 +213,7 @@ public class TenantMemberService {
             case ADMIN -> role = AuthUserRole.TENANT_ADMIN;
             case DEVELOPER -> role = AuthUserRole.TENANT_DEVELOPER;
             case VIEWER -> role = AuthUserRole.TENANT_VIEWER;
-            default -> throw new IllegalArgumentException("Invalid role: " + tenantMemberRole);
+            default -> throw new ChargePilotException(ErrorCode.TENANT_MEMBER_ROLE_MAPPING_ERROR);
         }
         return role;
     }

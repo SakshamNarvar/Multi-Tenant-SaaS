@@ -26,6 +26,7 @@ public class SecurityConfig {
 
     private static final String[] PUBLIC_ENDPOINTS = {
             "/health",
+            "/throw-exception",
             "/tenant/v1/tenant-signup",
             "/auth-users/create-platform-admin",
             "/auth-users/otp-login/generate",

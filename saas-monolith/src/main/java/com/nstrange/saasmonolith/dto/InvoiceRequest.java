@@ -2,6 +2,7 @@ package com.nstrange.saasmonolith.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.nstrange.saasmonolith.entity.InvoiceStatus;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -13,9 +14,11 @@ import java.util.UUID;
 @Setter
 public class InvoiceRequest {
 
+    @NotBlank
     @JsonProperty("customer")
     private UUID customer;
 
+    @NotBlank
     @JsonProperty("subscription")
     private UUID subscription;
 

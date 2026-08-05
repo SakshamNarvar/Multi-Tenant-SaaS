@@ -3,7 +3,9 @@ package com.nstrange.saasmonolith.service;
 import com.nstrange.saasmonolith.dto.PlanRequest;
 import com.nstrange.saasmonolith.dto.PlanResponse;
 import com.nstrange.saasmonolith.entity.BillingCycle;
+import com.nstrange.saasmonolith.entity.ErrorCode;
 import com.nstrange.saasmonolith.entity.Plan;
+import com.nstrange.saasmonolith.exception.ChargePilotException;
 import com.nstrange.saasmonolith.mapper.PlanMapper;
 import com.nstrange.saasmonolith.repository.PlanRepo;
 import com.nstrange.saasmonolith.repository.TenantMemberRepo;
@@ -48,7 +50,8 @@ public class PlanService {
         UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
         log.info("Creating tenant plan for tenant ID: {} with name: {}", tenantId, request.getName());
         Plan plan = planMapper.toEntity(request);
-        plan.setTenant(tenantRepo.findById(tenantId).orElseThrow(() -> new ResourceNotFoundException("Tenant not found")));
+        plan.setTenant(tenantRepo.findById(tenantId)
+                .orElseThrow(() -> new ChargePilotException(ErrorCode.TENANT_NOT_FOUND_BY_ID)));
         Plan savedPlan = planRepo.save(plan);
         log.info("Tenant plan created with ID: {}", savedPlan.getId());
         return planMapper.toResponse(savedPlan);
@@ -90,7 +93,8 @@ public class PlanService {
     // 7
     public PlanResponse getAnyPlan(UUID planId) {
         log.info("Fetching plan with ID: {}", planId);
-        Plan plan = planRepo.findById(planId).orElseThrow(() -> new RuntimeException("Plan not found"));
+        Plan plan = planRepo.findById(planId)
+                .orElseThrow(() -> new ChargePilotException(ErrorCode.PLAN_NOT_FOUND_BY_ID));
         log.info("Found plan with ID: {}", plan.getId());
         return planMapper.toResponse(plan);
     }
@@ -99,7 +103,9 @@ public class PlanService {
     public PlanResponse getTenantPlanById(String tenantMemberEmail, UUID planId) {
         UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
         log.info("Fetching tenant plan with ID: {}", planId);
-        Plan plan = planRepo.findPlanByTenantAndId(tenantRepo.findById(tenantId).orElseThrow(() -> new RuntimeException("Tenant not found")), planId);
+        Plan plan = planRepo.findPlanByTenantAndId(tenantRepo.findById(tenantId)
+                .orElseThrow(() -> new ChargePilotException(ErrorCode.TENANT_NOT_FOUND_BY_ID))
+                , planId);
         log.info("Found tenant plan with ID: {}", plan.getId());
         return planMapper.toResponse(plan);
     }
@@ -107,7 +113,8 @@ public class PlanService {
     // 9
     public PlanResponse updateAnyPlan(UUID planId, PlanRequest request) {
         log.info("Updating plan with ID: {}", planId);
-        Plan plan = planRepo.findById(planId).orElseThrow(() -> new RuntimeException("Plan not found"));
+        Plan plan = planRepo.findById(planId)
+                .orElseThrow(() -> new ChargePilotException(ErrorCode.PLAN_NOT_FOUND_BY_ID));
         Plan savedPlan = validatePlanUpdateRequest(plan, request);
         log.info("Plan with ID: {} has been updated", savedPlan.getId());
 
@@ -118,10 +125,10 @@ public class PlanService {
     public PlanResponse updateTenantPlan(String tenantMemberEmail, UUID planId, PlanRequest request) {
         UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
         if (!tenantRepo.existsById(tenantId)) {
-            throw new RuntimeException("Tenant not found");
+            throw new ChargePilotException(ErrorCode.TENANT_NOT_FOUND_BY_ID);
         }
         if (!planRepo.existsById(planId)) {
-            throw new RuntimeException("Plan not found");
+            throw new ChargePilotException(ErrorCode.PLAN_NOT_FOUND_BY_ID);
         }
         log.info("Updating tenant plan with ID: {}", planId);
         Plan plan = planRepo.findPlanByTenantAndId(tenantRepo.findTenantById(tenantId), planId);
@@ -141,7 +148,8 @@ public class PlanService {
     // 12
     public PlanResponse archivePlan(UUID planId) {
         log.info("Archiving plan with ID: {}", planId);
-        Plan plan = planRepo.findById(planId).orElseThrow(() -> new RuntimeException("Plan not found"));
+        Plan plan = planRepo.findById(planId)
+                .orElseThrow(() -> new ChargePilotException(ErrorCode.PLAN_NOT_FOUND_BY_ID));
         plan.setIsArchived(true);
         Plan savedPlan = planRepo.save(plan);
         log.info("Plan with ID: {} has been archived", savedPlan.getId());
@@ -151,7 +159,8 @@ public class PlanService {
     // 13
     public PlanResponse unarchivePlan(UUID planId) {
         log.info("Unarchiving plan with ID: {}", planId);
-        Plan plan = planRepo.findById(planId).orElseThrow(() -> new RuntimeException("Plan not found"));
+        Plan plan = planRepo.findById(planId)
+                .orElseThrow(() -> new ChargePilotException(ErrorCode.PLAN_NOT_FOUND_BY_ID));
         plan.setIsArchived(false);
         Plan savedPlan = planRepo.save(plan);
         log.info("Plan with ID: {} has been unarchived", savedPlan.getId());

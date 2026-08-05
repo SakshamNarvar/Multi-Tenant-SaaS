@@ -5,7 +5,9 @@ import com.nstrange.saasmonolith.dto.CustomerResponse;
 import com.nstrange.saasmonolith.dto.CustomerUpdateRequest;
 import com.nstrange.saasmonolith.entity.Customer;
 import com.nstrange.saasmonolith.entity.CustomerType;
+import com.nstrange.saasmonolith.entity.ErrorCode;
 import com.nstrange.saasmonolith.entity.Tenant;
+import com.nstrange.saasmonolith.exception.ChargePilotException;
 import com.nstrange.saasmonolith.repository.CustomerRepo;
 import com.nstrange.saasmonolith.repository.TenantMemberRepo;
 import com.nstrange.saasmonolith.repository.TenantRepo;
@@ -42,7 +44,7 @@ public class CustomerService {
         log.info("Checking valid tenant ID for customer");
         if (request.getTenant() != null) {
             Tenant tenant = tenantRepo.findById(request.getTenant())
-                    .orElseThrow(() -> new IllegalArgumentException("Tenant not found"));
+                    .orElseThrow(() -> new ChargePilotException(ErrorCode.TENANT_NOT_FOUND_BY_ID));
             customer.setTenant(tenant);
         }
         log.info("Tenant ID valid for customer");
@@ -56,7 +58,7 @@ public class CustomerService {
         UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
         log.info("Creating customer for tenant ID: {}", tenantId);
         Tenant tenant = tenantRepo.findById(tenantId)
-                .orElseThrow(() -> new IllegalArgumentException("Tenant not found"));
+                .orElseThrow(() -> new ChargePilotException(ErrorCode.TENANT_NOT_FOUND_BY_ID));
 
         Customer customer = new Customer();
         customer.setName(request.getName());
@@ -109,7 +111,7 @@ public class CustomerService {
 
     public CustomerResponse updateCustomer(UUID id, CustomerRequest request) {
         Customer customer = customerRepo.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Customer not found"));
+                .orElseThrow(() -> new ChargePilotException(ErrorCode.CUSTOMER_NOT_FOUND_BY_ID));
 
         if (request.getName() != null) {
             customer.setName(request.getName());
@@ -125,7 +127,7 @@ public class CustomerService {
         }
         if (request.getTenant() != null) {
             Tenant tenant = tenantRepo.findById(request.getTenant())
-                    .orElseThrow(() -> new IllegalArgumentException("Tenant not found"));
+                    .orElseThrow(() -> new ChargePilotException(ErrorCode.TENANT_NOT_FOUND_BY_ID));
             customer.setTenant(tenant);
         }
         Customer savedCustomer = customerRepo.save(customer);
@@ -136,11 +138,11 @@ public class CustomerService {
     public CustomerResponse updateTenantCustomer(String tenantMemberEmail, UUID customerId, CustomerUpdateRequest request) {
         UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
         if (!customerRepo.existsById(customerId)) {
-            throw new IllegalArgumentException("Customer not found");
+            throw new ChargePilotException(ErrorCode.CUSTOMER_NOT_FOUND_BY_ID);
         }
         Customer customer = customerRepo.findCustomerByTenant_IdAndId(tenantId, customerId);
         if (customer == null) {
-            throw new IllegalArgumentException("Customer not found for the given tenant");
+            throw new ChargePilotException(ErrorCode.CUSTOMER_NOT_FOUND_BY_TENANT);
         }
         if (request.getName() != null) {
             customer.setName(request.getName());
@@ -193,11 +195,11 @@ public class CustomerService {
 
     private Customer validateAndGetCustomer(UUID tenantId, UUID customerId) {
         if (!customerRepo.existsById(customerId)) {
-            throw new IllegalArgumentException("Customer not found");
+            throw new ChargePilotException(ErrorCode.CUSTOMER_NOT_FOUND_BY_ID);
         }
         Customer customer = customerRepo.findCustomerByTenant_IdAndId(tenantId, customerId);
         if (customer == null) {
-            throw new IllegalArgumentException("Customer not found for the given tenant");
+            throw new ChargePilotException(ErrorCode.CUSTOMER_NOT_FOUND_BY_TENANT);
         }
         return customer;
     }

@@ -4,6 +4,7 @@ import com.nstrange.saasmonolith.dto.PlanRequest;
 import com.nstrange.saasmonolith.dto.PlanResponse;
 import com.nstrange.saasmonolith.service.PlanService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -29,7 +30,7 @@ public class PlanController {
     public ResponseEntity<PlanResponse> createTenantPlan(Authentication authentication, @RequestBody PlanRequest request) {
         log.info("Received request to create tenant plan");
         PlanResponse response = planService.createTenantPlan(authentication.getName(), request);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     // 5
@@ -37,7 +38,7 @@ public class PlanController {
     public ResponseEntity<List<PlanResponse>> getPlatformPlans() {
         log.info("Received request to get platform plans");
         List<PlanResponse> plans = planService.getPlatformPlans();
-        return ResponseEntity.ok(plans);
+        return ResponseEntity.status(HttpStatus.OK).body(plans);
     }
 
     // 6
@@ -46,7 +47,7 @@ public class PlanController {
     public ResponseEntity<List<PlanResponse>> getTenantPlans(Authentication authentication) {
         log.info("Received request to get tenant plans for user: {}", authentication.getName());
         List<PlanResponse> plans = planService.getTenantPlans(authentication.getName());
-        return ResponseEntity.ok(plans);
+        return ResponseEntity.status(HttpStatus.OK).body(plans);
     }
 
     // 8
@@ -55,7 +56,7 @@ public class PlanController {
     public ResponseEntity<PlanResponse> getPlanById(Authentication authentication, @PathVariable UUID planId) {
         log.info("Received request to get plan by ID for user: {}", authentication.getName());
         PlanResponse response = planService.getTenantPlanById(authentication.getName(), planId);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     // 10
@@ -64,7 +65,7 @@ public class PlanController {
     public ResponseEntity<PlanResponse> updateTenantPlan(Authentication authentication, @PathVariable UUID planId, @RequestBody PlanRequest request) {
         log.info("Received request to update tenant plan for user: {}", authentication.getName());
         PlanResponse response = planService.updateTenantPlan(authentication.getName(), planId, request);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     // 14
@@ -73,7 +74,7 @@ public class PlanController {
     public ResponseEntity<PlanResponse> archiveTenantPlan(Authentication authentication, @PathVariable UUID planId) {
         log.info("Received request to archive tenant plan for user: {}", authentication.getName());
         PlanResponse response = planService.archiveTenantPlan(authentication.getName(), planId);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     // 15
@@ -82,6 +83,6 @@ public class PlanController {
     public ResponseEntity<PlanResponse> unarchiveTenantPlan(Authentication authentication, @PathVariable UUID planId) {
         log.info("Received request to unarchive tenant plan for user: {}", authentication.getName());
         PlanResponse response = planService.unarchiveTenantPlan(authentication.getName(), planId);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 }

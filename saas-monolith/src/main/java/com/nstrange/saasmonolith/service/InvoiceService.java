@@ -4,6 +4,7 @@ import com.nstrange.saasmonolith.dto.InvoiceRequest;
 import com.nstrange.saasmonolith.dto.InvoiceResponse;
 import com.nstrange.saasmonolith.dto.InvoiceUpdateRequest;
 import com.nstrange.saasmonolith.entity.*;
+import com.nstrange.saasmonolith.exception.ChargePilotException;
 import com.nstrange.saasmonolith.mapper.InvoiceMapper;
 import com.nstrange.saasmonolith.repository.*;
 import lombok.extern.slf4j.Slf4j;
@@ -40,14 +41,17 @@ public class InvoiceService {
     }
 
     public void createFirstInvoice(InvoiceRequest request) {
-        if (request.getCustomer() == null || request.getSubscription() == null) {
-            throw new IllegalArgumentException("Customer and Subscription not provided");
+        if (request.getCustomer() == null || request.getCustomer().toString().isBlank()) {
+            throw new ChargePilotException(ErrorCode.INVOICE_CUSTOMER_REQUIRED);
+        }
+        if (request.getSubscription() == null || request.getSubscription().toString().isBlank()) {
+            throw new ChargePilotException(ErrorCode.INVOICE_SUBSCRIPTION_REQUIRED);
         }
         log.info("Checking if customer and subscription exists.");
         Customer customer = customerRepo.findById(request.getCustomer())
-                .orElseThrow(() -> new IllegalArgumentException("Customer not found"));
+                .orElseThrow(() -> new ChargePilotException(ErrorCode.CUSTOMER_NOT_FOUND_BY_ID));
         Subscription subscription = subscriptionRepo.findById(request.getSubscription())
-                .orElseThrow(() -> new IllegalArgumentException("Subscription not found"));
+                .orElseThrow(() -> new ChargePilotException(ErrorCode.SUBSCRIPTION_NOT_FOUND_BY_ID));
 
         Invoice invoice = invoiceMapper.toEntity(customer, subscription, request);
 //
@@ -75,7 +79,7 @@ public class InvoiceService {
                     .map(invoiceMapper::toResponse)
                     .toList();
         } else {
-            throw new IllegalArgumentException("Tenant not found");
+            throw new ChargePilotException(ErrorCode.TENANT_NOT_FOUND_BY_ID);
         }
     }
 
@@ -89,10 +93,10 @@ public class InvoiceService {
                         .map(invoiceMapper::toResponse)
                         .toList();
             } else {
-                throw new IllegalArgumentException("Customer not found");
+                throw new ChargePilotException(ErrorCode.CUSTOMER_NOT_FOUND_BY_ID);
             }
         } else {
-            throw new IllegalArgumentException("Tenant not found");
+            throw new ChargePilotException(ErrorCode.TENANT_NOT_FOUND_BY_ID);
         }
     }
 
@@ -103,7 +107,7 @@ public class InvoiceService {
 
     public InvoiceResponse updateInvoice(UUID id, InvoiceUpdateRequest request) {
         Invoice invoice = invoiceRepo.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Invoice not found"));
+                .orElseThrow(() -> new ChargePilotException(ErrorCode.INVOICE_NOT_FOUND_BY_ID));
         log.info("Updating invoice with ID: {}", id);
         invoice = invoiceMapper.updateEntity(invoice, request);
         Invoice savedInvoice = invoiceRepo.save(invoice);
@@ -120,16 +124,17 @@ public class InvoiceService {
         log.info("Updating invoice status with ID: {}", id);
         if (invoiceRepo.existsById(id)) {
             if (status != null) {
-                Invoice invoice = invoiceRepo.findById(id).orElseThrow(() -> new IllegalArgumentException("Invoice not found"));
+                Invoice invoice = invoiceRepo.findById(id)
+                        .orElseThrow(() -> new ChargePilotException(ErrorCode.INVOICE_NOT_FOUND_BY_ID));
                 invoice.setStatus(status);
                 Invoice savedInvoice = invoiceRepo.save(invoice);
                 log.info("Invoice status updated with ID: {}", id);
                 return invoiceMapper.toResponse(savedInvoice);
             } else {
-                throw new IllegalArgumentException("Status cannot be null");
+                throw new ChargePilotException(ErrorCode.INVOICE_STATUS_REQUIRED);
             }
         } else {
-            throw new IllegalArgumentException("Invoice not found");
+            throw new ChargePilotException(ErrorCode.INVOICE_NOT_FOUND_BY_ID);
         }
     }
 }

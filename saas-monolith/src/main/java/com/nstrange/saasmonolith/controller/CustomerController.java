@@ -5,6 +5,7 @@ import com.nstrange.saasmonolith.dto.CustomerResponse;
 import com.nstrange.saasmonolith.dto.CustomerUpdateRequest;
 import com.nstrange.saasmonolith.service.CustomerService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -29,14 +30,15 @@ public class CustomerController {
     public ResponseEntity<CustomerResponse> createTenantCustomer(Authentication authentication, @RequestBody CustomerRequest request) {
         log.info("Received request to create customer for tenant: {}", authentication.getName());
         CustomerResponse response = customerService.createTenantCustomer(authentication.getName(), request);
-        return ResponseEntity.status(201).body(response);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping("/all")
     @PreAuthorize("hasRole('TENANT_VIEWER')")
     public ResponseEntity<List<CustomerResponse>> getCustomersByTenant(Authentication authentication) {
         log.info("Received request to fetch customers for tenant: {}", authentication.getName());
-        return ResponseEntity.status(200).body(customerService.getCustomersByTenant(authentication.getName()));
+        List<CustomerResponse> customers = customerService.getCustomersByTenant(authentication.getName());
+        return ResponseEntity.status(HttpStatus.OK).body(customers);
     }
 
     @GetMapping("/{id}")
@@ -44,7 +46,7 @@ public class CustomerController {
     public ResponseEntity<CustomerResponse> getCustomerById(Authentication authentication, @PathVariable UUID id) {
         log.info("Received request to fetch customer with ID: {} for tenant: {}", id, authentication.getName());
         CustomerResponse response = customerService.getCustomerByTenantAndId(authentication.getName(), id);
-        return ResponseEntity.status(200).body(response);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @PatchMapping("/{id}")
@@ -52,7 +54,7 @@ public class CustomerController {
     public ResponseEntity<CustomerResponse> updateTenantCustomer(Authentication authentication, @PathVariable UUID id, @RequestBody CustomerUpdateRequest request) {
         log.info("Received request to update customer with ID: {} for tenant: {}", id, authentication.getName());
         CustomerResponse response = customerService.updateTenantCustomer(authentication.getName(), id, request);
-        return ResponseEntity.status(200).body(response);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @PatchMapping("/{id}/archive")
@@ -60,7 +62,7 @@ public class CustomerController {
     public ResponseEntity<CustomerResponse> archiveTenantCustomer(Authentication authentication, @PathVariable UUID id) {
         log.info("Received request to archive customer with ID: {} for tenant: {}", id, authentication.getName());
         CustomerResponse response = customerService.archiveTenantCustomer(authentication.getName(), id);
-        return ResponseEntity.status(200).body(response);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @PatchMapping("/{id}/unarchive")
@@ -68,6 +70,6 @@ public class CustomerController {
     public ResponseEntity<CustomerResponse> unarchiveTenantCustomer(Authentication authentication, @PathVariable UUID id) {
         log.info("Received request to unarchive customer with ID: {} for tenant: {}", id, authentication.getName());
         CustomerResponse response = customerService.unarchiveTenantCustomer(authentication.getName(), id);
-        return ResponseEntity.status(200).body(response);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 }

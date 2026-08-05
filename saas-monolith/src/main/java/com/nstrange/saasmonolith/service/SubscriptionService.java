@@ -2,6 +2,7 @@ package com.nstrange.saasmonolith.service;
 
 import com.nstrange.saasmonolith.dto.*;
 import com.nstrange.saasmonolith.entity.*;
+import com.nstrange.saasmonolith.exception.ChargePilotException;
 import com.nstrange.saasmonolith.repository.SubscriptionRepo;
 import com.nstrange.saasmonolith.repository.CustomerRepo;
 import com.nstrange.saasmonolith.repository.PlanRepo;
@@ -41,7 +42,8 @@ public class SubscriptionService {
     public SubscriptionResponse createSubscription(String tenantAdminEmail, UUID planId) {
         log.info("Checking if plan and customer exists.");
 
-        Plan plan = planRepo.findById(planId).orElseThrow(() -> new IllegalArgumentException("Plan not found"));
+        Plan plan = planRepo.findById(planId)
+                .orElseThrow(() -> new ChargePilotException(ErrorCode.PLAN_NOT_FOUND_BY_ID));
         log.info("Valid plan exists.");
 
         Customer customer = customerRepo.findCustomerByTenant_IdAndType(
@@ -112,15 +114,13 @@ public class SubscriptionService {
     public SubscriptionResponse getSubscription(UUID id) {
         log.info("Fetching subscription with ID: {}", id);
         Subscription subscription = subscriptionRepo.findById(id)
-                .orElse(null);
-        if (subscription == null) return null;
+                .orElseThrow(() -> new ChargePilotException(ErrorCode.SUBSCRIPTION_NOT_FOUND_BY_ID));
         return mapToResponse(subscription);
     }
 
     public SubscriptionDetailsDto getSubscriptionDetails(UUID id) {
         Subscription subscription = subscriptionRepo.findById(id)
-                .orElse(null);
-        if (subscription == null) return null;
+                .orElseThrow(() -> new ChargePilotException(ErrorCode.SUBSCRIPTION_NOT_FOUND_BY_ID));
         SubscriptionDetailsDto detailsDto = new SubscriptionDetailsDto();
         detailsDto.setCustomerEmail(subscription.getCustomer().getEmail());
         detailsDto.setPlanName(subscription.getPlan().getName());
@@ -134,11 +134,11 @@ public class SubscriptionService {
 
     public SubscriptionResponse updateSubscription(UUID id, SubscriptionUpdateRequest request) {
         Subscription subscription = subscriptionRepo.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Subscription not found"));
+                .orElseThrow(() -> new ChargePilotException(ErrorCode.SUBSCRIPTION_NOT_FOUND_BY_ID));
 
         if (request.getPlan() != null) {
             Plan plan = planRepo.findById(request.getPlan())
-                    .orElseThrow(() -> new IllegalArgumentException("Plan not found"));
+                    .orElseThrow(() -> new ChargePilotException(ErrorCode.PLAN_NOT_FOUND_BY_ID));
             subscription.setPlan(plan);
         }
 

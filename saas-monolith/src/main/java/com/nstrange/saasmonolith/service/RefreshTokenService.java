@@ -1,7 +1,9 @@
 package com.nstrange.saasmonolith.service;
 
 import com.nstrange.saasmonolith.entity.AuthUser;
+import com.nstrange.saasmonolith.entity.ErrorCode;
 import com.nstrange.saasmonolith.entity.RefreshToken;
+import com.nstrange.saasmonolith.exception.ChargePilotException;
 import com.nstrange.saasmonolith.repository.AuthUserRepo;
 import com.nstrange.saasmonolith.repository.RefreshTokenRepo;
 import lombok.extern.slf4j.Slf4j;
@@ -30,7 +32,7 @@ public class RefreshTokenService {
     public RefreshToken generateRefreshToken(String email) {
         if (!authUserRepository.existsByEmail(email)) {
             log.error("Auth user with email {} does not exist.", email);
-            throw new IllegalArgumentException("Auth user with this email does not exist.");
+            throw new ChargePilotException(ErrorCode.AUTH_USER_NOT_FOUND_BY_EMAIL);
         }
         log.info("Creating refresh token for user with email: {}", email);
         AuthUser authUser = authUserRepository.findAuthUserByEmail(email);

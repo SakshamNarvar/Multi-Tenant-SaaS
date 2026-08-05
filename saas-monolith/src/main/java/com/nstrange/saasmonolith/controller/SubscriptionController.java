@@ -4,6 +4,7 @@ import com.nstrange.saasmonolith.dto.SubscriptionDetailsDto;
 import com.nstrange.saasmonolith.dto.SubscriptionResponse;
 import com.nstrange.saasmonolith.service.SubscriptionService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -28,14 +29,15 @@ public class SubscriptionController {
     public ResponseEntity<SubscriptionResponse> createSubscription(Authentication authentication, @RequestHeader("X-Plan-ID") UUID planId) {
         log.info("Received request to create subscription");
         SubscriptionResponse response = subscriptionService.createSubscription(authentication.getName(), planId);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping("/v1/get-all")
     @PreAuthorize("hasRole('TENANT_VIEWER')")
     public ResponseEntity<List<SubscriptionResponse>> getTenantSubscriptions(Authentication authentication) {
         log.info("Received request to get all subscriptions for tenant: {}", authentication.getName());
-        return ResponseEntity.ok(subscriptionService.getTenantSubscriptions(authentication.getName()));
+        List<SubscriptionResponse> subscriptions = subscriptionService.getTenantSubscriptions(authentication.getName());
+        return ResponseEntity.status(HttpStatus.OK).body(subscriptions);
     }
 
     @GetMapping("/v1/{id}")
@@ -43,9 +45,9 @@ public class SubscriptionController {
     public ResponseEntity<SubscriptionDetailsDto> getSubscriptionDetails(@PathVariable UUID id) {
         log.info("Received request to get subscription details for ID: {}", id);
         SubscriptionDetailsDto response = subscriptionService.getSubscriptionDetails(id);
-        if (response == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(response);
+//        if (response == null) {
+//            return ResponseEntity.notFound().build();
+//        }
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 }

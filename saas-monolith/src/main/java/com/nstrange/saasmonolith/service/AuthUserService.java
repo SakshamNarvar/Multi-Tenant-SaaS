@@ -3,15 +3,17 @@ package com.nstrange.saasmonolith.service;
 import com.nstrange.saasmonolith.dto.AuthUserResponse;
 import com.nstrange.saasmonolith.dto.AuthUserRequest;
 import com.nstrange.saasmonolith.dto.JwtResponseDto;
-import com.nstrange.saasmonolith.entity.AuthUser;
-import com.nstrange.saasmonolith.entity.AuthUserRole;
-import com.nstrange.saasmonolith.entity.RefreshToken;
-import com.nstrange.saasmonolith.entity.VerificationOtp;
+import com.nstrange.saasmonolith.entity.*;
+import com.nstrange.saasmonolith.exception.ChargePilotException;
 import com.nstrange.saasmonolith.repository.AuthUserRepo;
 import com.nstrange.saasmonolith.repository.VerificationOtpRepo;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.security.SecureRandom;
 import java.time.Duration;
@@ -30,6 +32,7 @@ public class AuthUserService {
     private final JwtService jwtService;
     private final SmtpMailSenderService smtpMailSenderService;
     private final VerificationOtpRepo verificationOtpRepo;
+    private final ApplicationEventPublisher eventPublisher;
 
     public AuthUserService(
             AuthUserRepo authUserRepo,
@@ -37,7 +40,8 @@ public class AuthUserService {
             RefreshTokenService refreshTokenService,
             JwtService jwtService,
             SmtpMailSenderService smtpMailSenderService,
-            VerificationOtpRepo verificationOtpRepo
+            VerificationOtpRepo verificationOtpRepo,
+            ApplicationEventPublisher eventPublisher
     ) {
         this.authUserRepo = authUserRepo;
         this.passwordEncoder = passwordEncoder;
@@ -45,17 +49,18 @@ public class AuthUserService {
         this.jwtService = jwtService;
         this.smtpMailSenderService = smtpMailSenderService;
         this.verificationOtpRepo = verificationOtpRepo;
+        this.eventPublisher = eventPublisher;
     }
 
     public AuthUserResponse createAuthUser(AuthUserRequest request) {
         if (request.getEmail() == null || request.getEmail().isBlank()) {
-            throw new IllegalArgumentException("Email is required");
+            throw new ChargePilotException(ErrorCode.AUTH_USER_EMAIL_REQUIRED);
         }
         if (authUserRepo.existsByEmail(request.getEmail())) {
-            throw new IllegalArgumentException("Auth user with this email already exists.");
+            throw new ChargePilotException(ErrorCode.AUTH_USER_EMAIL_ALREADY_EXISTS);
         }
         if (request.getPassword() == null || request.getPassword().isBlank()) {
-            throw new IllegalArgumentException("Password is required");
+            throw new ChargePilotException(ErrorCode.AUTH_USER_PASSWORD_REQUIRED);
         }
         log.info("Creating new AuthUser with email: {}", request.getEmail());
         AuthUser authUser = new AuthUser();
@@ -68,16 +73,18 @@ public class AuthUserService {
         return mapToResponse(savedAuthUser);
     }
 
+    @Transactional
     public AuthUser generateAdminAuthUserForTenant(String adminEmail, String tenantName) {
         AuthUser savedNewUser = validateAndCreateAuthUser(adminEmail, AuthUserRole.TENANT_ADMIN);
-        mailAdminAuthUserDetails(savedNewUser, tenantName);
+        eventPublisher.publishEvent(new MailUserDetailsEvent(savedNewUser, tenantName));
+//        mailAdminAuthUserDetails(savedNewUser, tenantName);
         return savedNewUser;
     }
 
     public AuthUser generateAuthUserForTenantMember(String memberEmail, AuthUserRole role) {
-        if (role == null) {
-            throw new IllegalArgumentException("Role is required");
-        }
+//        if (role == null) {
+//            throw new IllegalArgumentException("Role is required");
+//        }
         AuthUser savedNewUser = validateAndCreateAuthUser(memberEmail, role);
         mailAuthUserDetails(savedNewUser);
         return savedNewUser;
@@ -99,11 +106,11 @@ public class AuthUserService {
 
     public AuthUserResponse updateAuthUser(UUID id, AuthUserRequest request) {
         AuthUser authUser = authUserRepo.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Auth user not found"));
+                .orElseThrow(() -> new ChargePilotException(ErrorCode.AUTH_USER_NOT_FOUND_BY_ID));
         log.info("Updating AuthUser with ID: {}", id);
         if (request.getEmail() != null) {
             if (!request.getEmail().equals(authUser.getEmail()) && authUserRepo.existsByEmail(request.getEmail())) {
-                throw new IllegalArgumentException("Auth user with this email already exists.");
+                throw new ChargePilotException(ErrorCode.AUTH_USER_EMAIL_ALREADY_EXISTS);
             }
             authUser.setEmail(request.getEmail());
         }
@@ -119,7 +126,7 @@ public class AuthUserService {
     public void deleteAuthUser(UUID id) {
         if (!authUserRepo.existsById(id)) {
             log.warn("Attempted to delete AuthUser with ID: {} but it does not exist.", id);
-            throw new IllegalArgumentException("Auth user not found");
+            throw new ChargePilotException(ErrorCode.AUTH_USER_NOT_FOUND_BY_ID);
         }
         log.info("Deleting AuthUser with ID: {}", id);
         authUserRepo.deleteById(id);
@@ -148,7 +155,7 @@ public class AuthUserService {
 
     public AuthUserResponse changePassword(String email, String newPassword) {
         AuthUser authUser = authUserRepo.findByEmail(email)
-                .orElseThrow(() -> new IllegalArgumentException("Auth user not found"));
+                .orElseThrow(() -> new ChargePilotException(ErrorCode.AUTH_USER_NOT_FOUND_BY_ID));
         authUser.setPlainPassword(newPassword);
         authUser.setPassword(passwordEncoder.encode(newPassword));
         AuthUser savedAuthUser = authUserRepo.save(authUser);
@@ -156,12 +163,22 @@ public class AuthUserService {
         return mapToResponse(savedAuthUser);
     }
 
-    public AuthUserResponse createPlatformAdminAuthUser(String email) {
-
+    public AuthUserResponse createPlatformAdminAuthUser(String email, String secureKey) {
+        if (!"narvar007".equals(secureKey)) {
+            log.error("Unauthorized attempt to create platform admin user with email: {}", email);
+            throw new ChargePilotException(ErrorCode.SYSADMIN_SECURE_KEY_MISMATCH);
+        }
         AuthUser savedAuthUser = validateAndCreateAuthUser(email, AuthUserRole.SYSTEM_ADMIN);
 
         return mapToResponse(savedAuthUser);
     }
+
+//    public AuthUserResponse createPlatformAdminAuthUser(String email) {
+//
+//        AuthUser savedAuthUser = validateAndCreateAuthUser(email, AuthUserRole.SYSTEM_ADMIN);
+//
+//        return mapToResponse(savedAuthUser);
+//    }
 
     private VerificationOtp getOrCreateVerificationOtp(String email) {
         if (!verificationOtpRepo.existsByEmail(email)) {
@@ -203,21 +220,21 @@ public class AuthUserService {
 
     public JwtResponseDto verifyOtpAndGenerateToken(String email, Integer otp) {
         VerificationOtp verificationOtp = verificationOtpRepo.findByEmail(email)
-                .orElseThrow(() -> new IllegalArgumentException("No OTP found for this email. Please request a new one."));
+                .orElseThrow(() -> new ChargePilotException(ErrorCode.OTP_NOT_FOUND_BY_EMAIL));
 
         if (verificationOtp.getExpiresAt().isBefore(Instant.now())) {
             log.error("OTP for email {} has expired.", email);
-            throw new IllegalArgumentException("OTP has expired. Please request a new one.");
+            throw new ChargePilotException(ErrorCode.OTP_EXPIRED);
         }
         if (verificationOtp.getAttempts() >= 3) {
             log.error("Maximum OTP verification attempts exceeded for email {}.", email);
-            throw new IllegalArgumentException("Maximum OTP verification attempts exceeded. Please request a new OTP.");
+            throw new ChargePilotException(ErrorCode.OTP_ATTEMPTS_EXCEEDED);
         }
         if (!verificationOtp.getOtp().equals(otp)) {
             verificationOtp.setAttempts(verificationOtp.getAttempts() + 1);
             verificationOtpRepo.save(verificationOtp);
             log.error("Invalid OTP provided for email {}. Attempt remaining: {}.", email, 3 - verificationOtp.getAttempts());
-            throw new IllegalArgumentException("Invalid OTP. Please try again.");
+            throw new ChargePilotException(ErrorCode.OTP_INVALID);
         }
         log.info("OTP verified successfully for email: {}", email);
         RefreshToken refreshToken = refreshTokenService.generateRefreshToken(email);
@@ -235,11 +252,11 @@ public class AuthUserService {
 //        log.info("Checking if AuthUser already exists...");
         if (email == null || email.isBlank()) {
             log.error("Email is required for creating AuthUser.");
-            throw new IllegalArgumentException("Email is required");
+            throw new ChargePilotException(ErrorCode.AUTH_USER_EMAIL_REQUIRED);
         }
         if (authUserRepo.existsByEmail(email)) {
             log.error("Auth user with email {} already exists.", email);
-            throw new IllegalArgumentException("Auth user with this email already exists.");
+            throw new ChargePilotException(ErrorCode.AUTH_USER_EMAIL_ALREADY_EXISTS);
         }
 //        log.info("No existing AuthUser found for email {}. Creating new user.", email);
         String plainPassword = generateRandomPassword();
@@ -281,5 +298,10 @@ public class AuthUserService {
     private void logDetails(AuthUser authUser) {
         log.info("MOCK EMAIL: Email: {} | Temporary Password: {}", authUser.getEmail(), authUser.getPlainPassword());
         log.info("MOCK EMAIL: Please login and change your password immediately.");
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void handleUserCreatedEvent(MailUserDetailsEvent event) {
+        mailAdminAuthUserDetails(event.getUser(), event.getTenantName());
     }
 }

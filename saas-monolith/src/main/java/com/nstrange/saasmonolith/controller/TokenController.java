@@ -4,7 +4,7 @@ import com.nstrange.saasmonolith.dto.LoginRequestDto;
 import com.nstrange.saasmonolith.dto.JwtResponseDto;
 import com.nstrange.saasmonolith.entity.RefreshToken;
 import com.nstrange.saasmonolith.repository.RefreshTokenRepo;
-import com.nstrange.saasmonolith.service.AuthUserServiceImpl;
+//import com.nstrange.saasmonolith.service.AuthUserServiceImpl;
 import com.nstrange.saasmonolith.service.JwtService;
 import com.nstrange.saasmonolith.service.RefreshTokenService;
 import lombok.extern.slf4j.Slf4j;
@@ -14,7 +14,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.core.userdetails.UserDetails;
+//import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -26,20 +26,20 @@ public class TokenController {
 
     private final AuthenticationManager authenticationManager;
     private final RefreshTokenService refreshTokenService;
-    private final AuthUserServiceImpl authUserService;
+//    private final AuthUserServiceImpl authUserService;
     private final JwtService jwtService;
     private final RefreshTokenRepo refreshTokenRepo;
 
     public TokenController(
             AuthenticationManager authenticationManager,
             RefreshTokenService refreshTokenService,
-            AuthUserServiceImpl authUserService,
+//            AuthUserServiceImpl authUserService,
             JwtService jwtService,
             RefreshTokenRepo refreshTokenRepo
     ) {
         this.authenticationManager = authenticationManager;
         this.refreshTokenService = refreshTokenService;
-        this.authUserService = authUserService;
+//        this.authUserService = authUserService;
         this.jwtService = jwtService;
         this.refreshTokenRepo = refreshTokenRepo;
     }
@@ -73,7 +73,7 @@ public class TokenController {
         jwtResponseDto.setUserEmail(email);
         log.info("Returning JWT response for user: {}", email);
 
-        return ResponseEntity.ok(jwtResponseDto);
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(jwtResponseDto);
     }
 
     // remove in next commit
@@ -104,10 +104,10 @@ public class TokenController {
         log.info("Validating token using Authentication object");
         if (authentication == null || !authentication.isAuthenticated()) {
             log.error("Authentication object is null or not authenticated");
-            return ResponseEntity.status(401).body("Token is invalid");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Token is invalid");
         }
         log.info("Token is valid for user: {}", authentication.getName());
-        return ResponseEntity.ok("Token is valid");
+        return ResponseEntity.status(HttpStatus.OK).body("Token is valid");
     }
 
     @PostMapping("/refresh-token")
@@ -129,7 +129,7 @@ public class TokenController {
                 jwtResponseDto.setRefreshToken(refreshToken);
                 jwtResponseDto.setUserEmail(email);
                 log.info("Returning new access token for user: {}", email);
-                return ResponseEntity.ok(jwtResponseDto);
+                return ResponseEntity.status(HttpStatus.OK).body(jwtResponseDto);
             }
         } else {
             log.warn("Refresh token not found. Please login again");

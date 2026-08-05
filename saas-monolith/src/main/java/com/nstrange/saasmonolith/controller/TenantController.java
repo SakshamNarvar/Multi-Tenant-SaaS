@@ -4,6 +4,7 @@ import com.nstrange.saasmonolith.dto.*;
 import com.nstrange.saasmonolith.service.TenantService;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -24,7 +25,7 @@ public class TenantController {
     public ResponseEntity<TenantResponse> tenantSignup(@RequestBody @Valid TenantCreateRequest tenantDto) {
         log.info("Received tenant signup request for tenant: {}", tenantDto.getName());
         TenantResponse response = tenantService.createTenant(tenantDto);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping
@@ -32,7 +33,7 @@ public class TenantController {
     public ResponseEntity<TenantResponse> getTenantDetails(Authentication authentication) {
         log.info("Received request to get tenant details for user: {}", authentication.getName());
         TenantResponse response = tenantService.getTenantDetails(authentication.getName());
-        return ResponseEntity.ok(response);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @PatchMapping
@@ -40,6 +41,6 @@ public class TenantController {
     public ResponseEntity<TenantResponse> updateTenantDetails(Authentication authentication, @RequestBody @Valid TenantUpdateRequest tenantDto) {
         log.info("Received request to update tenant details for user: {}", authentication.getName());
         TenantResponse response = tenantService.updateTenant(authentication.getName(), tenantDto);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 }

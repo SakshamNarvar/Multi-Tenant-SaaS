@@ -4,6 +4,7 @@ import com.nstrange.saasmonolith.dto.PaymentCreateRequest;
 import com.nstrange.saasmonolith.dto.PaymentResponse;
 import com.nstrange.saasmonolith.dto.PaymentUpdateRequest;
 import com.nstrange.saasmonolith.entity.*;
+import com.nstrange.saasmonolith.exception.ChargePilotException;
 import com.nstrange.saasmonolith.repository.InvoiceRepo;
 import com.nstrange.saasmonolith.repository.PaymentRepo;
 import com.nstrange.saasmonolith.repository.SubscriptionRepo;
@@ -54,31 +55,38 @@ public class PaymentService {
                     invoice.setStatus(InvoiceStatus.VOID);
                     invoiceRepo.save(invoice);
                     log.error("Invoice with id {} has exceeded maximum payment attempts and is now marked as VOID", invoice.getId());
-                    throw new IllegalArgumentException("Invoice has exceeded maximum payment attempts");
+                    throw new ChargePilotException(ErrorCode.INVOICE_PAYMENT_ATTEMPTS_EXCEEDED);
                 }
             } else {
                 log.error("Invoice with id {} is not in OPEN status, cannot process payment", invoice.getId());
-                throw new IllegalArgumentException("Invoice is not in OPEN status, cannot process payment");
+                throw new ChargePilotException(ErrorCode.INVOICE_STATUS_NOT_OPEN);
             }
         } else {
             log.error("Invoice with id {} not found", request.getInvoice());
-            throw new IllegalArgumentException("Invoice not found");
+            throw new ChargePilotException(ErrorCode.INVOICE_NOT_FOUND_BY_ID);
         }
     }
 
     public PaymentResponse successfulPayment(UUID paymentId) {
         Payment payment = paymentRepo.findById(paymentId)
-                .orElseThrow(() -> new IllegalArgumentException("Payment not found"));
+                .orElseThrow(() -> new ChargePilotException(ErrorCode.PAYMENT_NOT_FOUND_BY_ID));
         Invoice invoice = payment.getInvoice();
         if (invoice == null) {
             log.info("No valid invoice associated with payment id {}, refunding payment", paymentId);
-            throw new IllegalArgumentException("No valid invoice associated with this payment");
+            refundPayment(payment);
+            throw new ChargePilotException(ErrorCode.PAYMENT_INVOICE_NULL);
         } else if (invoice.getStatus().equals(InvoiceStatus.DRAFT)) {
             log.info("Invoice associated with payment id {} is in DRAFT status, refunding payment", paymentId);
-            throw new IllegalArgumentException("Cannot process payment for an invoice in DRAFT status");
-        } else if (invoice.getStatus().equals(InvoiceStatus.PAID) || payment.getInvoice().getStatus().equals(InvoiceStatus.VOID)) {
-            log.info("Invoice associated with payment id {} is in {} status, refunding payment", paymentId, invoice.getStatus());
-            throw new IllegalArgumentException("Cannot process payment for an invoice in PAID or VOID status");
+            refundPayment(payment);
+            throw new ChargePilotException(ErrorCode.PAYMENT_INVOICE_STATUS_DRAFT);
+        } else if (invoice.getStatus().equals(InvoiceStatus.PAID)) {
+            log.info("Invoice associated with payment id {} is in PAID status, refunding payment", paymentId);
+            refundPayment(payment);
+            throw new ChargePilotException(ErrorCode.PAYMENT_INVOICE_STATUS_PAID);
+        } else if (payment.getInvoice().getStatus().equals(InvoiceStatus.VOID)) {
+            log.info("Invoice associated with payment id {} is in VOID status, refunding payment", paymentId);
+            refundPayment(payment);
+            throw new ChargePilotException(ErrorCode.PAYMENT_INVOICE_STATUS_VOID);
         } else {
             payment.setStatus(PaymentStatus.SUCCEEDED);
             Payment savedPayment = paymentRepo.save(payment);
@@ -99,10 +107,10 @@ public class PaymentService {
 
     public PaymentResponse failedPayment(UUID paymentId) {
         Payment payment = paymentRepo.findById(paymentId)
-                .orElseThrow(() -> new IllegalArgumentException("Payment not found"));
+                .orElseThrow(() -> new ChargePilotException(ErrorCode.PAYMENT_NOT_FOUND_BY_ID));
         Invoice invoice = payment.getInvoice();
         if (invoice == null) {
-            throw new IllegalArgumentException("No valid invoice associated with this payment");
+            throw new ChargePilotException(ErrorCode.PAYMENT_INVOICE_NULL);
         }
         payment.setStatus(PaymentStatus.FAILED);
         Payment savedPayment = paymentRepo.save(payment);
@@ -129,18 +137,18 @@ public class PaymentService {
 
     public PaymentResponse getPayment(UUID id) {
         log.info("Retrieving payment with id {}", id);
-        return paymentRepo.findById(id)
-                .map(this::mapToResponse)
-                .orElse(null);
+        Payment payment = paymentRepo.findById(id)
+                .orElseThrow(() -> new ChargePilotException(ErrorCode.PAYMENT_NOT_FOUND_BY_ID));
+        return mapToResponse(payment);
     }
 
     public PaymentResponse updatePayment(UUID id, PaymentUpdateRequest request) {
         Payment payment = paymentRepo.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Payment not found"));
+                .orElseThrow(() -> new ChargePilotException(ErrorCode.PAYMENT_NOT_FOUND_BY_ID));
 
         if (request.getInvoice() != null) {
             Invoice invoice = invoiceRepo.findById(request.getInvoice())
-                    .orElseThrow(() -> new IllegalArgumentException("Invoice not found"));
+                    .orElseThrow(() -> new ChargePilotException(ErrorCode.INVOICE_NOT_FOUND_BY_ID));
             payment.setInvoice(invoice);
         }
         if (request.getAmount() != null) {
@@ -168,8 +176,17 @@ public class PaymentService {
     }
 
     public void deletePayment(UUID id) {
+        Payment payment = paymentRepo.findById(id)
+                .orElseThrow(() -> new ChargePilotException(ErrorCode.PAYMENT_NOT_FOUND_BY_ID));
         log.info("Deleting payment with id {}", id);
-        paymentRepo.deleteById(id);
+        paymentRepo.deleteById(payment.getId());
+    }
+
+    private void refundPayment(Payment payment) {
+        // Implement refund logic here, e.g., call payment gateway API to process the refund
+        log.info("Refunding payment with id {}", payment.getId());
+        payment.setStatus(PaymentStatus.REFUND_FIRED);
+        paymentRepo.save(payment);
     }
 
     private PaymentResponse mapToResponse(Payment payment) {

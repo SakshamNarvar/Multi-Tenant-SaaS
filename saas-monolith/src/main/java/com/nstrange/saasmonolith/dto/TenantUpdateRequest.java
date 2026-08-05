@@ -9,8 +9,8 @@ import lombok.Setter;
 public class TenantUpdateRequest {
     @JsonProperty("name")
     private String name;
-    @JsonProperty("contact_email")
-    private String contactEmail;
+//    @JsonProperty("contact_email")
+//    private String contactEmail;
     @JsonProperty("country")
     private String country;
     @JsonProperty("timezone")
