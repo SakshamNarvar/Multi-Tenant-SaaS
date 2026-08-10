@@ -28,7 +28,7 @@ public class SecurityConfig {
             "/health",
             "/throw-exception",
             "/tenant/v1/tenant-signup",
-            "/auth-users/create-platform-admin",
+            "/system-admin/create-platform-admin",
             "/auth-users/otp-login/generate",
             "/auth-users/otp-login/verify",
             "/subscription/v1/create",
@@ -36,7 +36,7 @@ public class SecurityConfig {
             "/auth/v1/validate",
             "/auth/v1/validate-v2",
             "/auth/v1/refresh-token",
-            "/plans/v1/platform"
+            "/plan/v1/platform"
     };
 
     @Bean

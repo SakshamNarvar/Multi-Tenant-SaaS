@@ -9,20 +9,20 @@ import org.springframework.stereotype.Service;
 @Service
 public class SmtpMailSenderService {
 
-    private final JavaMailSender javaMailSender;
-
-    public SmtpMailSenderService(JavaMailSender javaMailSender) {
-        this.javaMailSender = javaMailSender;
-    }
-
-    public void sendEmail(String toEmail, String subject, String body) {
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setTo(toEmail);
-        message.setSubject(subject);
-        message.setText(body);
-
-        javaMailSender.send(message);
-
-        log.info("Email sent to {} with subject: {}", toEmail, subject);
-    }
+//    private final JavaMailSender javaMailSender;
+//
+//    public SmtpMailSenderService(JavaMailSender javaMailSender) {
+//        this.javaMailSender = javaMailSender;
+//    }
+//
+//    public void sendEmail(String toEmail, String subject, String body) {
+//        SimpleMailMessage message = new SimpleMailMessage();
+//        message.setTo(toEmail);
+//        message.setSubject(subject);
+//        message.setText(body);
+//
+//        javaMailSender.send(message);
+//
+//        log.info("Email sent to {} with subject: {}", toEmail, subject);
+//    }
 }

@@ -54,8 +54,9 @@ public class InvoiceService {
                 .orElseThrow(() -> new ChargePilotException(ErrorCode.SUBSCRIPTION_NOT_FOUND_BY_ID));
 
         Invoice invoice = invoiceMapper.toEntity(customer, subscription, request);
-//
+
         invoice.setAttemptCount(0);
+        invoice.setStatus(InvoiceStatus.DRAFT);
 
         Invoice savedInvoice = invoiceRepo.save(invoice);
         log.info("Invoice created with ID: {}", savedInvoice.getId());

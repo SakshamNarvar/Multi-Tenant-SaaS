@@ -20,17 +20,6 @@ public class AuthUserController {
         this.authUserService = authUserService;
     }
 
-//    @PostMapping("/create-platform-admin")
-//    public ResponseEntity<AuthUserResponse> createPlatformAdminAuthUser(@RequestHeader String email, @RequestHeader String secureKey) {
-//        log.info("Received request to create platform admin user with email: {}", email);
-//        if (!"narvar007".equals(secureKey)) {
-//            log.error("Unauthorized attempt to create platform admin user with email: {}", email);
-//            return ResponseEntity.status(403).build();
-//        }
-//        AuthUserResponse response = authUserService.createPlatformAdminAuthUser(email);
-//        return ResponseEntity.status(201).body(response);
-//    }
-
     @PostMapping("/otp-login/generate")
     public ResponseEntity<String> generateOtp(@RequestParam("email") String email) {
         log.info("Received request to generate login OTP for email: {}", email);

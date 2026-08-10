@@ -4,7 +4,6 @@ import com.nstrange.saasmonolith.dto.LoginRequestDto;
 import com.nstrange.saasmonolith.dto.JwtResponseDto;
 import com.nstrange.saasmonolith.entity.RefreshToken;
 import com.nstrange.saasmonolith.repository.RefreshTokenRepo;
-//import com.nstrange.saasmonolith.service.AuthUserServiceImpl;
 import com.nstrange.saasmonolith.service.JwtService;
 import com.nstrange.saasmonolith.service.RefreshTokenService;
 import lombok.extern.slf4j.Slf4j;
@@ -14,7 +13,6 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
-//import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -26,20 +24,17 @@ public class TokenController {
 
     private final AuthenticationManager authenticationManager;
     private final RefreshTokenService refreshTokenService;
-//    private final AuthUserServiceImpl authUserService;
     private final JwtService jwtService;
     private final RefreshTokenRepo refreshTokenRepo;
 
     public TokenController(
             AuthenticationManager authenticationManager,
             RefreshTokenService refreshTokenService,
-//            AuthUserServiceImpl authUserService,
             JwtService jwtService,
             RefreshTokenRepo refreshTokenRepo
     ) {
         this.authenticationManager = authenticationManager;
         this.refreshTokenService = refreshTokenService;
-//        this.authUserService = authUserService;
         this.jwtService = jwtService;
         this.refreshTokenRepo = refreshTokenRepo;
     }
@@ -76,29 +71,7 @@ public class TokenController {
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(jwtResponseDto);
     }
 
-    // remove in next commit
-//    @GetMapping("/validate")
-//    public ResponseEntity<String> validateToken(@RequestHeader("Authorization") String authHeader) {
-//        log.info("Received request to validate token from Authorization header");
-//        log.info("Validating token from Authorization header");
-//        log.info("Authorization header = [{}]", authHeader);
-//        String token = authHeader.substring(7); // Remove "Bearer " prefix
-//        log.info("Extracted token: {}", token);
-//        String email = jwtService.extractEmail(token);
-//        log.info("Extracted email from token: {}", email);
-//        UserDetails userDetails = authUserService.loadUserByUsername(email);
-//        log.info("Loaded user details for email: {}", email);
-//        Boolean isValid = jwtService.validateToken(token, userDetails);
-//        if (isValid) {
-//            log.info("Token is valid for user: {}", email);
-//            return ResponseEntity.ok("Token is valid");
-//        } else {
-//            log.warn("Token is invalid for user: {}", email);
-//            return ResponseEntity.status(401).body("Token is invalid");
-//        }
-//    }
-
-    @GetMapping("/validate-v2")
+    @GetMapping("/validate-token")
     public ResponseEntity<String> validateTokenV2(Authentication authentication) {
         log.info("Received request to validate token.");
         log.info("Validating token using Authentication object");

@@ -47,9 +47,6 @@ public class TenantMemberController {
     public ResponseEntity<TenantMemberResponse> getTenantMemberByAdmin(Authentication authentication, @PathVariable UUID id) {
         log.info("Received request to get tenant member with ID: {}", id);
         TenantMemberResponse response = tenantMemberService.getTenantMemberByAdmin(authentication.getName(), id);
-//        if (response == null) {
-//            return ResponseEntity.notFound().build();
-//        }
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
@@ -57,9 +54,6 @@ public class TenantMemberController {
     public ResponseEntity<TenantMemberResponse> getTenantMemberSelf(Authentication authentication) {
         log.info("Received request to get self tenant member for user: {}", authentication.getName());
         TenantMemberResponse response = tenantMemberService.getTenantMemberSelf(authentication.getName());
-//        if (response == null) {
-//            return ResponseEntity.notFound().build();
-//        }
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 

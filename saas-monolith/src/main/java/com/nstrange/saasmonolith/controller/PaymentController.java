@@ -54,9 +54,6 @@ public class PaymentController {
     public ResponseEntity<PaymentResponse> getPayment(@PathVariable UUID id) {
         log.info("Fetching payment with ID: {}", id);
         PaymentResponse response = paymentService.getPayment(id);
-//        if (response == null) {
-//            return ResponseEntity.notFound().build();
-//        }
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 }

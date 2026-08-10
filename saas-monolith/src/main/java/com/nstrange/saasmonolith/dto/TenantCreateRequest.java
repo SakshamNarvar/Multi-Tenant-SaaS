@@ -11,7 +11,7 @@ import lombok.Getter;
 public class TenantCreateRequest {
 
     @NotBlank
-    @Max(100)
+    @Size(max = 100)
     @JsonProperty("name")
     private String name;
 

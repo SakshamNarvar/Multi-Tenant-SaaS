@@ -77,14 +77,10 @@ public class AuthUserService {
     public AuthUser generateAdminAuthUserForTenant(String adminEmail, String tenantName) {
         AuthUser savedNewUser = validateAndCreateAuthUser(adminEmail, AuthUserRole.TENANT_ADMIN);
         eventPublisher.publishEvent(new MailUserDetailsEvent(savedNewUser, tenantName));
-//        mailAdminAuthUserDetails(savedNewUser, tenantName);
         return savedNewUser;
     }
 
     public AuthUser generateAuthUserForTenantMember(String memberEmail, AuthUserRole role) {
-//        if (role == null) {
-//            throw new IllegalArgumentException("Role is required");
-//        }
         AuthUser savedNewUser = validateAndCreateAuthUser(memberEmail, role);
         mailAuthUserDetails(savedNewUser);
         return savedNewUser;
@@ -130,7 +126,7 @@ public class AuthUserService {
         }
         log.info("Deleting AuthUser with ID: {}", id);
         authUserRepo.deleteById(id);
-        authUserRepo.flush(); // Ensure the deletion is executed immediately
+        authUserRepo.flush();
         log.info("Successfully deleted AuthUser with ID: {}", id);
     }
 
@@ -173,13 +169,6 @@ public class AuthUserService {
         return mapToResponse(savedAuthUser);
     }
 
-//    public AuthUserResponse createPlatformAdminAuthUser(String email) {
-//
-//        AuthUser savedAuthUser = validateAndCreateAuthUser(email, AuthUserRole.SYSTEM_ADMIN);
-//
-//        return mapToResponse(savedAuthUser);
-//    }
-
     private VerificationOtp getOrCreateVerificationOtp(String email) {
         if (!verificationOtpRepo.existsByEmail(email)) {
             VerificationOtp verificationOtp = new VerificationOtp();
@@ -208,11 +197,11 @@ public class AuthUserService {
 
     public String generateAndSendOtpToEmail(String email) {
         VerificationOtp otp = generateOtpAndSave(email);
-        smtpMailSenderService.sendEmail(
-                email,
-                "Your OTP for ChargePilot Login",
-                String.format("Your OTP for login is: %d. It will expire in 5 minutes.", otp.getOtp())
-        );
+//        smtpMailSenderService.sendEmail(
+//                email,
+//                "Your OTP for ChargePilot Login",
+//                String.format("Your OTP for login is: %d. It will expire in 5 minutes.", otp.getOtp())
+//        );
         log.info("Successfully sent OTP to email: {}", email);
         log.info("MOCK EMAIL: Your OTP for login is: {}. It will expire in {} minutes.", otp.getOtp(), Duration.between(Instant.now(), otp.getExpiresAt()).getSeconds() / 60);
         return "OTP successfully sent to email: " + email;
@@ -249,7 +238,6 @@ public class AuthUserService {
     }
 
     private AuthUser validateAndCreateAuthUser(String email, AuthUserRole role) {
-//        log.info("Checking if AuthUser already exists...");
         if (email == null || email.isBlank()) {
             log.error("Email is required for creating AuthUser.");
             throw new ChargePilotException(ErrorCode.AUTH_USER_EMAIL_REQUIRED);
@@ -258,7 +246,6 @@ public class AuthUserService {
             log.error("Auth user with email {} already exists.", email);
             throw new ChargePilotException(ErrorCode.AUTH_USER_EMAIL_ALREADY_EXISTS);
         }
-//        log.info("No existing AuthUser found for email {}. Creating new user.", email);
         String plainPassword = generateRandomPassword();
         AuthUser newUser = new AuthUser();
         newUser.setEmail(email);
@@ -271,26 +258,26 @@ public class AuthUserService {
     }
 
     private void mailAdminAuthUserDetails(AuthUser authUser, String tenantName) {
-        smtpMailSenderService.sendEmail(
-                authUser.getEmail(),
-                "Welcome to ChargePilot! – Your Account Is Ready",
-                String.format(
-                        "Welcome to ChargePilot - A modern, smart billing platform!\nYour organization %s has been successfully created, and you’ve been assigned the Owner role.\n\n" +
-                        "You can now sign in using the credentials below:\n\n" +
-                        "Email: %s\nTemporary Password: %s\n\n" +
-                        "For your security, this is a temporary password. You’ll be prompted to change it the first time you sign in. Please choose a strong, unique password and do not share it with anyone.\n\n" +
-                        "If you did not expect this account to be created, please contact our support team immediately at saksham63tt@gmail.com", tenantName, authUser.getEmail(), authUser.getPlainPassword())
-                );
+//        smtpMailSenderService.sendEmail(
+//                authUser.getEmail(),
+//                "Welcome to ChargePilot! – Your Account Is Ready",
+//                String.format(
+//                        "Welcome to ChargePilot - A modern, smart billing platform!\nYour organization %s has been successfully created, and you’ve been assigned the Owner role.\n\n" +
+//                        "You can now sign in using the credentials below:\n\n" +
+//                        "Email: %s\nTemporary Password: %s\n\n" +
+//                        "For your security, this is a temporary password. You’ll be prompted to change it the first time you sign in. Please choose a strong, unique password and do not share it with anyone.\n\n" +
+//                        "If you did not expect this account to be created, please contact our support team immediately at saksham63tt@gmail.com", tenantName, authUser.getEmail(), authUser.getPlainPassword())
+//                );
         log.info("MOCK EMAIL: Welcome to ChargePilot - A modern, smart billing platform! Your account for {} has been created for {}", authUser.getEmail(), tenantName);
         logDetails(authUser);
     }
 
     private void mailAuthUserDetails(AuthUser authUser) {
-        smtpMailSenderService.sendEmail(
-                authUser.getEmail(),
-                "Welcome to ChargePilot!",
-                String.format("Your account has been created.\n\nEmail: %s\nTemporary Password: %s\n\nPlease login and change your password immediately.", authUser.getEmail(), authUser.getPlainPassword())
-        );
+//        smtpMailSenderService.sendEmail(
+//                authUser.getEmail(),
+//                "Welcome to ChargePilot!",
+//                String.format("Your account has been created.\n\nEmail: %s\nTemporary Password: %s\n\nPlease login and change your password immediately.", authUser.getEmail(), authUser.getPlainPassword())
+//        );
         log.info("MOCK EMAIL: Welcome to ChargePilot - A modern, smart billing platform! Your account for {} has been created.", authUser.getEmail());
         logDetails(authUser);
     }

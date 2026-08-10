@@ -123,48 +123,6 @@ public class TenantService {
         return tenantMapper.toResponse(updatedTenant);
     }
 
-//    public TenantResponse updateTenant(String tenantAdminEmail, TenantUpdateRequest tenantDto) {
-//        UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantAdminEmail);
-//        Tenant tenant = validateTenantExists(tenantId);
-//
-//        log.info("Starting update for tenantId={} with payload={}", tenantId, tenantDto);
-//        if (tenantDto.getName() != null && !tenantDto.getName().isEmpty()) {
-//            tenant.setName(tenantDto.getName());
-//        }
-//        if (tenantDto.getContactEmail() != null && !tenantDto.getContactEmail().isEmpty() && tenantDto.getContactEmail().contains("@")) {
-//            tenant.setContactEmail(tenantDto.getContactEmail());
-//        }
-//        if (tenantDto.getCountry() != null && tenantDto.getCountry().length() == 3 && tenantDto.getCountry().matches("[A-Z]{3}")) {
-//            tenant.setCountry(tenantDto.getCountry());
-//        }
-//        if (tenantDto.getTimezone() != null && tenantDto.getTimezone().length() == 5 && tenantDto.getTimezone().startsWith("+") && tenantDto.getTimezone().matches("\\+\\d{2}\\d{2}")) {
-//            tenant.setTimezone(tenantDto.getTimezone());
-//        }
-//        if (tenantDto.getCurrency() != null && tenantDto.getCurrency().length() == 3 && tenantDto.getCurrency().matches("[A-Z]{3}")) {
-//            tenant.setCurrency(tenantDto.getCurrency());
-//        }
-//        if (tenantDto.getBillingAddress() != null && !tenantDto.getBillingAddress().isEmpty()) {
-//            tenant.setBillingAddress(tenantDto.getBillingAddress());
-//        }
-//        if (tenantDto.getContactNumber() != null && tenantDto.getContactNumber().length() == 10 && tenantDto.getContactNumber().matches("\\d+")) {
-//            tenant.setContactNumber(tenantDto.getContactNumber());
-//        }
-//        if (tenantDto.getWebsite() != null && !tenantDto.getWebsite().isEmpty() && tenantDto.getWebsite().startsWith("www.")) {
-//            tenant.setWebsite(tenantDto.getWebsite());
-//        }
-//        if (tenantDto.getEmailDomain() != null && !tenantDto.getEmailDomain().isEmpty() && tenantDto.getEmailDomain().startsWith("@")) {
-//            tenant.setEmailDomain(tenantDto.getEmailDomain());
-//        }
-//        if (tenantDto.getLogoUrl() != null && !tenantDto.getLogoUrl().isEmpty() && tenantDto.getLogoUrl().startsWith("www.")) {
-//            tenant.setLogoUrl(tenantDto.getLogoUrl());
-//        }
-//
-//        Tenant updatedTenant = tenantRepo.save(tenant);
-//        log.info("Tenant updated and saved with ID={}", updatedTenant.getId());
-//
-//        return tenantMapper.toResponse(updatedTenant);
-//    }
-
     public TenantResponse updateTenantEmail(UUID tenantId, String newEmail) {
         Tenant tenant = validateTenantExists(tenantId);
         // add otp verification logic here
@@ -214,9 +172,6 @@ public class TenantService {
         if (tenantDto.getName() != null && !tenantDto.getName().isEmpty()) {
             tenant.setName(tenantDto.getName());
         }
-//        if (tenantDto.getContactEmail() != null && !tenantDto.getContactEmail().isEmpty() && tenantDto.getContactEmail().contains("@")) {
-//            tenant.setContactEmail(tenantDto.getContactEmail());
-//        }
         if (tenantDto.getCountry() != null && tenantDto.getCountry().length() == 3 && tenantDto.getCountry().matches("[A-Z]{3}")) {
             tenant.setCountry(tenantDto.getCountry());
         }

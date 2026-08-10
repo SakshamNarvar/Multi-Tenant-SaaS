@@ -33,7 +33,7 @@ public class PaymentService {
         log.info("Checking if valid invoice exists.");
         if (invoiceRepo.existsById(request.getInvoice())) {
             Invoice invoice = invoiceRepo.findInvoiceById(request.getInvoice());
-            if (invoice.getStatus().equals(InvoiceStatus.OPEN)) {
+            if (invoice.getStatus().equals(InvoiceStatus.DRAFT)) {
                 if (invoice.getAttemptCount() < 5) {
                     log.info("Invoice found valid. Creating payment request.");
                     Payment payment = new Payment();
@@ -49,6 +49,7 @@ public class PaymentService {
                     Payment savedPayment = paymentRepo.save(payment);
                     log.info("Payment created with id: {}", savedPayment.getId());
                     invoice.setAttemptCount(invoice.getAttemptCount() + 1);
+                    invoice.setStatus(InvoiceStatus.OPEN);
                     invoiceRepo.save(invoice);
                     return mapToResponse(savedPayment);
                 } else {
@@ -58,8 +59,8 @@ public class PaymentService {
                     throw new ChargePilotException(ErrorCode.INVOICE_PAYMENT_ATTEMPTS_EXCEEDED);
                 }
             } else {
-                log.error("Invoice with id {} is not in OPEN status, cannot process payment", invoice.getId());
-                throw new ChargePilotException(ErrorCode.INVOICE_STATUS_NOT_OPEN);
+                log.error("Invoice with id {} is not in DRAFT status, cannot process payment", invoice.getId());
+                throw new ChargePilotException(ErrorCode.INVOICE_STATUS_NOT_DRAFT);
             }
         } else {
             log.error("Invoice with id {} not found", request.getInvoice());

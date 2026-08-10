@@ -45,9 +45,6 @@ public class SubscriptionController {
     public ResponseEntity<SubscriptionDetailsDto> getSubscriptionDetails(@PathVariable UUID id) {
         log.info("Received request to get subscription details for ID: {}", id);
         SubscriptionDetailsDto response = subscriptionService.getSubscriptionDetails(id);
-//        if (response == null) {
-//            return ResponseEntity.notFound().build();
-//        }
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 }

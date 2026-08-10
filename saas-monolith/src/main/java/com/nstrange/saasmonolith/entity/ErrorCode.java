@@ -18,6 +18,7 @@ public enum ErrorCode {
 
     INVOICE_CUSTOMER_REQUIRED(HttpStatus.BAD_REQUEST, "invoice.customer.required"),
     INVOICE_STATUS_REQUIRED(HttpStatus.BAD_REQUEST, "invoice.status.required"),
+    INVOICE_STATUS_NOT_DRAFT(HttpStatus.BAD_REQUEST, "invoice.status.not.draft"),
     INVOICE_STATUS_NOT_OPEN(HttpStatus.BAD_REQUEST, "invoice.status.not.open"),
     INVOICE_SUBSCRIPTION_REQUIRED(HttpStatus.BAD_REQUEST, "invoice.subscription.required"),
     INVOICE_NOT_FOUND_BY_ID(HttpStatus.NOT_FOUND, "invoice.not.found.by.id"),
