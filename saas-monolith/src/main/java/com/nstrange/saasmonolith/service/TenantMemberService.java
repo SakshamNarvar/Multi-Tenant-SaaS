@@ -195,6 +195,17 @@ public class TenantMemberService {
         }
     }
 
+    public List<TenantMemberResponse> searchTenantMembers(String tenantAdminEmail, String query) {
+        UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantAdminEmail);
+        if (!tenantRepo.existsById(tenantId)) {
+            throw new ChargePilotException(ErrorCode.TENANT_NOT_FOUND_BY_ID);
+        }
+        List<TenantMember> tenantMembers = tenantMemberRepo.findTenantMembersByTenant_IdAndNameContainsIgnoreCase(tenantId, query);
+        return tenantMembers.stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
     private TenantMember validateTenantAndMember(String tenantAdminEmail, UUID id) {
         UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantAdminEmail);
         if (!tenantRepo.existsById(tenantId)) {

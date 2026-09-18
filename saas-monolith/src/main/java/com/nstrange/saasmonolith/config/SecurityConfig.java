@@ -32,6 +32,7 @@ public class SecurityConfig {
             "/auth-users/otp-login/generate",
             "/auth-users/otp-login/verify",
             "/subscription/v1/create",
+            "/subscription/v1/subscribe-end-customer",
             "/auth/v1/login",
             "/auth/v1/validate",
             "/auth/v1/validate-v2",

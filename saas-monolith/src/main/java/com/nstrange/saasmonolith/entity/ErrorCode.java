@@ -31,6 +31,7 @@ public enum ErrorCode {
     PAYMENT_INVOICE_STATUS_VOID(HttpStatus.BAD_REQUEST, "payment.invoice.status.void"),
 
     PLAN_NOT_FOUND_BY_ID(HttpStatus.NOT_FOUND, "plan.not.found.by.id"),
+    PLAN_NOT_ACTIVE(HttpStatus.BAD_REQUEST, "plan.not.active"),
 
     SUBSCRIPTION_NOT_FOUND_BY_ID(HttpStatus.NOT_FOUND, "subscription.not.found.by.id"),
 

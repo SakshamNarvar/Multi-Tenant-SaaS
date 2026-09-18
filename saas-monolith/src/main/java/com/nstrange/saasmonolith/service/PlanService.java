@@ -89,6 +89,16 @@ public class PlanService {
         return plans.stream().map(planMapper::toResponse).toList();
     }
 
+    // 16
+    public List<PlanResponse> getTenantArchivedPlans(String tenantMemberEmail) {
+        UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
+        log.info("Fetching archived plans for tenant ID: {}", tenantId);
+        List<Plan> plans = planRepo.findPlansByTenant_IdAndIsArchivedTrue(tenantId);
+        log.info("Found {} archived plans for tenant ID: {}", plans.size(), tenantId);
+        return plans.stream().map(planMapper::toResponse).toList();
+    }
+
+
     // 7
     public PlanResponse getAnyPlan(UUID planId) {
         log.info("Fetching plan with ID: {}", planId);

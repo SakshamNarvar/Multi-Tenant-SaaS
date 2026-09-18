@@ -182,6 +182,17 @@ public class CustomerService {
         customerRepo.deleteById(id);
     }
 
+    public List<CustomerResponse> searchTenantCustomers(String tenantMemberEmail, String query) {
+        UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
+        if (!tenantRepo.existsById(tenantId)) {
+            throw new ChargePilotException(ErrorCode.TENANT_NOT_FOUND_BY_ID);
+        }
+        List<Customer> customers = customerRepo.findCustomersByTenant_IdAndNameContainsIgnoreCase(tenantId, query);
+        return customers.stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
     private CustomerResponse mapToResponse(Customer customer) {
         CustomerResponse response = new CustomerResponse();
         response.setId(customer.getId());

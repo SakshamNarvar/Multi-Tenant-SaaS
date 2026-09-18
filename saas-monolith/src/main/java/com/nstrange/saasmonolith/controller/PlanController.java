@@ -50,6 +50,15 @@ public class PlanController {
         return ResponseEntity.status(HttpStatus.OK).body(plans);
     }
 
+    // 16
+    @GetMapping("/archived")
+    @PreAuthorize("hasRole('TENANT_VIEWER')")
+    public ResponseEntity<List<PlanResponse>> getArchivedPlans(Authentication authentication) {
+        log.info("Received request to get archived plans for user: {}", authentication.getName());
+        List<PlanResponse> plans = planService.getTenantArchivedPlans(authentication.getName());
+        return ResponseEntity.status(HttpStatus.OK).body(plans);
+    }
+
     // 8
     @GetMapping("/{planId}")
     @PreAuthorize("hasRole('TENANT_VIEWER')")

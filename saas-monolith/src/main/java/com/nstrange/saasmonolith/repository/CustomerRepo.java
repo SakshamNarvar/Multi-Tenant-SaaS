@@ -20,4 +20,6 @@ public interface CustomerRepo extends JpaRepository<Customer, UUID> {
     Customer findCustomerByTenant_IdAndId(UUID tenantId, UUID customerId);
 
     Customer findCustomerByTenant_IdAndType(UUID tenantId, CustomerType type);
+
+    List<Customer> findCustomersByTenant_IdAndNameContainsIgnoreCase(UUID tenantId, String name);
 }

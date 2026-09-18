@@ -72,4 +72,12 @@ public class CustomerController {
         CustomerResponse response = customerService.unarchiveTenantCustomer(authentication.getName(), id);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
+
+    @GetMapping("/search")
+    @PreAuthorize("hasRole('TENANT_VIEWER')")
+    public ResponseEntity<List<CustomerResponse>> searchTenantCustomers(Authentication authentication, @RequestParam("query") String query) {
+        log.info("Received request to search customers with query: {} for tenant: {}", query, authentication.getName());
+        List<CustomerResponse> customers = customerService.searchTenantCustomers(authentication.getName(), query);
+        return ResponseEntity.status(HttpStatus.OK).body(customers);
+    }
 }

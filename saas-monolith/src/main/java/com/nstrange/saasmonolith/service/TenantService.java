@@ -160,6 +160,16 @@ public class TenantService {
         tenantRepo.deleteById(tenantId);
     }
 
+    public List<TenantResponse> searchTenants(String query) {
+        log.info("Searching tenants with query: {}", query);
+
+        List<Tenant> tenants = tenantRepo.findTenantsByNameContainsIgnoreCase(query);
+
+        return tenants.stream()
+                .map(tenantMapper::toResponse)
+                .toList();
+    }
+
     private Tenant validateTenantExists(UUID tenantId) {
         log.info("Finding valid tenant with tenant id: {}", tenantId);
 

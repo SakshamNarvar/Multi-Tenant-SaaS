@@ -300,6 +300,12 @@ public class SystemAdminController {
         tenantService.deleteTenant(tenantId);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
+    @GetMapping("/tenant/search")
+    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
+    public ResponseEntity<List<TenantResponse>> searchTenants(@RequestParam("query") String query) {
+        log.info("SYSTEM ADMIN - Received request to search tenants with query: {}", query);
+        return ResponseEntity.status(HttpStatus.OK).body(tenantService.searchTenants(query));
+    }
 
     // SUBSCRIPTION
 

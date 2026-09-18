@@ -80,4 +80,11 @@ public class TenantMemberController {
         AuthUser authUser = tenantMemberService.activateTenantMember(authentication.getName(), id);
         return ResponseEntity.status(HttpStatus.CREATED).body(authUser);
     }
+
+    @GetMapping("/search")
+    @PreAuthorize("hasRole('TENANT_ADMIN')")
+    public ResponseEntity<List<TenantMemberResponse>> searchTenantMembers(Authentication authentication, @RequestParam("query") String query) {
+        log.info("Received request to search tenant members with query: {}", query);
+        return ResponseEntity.status(HttpStatus.OK).body(tenantMemberService.searchTenantMembers(authentication.getName(), query));
+    }
 }

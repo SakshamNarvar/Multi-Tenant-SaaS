@@ -24,11 +24,18 @@ public class SubscriptionController {
         this.subscriptionService = subscriptionService;
     }
 
-    @PostMapping("/v1/subscribe")
+    @PostMapping("/v1/subscribe-platform")
     @PreAuthorize("hasRole('TENANT_ADMIN')")
-    public ResponseEntity<SubscriptionResponse> createSubscription(Authentication authentication, @RequestHeader("X-Plan-ID") UUID planId) {
-        log.info("Received request to create subscription");
-        SubscriptionResponse response = subscriptionService.createSubscription(authentication.getName(), planId);
+    public ResponseEntity<SubscriptionResponse> subscribeToPlatformPlan(Authentication authentication, @RequestHeader("X-Plan-ID") UUID planId) {
+        log.info("Received request to create subscription for tenant.");
+        SubscriptionResponse response = subscriptionService.initializeSubscriptionForTenant(authentication.getName(), planId);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/v1/subscribe-end-customer/{customerId}")
+    public ResponseEntity<SubscriptionResponse> initializeSubscriptionForEndCustomer(@RequestHeader("X-Tenant-Id") UUID tenantId, @PathVariable("customerId") UUID customerId, @RequestParam("planId") UUID planId) {
+        log.info("Received request to create  subscription for end customer.");
+        SubscriptionResponse response = subscriptionService.initializeSubscriptionForEndCustomer(tenantId, customerId, planId);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
