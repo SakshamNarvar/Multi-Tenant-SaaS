@@ -160,7 +160,8 @@ public class AuthUserService {
     }
 
     public AuthUserResponse createPlatformAdminAuthUser(String email, String secureKey) {
-        if (!"narvar007".equals(secureKey)) {
+        String SECURE_KEY = "narvar007";
+        if (!SECURE_KEY.equals(secureKey)) {
             log.error("Unauthorized attempt to create platform admin user with email: {}", email);
             throw new ChargePilotException(ErrorCode.SYSADMIN_SECURE_KEY_MISMATCH);
         }
