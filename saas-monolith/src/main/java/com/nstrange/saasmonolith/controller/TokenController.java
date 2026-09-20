@@ -39,6 +39,38 @@ public class TokenController {
         this.refreshTokenRepo = refreshTokenRepo;
     }
 
+//    @PostMapping("/login")
+//    public ResponseEntity<JwtResponseDto> authenticateAndGetToken(@RequestBody LoginRequestDto loginRequestDto) {
+//        String email = loginRequestDto.getEmail();
+//        log.info("Received login request for user: {}", email);
+//        log.info("Authenticating user with email: {}", email);
+//        try {
+//            authenticationManager.authenticate(
+//                    new UsernamePasswordAuthenticationToken(
+//                            email,
+//                            loginRequestDto.getPassword()
+//                    )
+//            );
+//        } catch (AuthenticationException ex) {
+//            log.error("Authentication failed for user: {}", email);
+//            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+//                    .body(null);
+//        }
+//        log.info("User authenticated successfully: {}", email);
+//
+//        RefreshToken refreshToken = refreshTokenService.generateRefreshToken(email);
+//
+//        String jwtToken = jwtService.generateAccessToken(email);
+//
+//        JwtResponseDto jwtResponseDto = new JwtResponseDto();
+//        jwtResponseDto.setAccessToken(jwtToken);
+//        jwtResponseDto.setRefreshToken(refreshToken.getToken());
+//        jwtResponseDto.setUserEmail(email);
+//        log.info("Returning JWT response for user: {}", email);
+//
+//        return ResponseEntity.status(HttpStatus.ACCEPTED).body(jwtResponseDto);
+//    }
+
     @PostMapping("/login")
     public ResponseEntity<JwtResponseDto> authenticateAndGetToken(@RequestBody LoginRequestDto loginRequestDto) {
         String email = loginRequestDto.getEmail();
@@ -66,13 +98,14 @@ public class TokenController {
         jwtResponseDto.setAccessToken(jwtToken);
         jwtResponseDto.setRefreshToken(refreshToken.getToken());
         jwtResponseDto.setUserEmail(email);
+        jwtResponseDto.setRole(refreshToken.getAuthUser().getRole().name());
         log.info("Returning JWT response for user: {}", email);
 
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(jwtResponseDto);
     }
 
     @GetMapping("/validate-token")
-    public ResponseEntity<String> validateTokenV2(Authentication authentication) {
+    public ResponseEntity<String> validateToken(Authentication authentication) {
         log.info("Received request to validate token.");
         log.info("Validating token using Authentication object");
         if (authentication == null || !authentication.isAuthenticated()) {
@@ -101,6 +134,7 @@ public class TokenController {
                 jwtResponseDto.setAccessToken(newAccessToken);
                 jwtResponseDto.setRefreshToken(refreshToken);
                 jwtResponseDto.setUserEmail(email);
+                jwtResponseDto.setRole(token.getAuthUser().getRole().name());
                 log.info("Returning new access token for user: {}", email);
                 return ResponseEntity.status(HttpStatus.OK).body(jwtResponseDto);
             }

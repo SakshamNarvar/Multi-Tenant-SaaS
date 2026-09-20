@@ -233,6 +233,9 @@ public class AuthUserService {
         responseDto.setAccessToken(jwtToken);
         responseDto.setRefreshToken(refreshToken.getToken());
         responseDto.setUserEmail(email);
+        responseDto.setRole(authUserRepo.findByEmail(email)
+                .orElseThrow(() -> new ChargePilotException(ErrorCode.AUTH_USER_NOT_FOUND_BY_ID))
+                .getRole().name());
 
         log.info("Successfully generated JWT response for email: {}", email);
         return responseDto;
