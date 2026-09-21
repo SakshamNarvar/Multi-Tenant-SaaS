@@ -49,6 +49,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             email = jwtService.extractEmail(token);
         } catch (ExpiredJwtException e) {
             log.error("JwtAuthFilter: Token has expired");
+            response.setHeader("X-Token-Expired", "true");
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token has expired");
             return;
         } catch (JwtException e) {

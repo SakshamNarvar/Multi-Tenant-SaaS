@@ -42,8 +42,7 @@ public class SecurityConfig {
             "/subscription/v1/subscribe-end-customer",
             "/auth/v1/login",
             "/auth/v1/validate",
-            "/auth/v1/validate-v2",
-            "/auth/v1/refresh-token",
+            "/auth/v1/renew-jwt",
             "/plan/v1/platform"
     };
 
