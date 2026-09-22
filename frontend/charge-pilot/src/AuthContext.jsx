@@ -123,15 +123,16 @@ export function AuthProvider({ children }) {
 
   // Helper for authorized fetches across the app with autonomous token refresh
   const authFetch = async (url, options = {}) => {
+    const { skipAuthRedirect = false, ...fetchOptions } = options;
     let currentToken = authData.accessToken || getCookie("access_token");
     const headers = {
-      ...(options.headers || {}),
+      ...(fetchOptions.headers || {}),
     };
     if (currentToken) {
       headers["Authorization"] = `Bearer ${currentToken}`;
     }
 
-    let response = await fetch(url, { ...options, headers });
+    let response = await fetch(url, { ...fetchOptions, headers });
 
     // Detect if token expired:
     // 1) Explicit header from JwtAuthFilter: X-Token-Expired: true
@@ -151,16 +152,20 @@ export function AuthProvider({ children }) {
         if (newAccessToken) {
           // Retry the original request with the new access token
           headers["Authorization"] = `Bearer ${newAccessToken}`;
-          response = await fetch(url, { ...options, headers });
+          response = await fetch(url, { ...fetchOptions, headers });
         } else {
-          // Renewal failed -> redirect to login
-          window.history.pushState({}, "", "/login");
-          window.dispatchEvent(new PopStateEvent("popstate"));
+          // Renewal failed -> redirect to login if not suppressed
+          if (!skipAuthRedirect) {
+            window.history.pushState({}, "", "/login");
+            window.dispatchEvent(new PopStateEvent("popstate"));
+          }
         }
       } else {
         logout();
-        window.history.pushState({}, "", "/login");
-        window.dispatchEvent(new PopStateEvent("popstate"));
+        if (!skipAuthRedirect) {
+          window.history.pushState({}, "", "/login");
+          window.dispatchEvent(new PopStateEvent("popstate"));
+        }
       }
     }
 

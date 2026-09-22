@@ -1,16 +1,88 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useAuth, getCookie } from "./AuthContext.jsx";
 
 export default function Dashboard({ onNavigate }) {
   const { token, authData, logout, renewJwt, authFetch } = useAuth();
+
+  // Tenant details state
+  const [tenantData, setTenantData] = useState(null);
+  const [tenantLoading, setTenantLoading] = useState(true);
+  const [tenantError, setTenantError] = useState(null);
+  const [copiedId, setCopiedId] = useState(false);
+
+  // JWT validation / renew action state (from previous test flow)
   const [validationState, setValidationState] = useState({
     loading: false,
-    status: null, // e.g. 200, 401, etc.
+    status: null,
     message: null,
     ok: null,
     wasRenewed: false,
-    actionType: null, // 'validate' | 'renew'
+    actionType: null,
   });
+
+  const handleNavigate = (path) => {
+    if (onNavigate) {
+      onNavigate(path);
+    } else {
+      window.history.pushState({}, "", path);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    }
+  };
+
+  // Fetch tenant details from GET http://localhost:22468/tenant/v1
+  const fetchTenantDetails = useCallback(async () => {
+    setTenantLoading(true);
+    setTenantError(null);
+
+    try {
+      const response = await authFetch("http://localhost:22468/tenant/v1");
+
+      if (response.ok) {
+        const data = await response.json();
+        setTenantData(data);
+      } else {
+        const errText = await response.text().catch(() => "");
+        setTenantError(
+          `Failed to load tenant details (HTTP ${response.status})${
+            errText ? `: ${errText}` : ""
+          }`
+        );
+      }
+    } catch (err) {
+      console.error("Error fetching tenant details:", err);
+      setTenantError(err.message || "Failed to connect to tenant service.");
+    } finally {
+      setTenantLoading(false);
+    }
+  }, [authFetch]);
+
+  useEffect(() => {
+    fetchTenantDetails();
+  }, [fetchTenantDetails]);
+
+  const handleCopyId = (id) => {
+    if (!id) return;
+    navigator.clipboard.writeText(id);
+    setCopiedId(true);
+    setTimeout(() => setCopiedId(false), 2000);
+  };
+
+  const formatDate = (dateStr) => {
+    if (!dateStr) return "N/A";
+    try {
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return dateStr;
+      return d.toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    } catch {
+      return dateStr;
+    }
+  };
 
   async function handleValidateJwt() {
     const tokenBefore = getCookie("access_token");
@@ -25,9 +97,6 @@ export default function Dashboard({ onNavigate }) {
     });
 
     try {
-      // authFetch automatically checks for 401 / X-Token-Expired,
-      // hits POST /auth/v1/renew-jwt with { "refresh_token": "" },
-      // updates cookies, and retries validate-token seamlessly!
       const response = await authFetch("http://localhost:22468/auth/v1/validate-token");
       const statusCode = response.status;
       const text = await response.text();
@@ -99,162 +168,102 @@ export default function Dashboard({ onNavigate }) {
     }
   }
 
+  const getStatusBadgeClass = (status) => {
+    const s = String(status || "").toUpperCase();
+    if (s === "ACTIVE") return "status-badge active";
+    if (s === "PENDING") return "status-badge pending";
+    return "status-badge inactive";
+  };
+
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
-        alignItems: "center",
-        padding: "20px",
-        textAlign: "center",
-      }}
-    >
-      <div
-        className="onboarding-card"
-        style={{
-          maxWidth: "560px",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          textAlign: "center",
-          padding: "40px 32px",
-        }}
-      >
-        <h1
-          style={{
-            fontSize: "2.6rem",
-            fontWeight: "800",
-            letterSpacing: "-0.03em",
-            background: "linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%)",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            marginBottom: "12px",
-          }}
-        >
-          WELCOME USER
-        </h1>
-
-        {authData?.userEmail && (
-          <p
-            style={{
-              color: "var(--text-muted)",
-              fontSize: "0.95rem",
-              marginBottom: "24px",
-            }}
-          >
-            Signed in as:{" "}
-            <span style={{ color: "var(--text-main)", fontWeight: 600 }}>
-              {authData.userEmail}
-            </span>
-            {authData.role ? ` (${authData.role})` : ""}
-          </p>
-        )}
-
-        <div
-          style={{
-            display: "flex",
-            gap: "10px",
-            justifyContent: "center",
-            flexWrap: "wrap",
-            width: "100%",
-            marginBottom: validationState.status ? "20px" : "12px",
-          }}
-        >
-          <button
-            id="validate-jwt-btn"
-            onClick={handleValidateJwt}
-            disabled={validationState.loading}
-            className="submit-button"
-            style={{
-              width: "auto",
-              padding: "10px 20px",
-              background: "linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)",
-            }}
-          >
-            {validationState.loading && validationState.actionType === "validate" ? (
-              <>
-                <span className="spinner" />
-                <span>Validating...</span>
-              </>
-            ) : (
-              <span>validate jwt</span>
+    <div className="dashboard-page">
+      <div className="dashboard-container">
+        {/* Top Navigation Bar */}
+        <header className="dashboard-top-nav">
+          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+            <div className="header-badge" style={{ marginBottom: 0 }}>
+              <span className="header-badge-dot"></span>
+              Tenant Dashboard
+            </div>
+            {authData?.userEmail && (
+              <span style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
+                Signed in:{" "}
+                <strong style={{ color: "var(--text-main)" }}>{authData.userEmail}</strong>
+                {authData.role ? ` (${authData.role})` : ""}
+              </span>
             )}
-          </button>
+          </div>
 
-          <button
-            id="renew-jwt-btn"
-            onClick={handleManualRenew}
-            disabled={validationState.loading}
-            style={{
-              background: "rgba(99, 102, 241, 0.15)",
-              border: "1px solid rgba(99, 102, 241, 0.35)",
-              color: "#c7d2fe",
-              borderRadius: "8px",
-              padding: "10px 18px",
-              cursor: "pointer",
-              fontSize: "0.9rem",
-              fontWeight: 600,
-              transition: "all 0.2s ease",
-            }}
-          >
-            {validationState.loading && validationState.actionType === "renew" ? (
-              <span>Renewing...</span>
-            ) : (
-              <span>renew jwt</span>
-            )}
-          </button>
+          {/* Action Buttons: Includes Change Password button */}
+          <div className="dashboard-actions">
+            <button
+              id="dashboard-change-password-btn"
+              onClick={() => handleNavigate("/change-password")}
+              className="btn-primary-sm"
+              title="Change Account Password"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              <span>Change Password</span>
+            </button>
 
-          <button
-            onClick={() => {
-              logout();
-              if (onNavigate) {
-                onNavigate("/login");
-              } else {
-                window.history.pushState({}, "", "/login");
-                window.dispatchEvent(new PopStateEvent("popstate"));
-              }
-            }}
-            style={{
-              background: "rgba(255, 255, 255, 0.08)",
-              border: "1px solid rgba(255, 255, 255, 0.15)",
-              color: "#cbd5e1",
-              borderRadius: "8px",
-              padding: "10px 18px",
-              cursor: "pointer",
-              fontSize: "0.9rem",
-              fontWeight: 500,
-              transition: "all 0.2s ease",
-            }}
-          >
-            Sign Out
-          </button>
-        </div>
+            <button
+              id="validate-jwt-btn"
+              onClick={handleValidateJwt}
+              disabled={validationState.loading}
+              className="btn-secondary"
+            >
+              {validationState.loading && validationState.actionType === "validate" ? (
+                <>
+                  <span className="spinner" style={{ width: "12px", height: "12px" }} />
+                  <span>Validating...</span>
+                </>
+              ) : (
+                <span>Validate JWT</span>
+              )}
+            </button>
 
-        {/* Validation Result Box */}
+            <button
+              id="renew-jwt-btn"
+              onClick={handleManualRenew}
+              disabled={validationState.loading}
+              className="btn-secondary"
+            >
+              {validationState.loading && validationState.actionType === "renew" ? (
+                <span>Renewing...</span>
+              ) : (
+                <span>Renew JWT</span>
+              )}
+            </button>
+
+            <button
+              onClick={() => {
+                logout();
+                handleNavigate("/login");
+              }}
+              className="btn-secondary"
+              style={{ color: "#f87171" }}
+            >
+              Sign Out
+            </button>
+          </div>
+        </header>
+
+        {/* Validation Result Alert (if Validate or Renew was clicked) */}
         {validationState.status !== null && (
           <div
             className={`status-alert ${validationState.ok ? "success" : "error"}`}
             style={{
-              width: "100%",
               flexDirection: "column",
               alignItems: "flex-start",
-              textAlign: "left",
               gap: "8px",
-              marginTop: "8px",
             }}
           >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                width: "100%",
-              }}
-            >
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                <span style={{ fontWeight: 700, fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                <span style={{ fontWeight: 700, fontSize: "0.85rem", textTransform: "uppercase" }}>
                   Status: {validationState.status}
                 </span>
                 {validationState.wasRenewed && (
@@ -287,20 +296,257 @@ export default function Dashboard({ onNavigate }) {
             <div
               style={{
                 color: "var(--text-main)",
-                fontSize: "0.9rem",
+                fontSize: "0.85rem",
                 wordBreak: "break-word",
                 fontFamily: "monospace",
                 background: "rgba(0, 0, 0, 0.25)",
                 padding: "8px 12px",
                 borderRadius: "6px",
                 width: "100%",
-                boxSizing: "border-box",
               }}
             >
               {validationState.message || "(empty response message)"}
             </div>
           </div>
         )}
+
+        {/* Tenant Details Main Section */}
+        <div className="tenant-section" id="tenant-details-section">
+          {tenantLoading ? (
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                padding: "60px 20px",
+                gap: "16px",
+              }}
+            >
+              <span className="spinner" style={{ width: "32px", height: "32px" }} />
+              <p style={{ color: "var(--text-muted)", fontSize: "0.95rem" }}>
+                Fetching organization details...
+              </p>
+            </div>
+          ) : tenantError ? (
+            <div style={{ display: "flex", flexDirection: "column", gap: "16px", alignItems: "center", padding: "30px 0" }}>
+              <div className="status-alert error" style={{ width: "100%", maxWidth: "600px" }}>
+                <svg className="status-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>{tenantError}</span>
+              </div>
+              <button onClick={fetchTenantDetails} className="btn-secondary">
+                ↻ Retry Fetching Tenant
+              </button>
+            </div>
+          ) : tenantData ? (
+            <>
+              {/* Tenant Hero Header */}
+              <div className="tenant-header">
+                <div className="tenant-identity">
+                  <div className="tenant-logo-box">
+                    {tenantData.logo_url || tenantData.logoUrl ? (
+                      <img
+                        src={tenantData.logo_url || tenantData.logoUrl}
+                        alt={`${tenantData.name || "Tenant"} Logo`}
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                        }}
+                      />
+                    ) : (
+                      <span>{(tenantData.name || "T").charAt(0).toUpperCase()}</span>
+                    )}
+                  </div>
+                  <div className="tenant-title-wrap">
+                    <h2 className="tenant-title">{tenantData.name || "Unnamed Organization"}</h2>
+                    <div className="tenant-subinfo">
+                      {tenantData.email_domain || tenantData.emailDomain ? (
+                        <span>@{tenantData.email_domain || tenantData.emailDomain}</span>
+                      ) : null}
+                      {tenantData.website && (
+                        <>
+                          <span>•</span>
+                          <a
+                            href={
+                              tenantData.website.startsWith("http")
+                                ? tenantData.website
+                                : `https://${tenantData.website}`
+                            }
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{ color: "#818cf8", textDecoration: "none" }}
+                          >
+                            {tenantData.website.replace(/^https?:\/\//, "")}
+                          </a>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                  <span className={getStatusBadgeClass(tenantData.status)}>
+                    <span
+                      style={{
+                        width: "6px",
+                        height: "6px",
+                        borderRadius: "50%",
+                        backgroundColor: "currentColor",
+                      }}
+                    />
+                    {tenantData.status || "UNKNOWN"}
+                  </span>
+                  <button
+                    onClick={fetchTenantDetails}
+                    className="btn-secondary"
+                    style={{ padding: "6px 12px", fontSize: "0.8rem" }}
+                    title="Refresh tenant data"
+                  >
+                    ↻ Refresh
+                  </button>
+                </div>
+              </div>
+
+              {/* Tenant Fields Grid */}
+              <div className="tenant-grid">
+                {/* ID */}
+                <div className="detail-card full-span">
+                  <div className="detail-label">
+                    Tenant UUID
+                    <button
+                      type="button"
+                      className="copy-button"
+                      onClick={() => handleCopyId(tenantData.id)}
+                      title="Copy ID"
+                    >
+                      {copiedId ? "✓ Copied" : "Copy"}
+                    </button>
+                  </div>
+                  <div className="detail-value mono" id="tenant-id-value">
+                    {tenantData.id || "N/A"}
+                  </div>
+                </div>
+
+                {/* Contact Email */}
+                <div className="detail-card">
+                  <div className="detail-label">Contact Email</div>
+                  <div className="detail-value">
+                    {tenantData.contact_email || tenantData.contactEmail ? (
+                      <a href={`mailto:${tenantData.contact_email || tenantData.contactEmail}`}>
+                        {tenantData.contact_email || tenantData.contactEmail}
+                      </a>
+                    ) : (
+                      "N/A"
+                    )}
+                  </div>
+                </div>
+
+                {/* Contact Number */}
+                <div className="detail-card">
+                  <div className="detail-label">Contact Number</div>
+                  <div className="detail-value">
+                    {tenantData.contact_number || tenantData.contactNumber ? (
+                      <a href={`tel:${tenantData.contact_number || tenantData.contactNumber}`}>
+                        {tenantData.contact_number || tenantData.contactNumber}
+                      </a>
+                    ) : (
+                      "N/A"
+                    )}
+                  </div>
+                </div>
+
+                {/* Country */}
+                <div className="detail-card">
+                  <div className="detail-label">Country</div>
+                  <div className="detail-value">{tenantData.country || "N/A"}</div>
+                </div>
+
+                {/* Timezone */}
+                <div className="detail-card">
+                  <div className="detail-label">Timezone</div>
+                  <div className="detail-value">{tenantData.timezone || "N/A"}</div>
+                </div>
+
+                {/* Currency */}
+                <div className="detail-card">
+                  <div className="detail-label">Currency</div>
+                  <div className="detail-value" style={{ fontWeight: 700, color: "#a5b4fc" }}>
+                    {tenantData.currency || "N/A"}
+                  </div>
+                </div>
+
+                {/* Email Domain */}
+                <div className="detail-card">
+                  <div className="detail-label">Email Domain</div>
+                  <div className="detail-value">
+                    {tenantData.email_domain || tenantData.emailDomain || "N/A"}
+                  </div>
+                </div>
+
+                {/* Website */}
+                <div className="detail-card">
+                  <div className="detail-label">Website</div>
+                  <div className="detail-value">
+                    {tenantData.website ? (
+                      <a
+                        href={
+                          tenantData.website.startsWith("http")
+                            ? tenantData.website
+                            : `https://${tenantData.website}`
+                        }
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {tenantData.website}
+                      </a>
+                    ) : (
+                      "N/A"
+                    )}
+                  </div>
+                </div>
+
+                {/* Onboarding Date */}
+                <div className="detail-card">
+                  <div className="detail-label">Onboarding Date</div>
+                  <div className="detail-value">
+                    {formatDate(tenantData.onboarding_date || tenantData.onboardingDate)}
+                  </div>
+                </div>
+
+                {/* Logo URL */}
+                <div className="detail-card full-span">
+                  <div className="detail-label">Logo URL</div>
+                  <div className="detail-value mono" style={{ fontSize: "0.8rem" }}>
+                    {tenantData.logo_url || tenantData.logoUrl ? (
+                      <a
+                        href={tenantData.logo_url || tenantData.logoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {tenantData.logo_url || tenantData.logoUrl}
+                      </a>
+                    ) : (
+                      "None configured"
+                    )}
+                  </div>
+                </div>
+
+                {/* Billing Address */}
+                <div className="detail-card full-span">
+                  <div className="detail-label">Billing Address</div>
+                  <div className="detail-value" style={{ whiteSpace: "pre-line" }}>
+                    {tenantData.billing_address || tenantData.billingAddress || "N/A"}
+                  </div>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div style={{ textAlign: "center", padding: "40px 0", color: "var(--text-muted)" }}>
+              No tenant information available.
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

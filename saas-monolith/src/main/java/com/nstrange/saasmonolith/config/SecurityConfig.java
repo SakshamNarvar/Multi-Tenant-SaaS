@@ -99,7 +99,7 @@ public class SecurityConfig {
                 List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
         );
         configuration.setAllowedHeaders(
-                List.of("Authorization", "Content-Type", "Accept")
+                List.of("Authorization", "Content-Type", "Accept", "X-Secure-Key")
         );
         configuration.setAllowCredentials(true);
 

@@ -51,7 +51,7 @@ public class SystemAdminController {
     // AUTH USER
 
     @PostMapping("/create-platform-admin")
-    public ResponseEntity<AuthUserResponse> createPlatformAdminAuthUser(@RequestHeader String email, @RequestHeader String secureKey) {
+    public ResponseEntity<AuthUserResponse> createPlatformAdminAuthUser(@RequestParam("email") String email, @RequestHeader("X-Secure-Key") String secureKey) {
         log.info("Received request to create platform admin user with email: {}", email);
         AuthUserResponse response = authUserService.createPlatformAdminAuthUser(email, secureKey);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);

@@ -2,6 +2,10 @@ import { useState, useEffect } from "react";
 import CompanyOnboarding from "./CompanyOnboarding.jsx";
 import Login from "./Login.jsx";
 import Dashboard from "./Dashboard.jsx";
+import ChangePassword from "./ChangePassword.jsx";
+import SystemAdminDashboard from "./SystemAdminDashboard.jsx";
+import SystemLogin from "./SystemLogin.jsx";
+import CreateSystemAdmin from "./CreateSystemAdmin.jsx";
 import { AuthProvider } from "./AuthContext.jsx";
 
 export default function App() {
@@ -31,6 +35,22 @@ export default function App() {
 
     if (currentPath === "/dashboard") {
       return <Dashboard onNavigate={navigateTo} />;
+    }
+
+    if (currentPath === "/change-password") {
+      return <ChangePassword onNavigate={navigateTo} />;
+    }
+
+    if (currentPath === "/system-admin-dashboard") {
+      return <SystemAdminDashboard onNavigate={navigateTo} />;
+    }
+
+    if (currentPath === "/system-login") {
+      return <SystemLogin onNavigate={navigateTo} />;
+    }
+
+    if (currentPath === "/create-system-admin") {
+      return <CreateSystemAdmin onNavigate={navigateTo} />;
     }
 
     return (
