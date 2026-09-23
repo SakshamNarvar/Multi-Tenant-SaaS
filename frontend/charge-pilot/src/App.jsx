@@ -41,7 +41,7 @@ export default function App() {
       return <ChangePassword onNavigate={navigateTo} />;
     }
 
-    if (currentPath === "/system-admin-dashboard") {
+    if (currentPath.startsWith("/system-admin-dashboard")) {
       return <SystemAdminDashboard onNavigate={navigateTo} />;
     }
 

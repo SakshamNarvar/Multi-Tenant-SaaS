@@ -20,14 +20,81 @@ export default function Dashboard({ onNavigate }) {
     actionType: null,
   });
 
-  const handleNavigate = (path) => {
+  // Auth verification state
+  const [isVerifying, setIsVerifying] = useState(true);
+
+  const handleNavigate = useCallback((path) => {
     if (onNavigate) {
       onNavigate(path);
     } else {
       window.history.pushState({}, "", path);
       window.dispatchEvent(new PopStateEvent("popstate"));
     }
-  };
+  }, [onNavigate]);
+
+  // Auth guard: Check JWT from cookie on page load
+  useEffect(() => {
+    let isMounted = true;
+
+    async function checkAuth() {
+      const jwt = getCookie("access_token");
+
+      // 1. Immediately redirect to login page if jwt not found
+      if (!jwt) {
+        logout();
+        handleNavigate("/login");
+        return;
+      }
+
+      // 2. Hit "validate-token"
+      let isValid = false;
+      try {
+        const valRes = await fetch("http://localhost:22468/auth/v1/validate-token", {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${jwt}`,
+          },
+        });
+
+        if (valRes.ok) {
+          isValid = true;
+        }
+      } catch (err) {
+        console.warn("Validate-token call failed:", err);
+        isValid = false;
+      }
+
+      if (isValid) {
+        if (isMounted) {
+          setIsVerifying(false);
+        }
+        return;
+      }
+
+      // If validate-token is unsuccessful, hit "renew-jwt" api
+      try {
+        const refreshedToken = await renewJwt();
+        if (refreshedToken) {
+          if (isMounted) {
+            setIsVerifying(false);
+          }
+          return;
+        }
+      } catch (err) {
+        console.warn("Renew-jwt call failed:", err);
+      }
+
+      // If renew-jwt too is unsuccessful, redirect to login page
+      logout();
+      handleNavigate("/login");
+    }
+
+    checkAuth();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [logout, renewJwt, handleNavigate]);
 
   // Fetch tenant details from GET http://localhost:22468/tenant/v1
   const fetchTenantDetails = useCallback(async () => {
@@ -56,9 +123,12 @@ export default function Dashboard({ onNavigate }) {
     }
   }, [authFetch]);
 
+  // Fetch tenant details only after auth is confirmed
   useEffect(() => {
-    fetchTenantDetails();
-  }, [fetchTenantDetails]);
+    if (!isVerifying) {
+      fetchTenantDetails();
+    }
+  }, [isVerifying, fetchTenantDetails]);
 
   const handleCopyId = (id) => {
     if (!id) return;
@@ -174,6 +244,29 @@ export default function Dashboard({ onNavigate }) {
     if (s === "PENDING") return "status-badge pending";
     return "status-badge inactive";
   };
+
+  if (isVerifying) {
+    return (
+      <div className="page-container" style={{ textAlign: "center" }}>
+        <div
+          className="onboarding-card"
+          style={{
+            maxWidth: "420px",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: "16px",
+            padding: "40px",
+          }}
+        >
+          <span className="spinner" style={{ width: "32px", height: "32px" }} />
+          <p style={{ color: "var(--text-muted)", fontSize: "0.95rem" }}>
+            Verifying session...
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="dashboard-page">
