@@ -16,4 +16,7 @@ public class JwtResponseDto {
 
     @JsonProperty("user_email")
     private String userEmail;
+
+    @JsonProperty("role")
+    private String role;
 }

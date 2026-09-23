@@ -2,6 +2,7 @@ package com.nstrange.saasmonolith.controller;
 
 import com.nstrange.saasmonolith.dto.LoginRequestDto;
 import com.nstrange.saasmonolith.dto.JwtResponseDto;
+import com.nstrange.saasmonolith.dto.RenewJwtRequestDto;
 import com.nstrange.saasmonolith.entity.RefreshToken;
 import com.nstrange.saasmonolith.repository.RefreshTokenRepo;
 import com.nstrange.saasmonolith.service.JwtService;
@@ -66,13 +67,14 @@ public class TokenController {
         jwtResponseDto.setAccessToken(jwtToken);
         jwtResponseDto.setRefreshToken(refreshToken.getToken());
         jwtResponseDto.setUserEmail(email);
+        jwtResponseDto.setRole(refreshToken.getAuthUser().getRole().name());
         log.info("Returning JWT response for user: {}", email);
 
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(jwtResponseDto);
     }
 
     @GetMapping("/validate-token")
-    public ResponseEntity<String> validateTokenV2(Authentication authentication) {
+    public ResponseEntity<String> validateToken(Authentication authentication) {
         log.info("Received request to validate token.");
         log.info("Validating token using Authentication object");
         if (authentication == null || !authentication.isAuthenticated()) {
@@ -101,6 +103,34 @@ public class TokenController {
                 jwtResponseDto.setAccessToken(newAccessToken);
                 jwtResponseDto.setRefreshToken(refreshToken);
                 jwtResponseDto.setUserEmail(email);
+                log.info("Returning new access token for user: {}", email);
+                return ResponseEntity.status(HttpStatus.OK).body(jwtResponseDto);
+            }
+        } else {
+            log.warn("Refresh token not found. Please login again");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+        }
+    }
+
+    @PostMapping("/renew-jwt")
+    public ResponseEntity<JwtResponseDto> renewJwtToken(@RequestBody RenewJwtRequestDto dto) {
+        log.info("Request received to renew JWT using refresh token: {}", dto.refreshToken);;
+        if (refreshTokenRepo.existsRefreshTokenByToken(dto.refreshToken)) {
+            log.info("Refresh token found in repository");
+            RefreshToken token = refreshTokenRepo.findRefreshToken(dto.refreshToken);
+            if (refreshTokenService.isExpired(token)) {
+                refreshTokenRepo.delete(token);
+                log.warn("Refresh token has expired. Please login again");
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+            } else {
+                log.info("Refresh token is valid. Generating new access token for user: {}", token.getAuthUser().getEmail());
+                String email = token.getAuthUser().getEmail();
+                String newAccessToken = jwtService.generateAccessToken(email);
+                JwtResponseDto jwtResponseDto = new JwtResponseDto();
+                jwtResponseDto.setAccessToken(newAccessToken);
+                jwtResponseDto.setRefreshToken(dto.refreshToken);
+                jwtResponseDto.setUserEmail(email);
+                jwtResponseDto.setRole(token.getAuthUser().getRole().name());
                 log.info("Returning new access token for user: {}", email);
                 return ResponseEntity.status(HttpStatus.OK).body(jwtResponseDto);
             }
