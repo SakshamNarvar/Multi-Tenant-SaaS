@@ -1,28 +1,28 @@
 import { useState, useEffect } from "react";
-import { useAuth } from "./AuthContext.jsx";
+import { useAuth } from "../../context/AuthContext.jsx";
 
-export default function TenantMembers() {
+export default function AuthUsers() {
   const { authFetch } = useAuth();
-  const [members, setMembers] = useState([]);
+  const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const fetchMembers = async () => {
+    const fetchUsers = async () => {
       try {
         setLoading(true);
         setError(null);
-        const res = await authFetch("http://localhost:22468/system-admin/tenant-member/all");
+        const res = await authFetch("http://localhost:22468/system-admin/auth-users/all");
         if (!res.ok) throw new Error(`Server returned ${res.status}`);
         const data = await res.json();
-        setMembers(data);
+        setUsers(data);
       } catch (err) {
-        setError(err.message || "Failed to load tenant members.");
+        setError(err.message || "Failed to load auth users.");
       } finally {
         setLoading(false);
       }
     };
-    fetchMembers();
+    fetchUsers();
   }, [authFetch]);
 
   return (
@@ -30,7 +30,7 @@ export default function TenantMembers() {
       {/* Header */}
       <div style={{ marginBottom: "28px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "6px" }}>
-          <span style={{ fontSize: "1.8rem" }}>🏢</span>
+          <span style={{ fontSize: "1.8rem" }}>👤</span>
           <h1 style={{
             fontSize: "1.75rem",
             fontWeight: "800",
@@ -40,11 +40,11 @@ export default function TenantMembers() {
             WebkitTextFillColor: "transparent",
             margin: 0,
           }}>
-            Tenant Members
+            Auth Users
           </h1>
         </div>
         <p style={{ color: "rgba(255,255,255,0.4)", margin: 0, fontSize: "0.9rem" }}>
-          All members across tenant organizations.
+          All authenticated users registered in the system.
         </p>
       </div>
 
@@ -66,11 +66,11 @@ export default function TenantMembers() {
               fontSize: "0.8rem",
               fontWeight: "600",
             }}>
-              {members.length} {members.length === 1 ? "member" : "members"} found
+              {users.length} {users.length === 1 ? "user" : "users"} found
             </span>
           </div>
 
-          {members.length === 0 ? (
+          {users.length === 0 ? (
             <EmptyState />
           ) : (
             <div style={{ overflowX: "auto" }}>
@@ -82,7 +82,7 @@ export default function TenantMembers() {
               }}>
                 <thead>
                   <tr>
-                    {["ID", "Auth User", "Tenant", "Email", "Name", "Role", "Active"].map((h) => (
+                    {["ID", "Email", "Plain Password", "Role"].map((h) => (
                       <th key={h} style={{
                         padding: "12px 16px",
                         textAlign: "left",
@@ -101,51 +101,34 @@ export default function TenantMembers() {
                   </tr>
                 </thead>
                 <tbody>
-                  {members.map((m, idx) => (
-                    <tr key={m.id ?? idx}
+                  {users.map((user, idx) => (
+                    <tr key={user.id ?? idx}
                       style={{ transition: "background 0.15s" }}
                       onMouseEnter={(e) => e.currentTarget.style.background = "rgba(255,255,255,0.03)"}
                       onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}
                     >
-                      {/* ID */}
-                      <td style={cellStyle}>
-                        <span style={{ fontFamily: "monospace", color: "rgba(255,255,255,0.4)", fontSize: "0.78rem" }}>
-                          {m.id}
-                        </span>
-                      </td>
-
-                      {/* Auth User — may be an object or a primitive */}
                       <td style={cellStyle}>
                         <span style={{ fontFamily: "monospace", color: "rgba(255,255,255,0.45)", fontSize: "0.78rem" }}>
-                          {resolveRef(m.auth_user)}
+                          {user.id}
                         </span>
                       </td>
-
-                      {/* Tenant — may be an object or a primitive */}
                       <td style={cellStyle}>
-                        <span style={{ fontFamily: "monospace", color: "rgba(255,255,255,0.4)", fontSize: "0.78rem" }}>
-                          {m.tenant}
-                        </span>
+                        <span style={{ color: "#e2e8f0", fontWeight: "500" }}>{user.email}</span>
                       </td>
-
-                      {/* Email */}
                       <td style={cellStyle}>
-                        <span style={{ color: "#e2e8f0" }}>{m.email ?? "—"}</span>
+                        <code style={{
+                          background: "rgba(255,255,255,0.06)",
+                          padding: "3px 8px",
+                          borderRadius: "6px",
+                          fontSize: "0.82rem",
+                          color: "#94a3b8",
+                          letterSpacing: "0.02em",
+                        }}>
+                          {user.plain_password ?? "—"}
+                        </code>
                       </td>
-
-                      {/* Name */}
                       <td style={cellStyle}>
-                        <span style={{ color: "#e2e8f0", fontWeight: "500" }}>{m.name ?? "—"}</span>
-                      </td>
-
-                      {/* Role */}
-                      <td style={cellStyle}>
-                        <RoleBadge role={m.role} />
-                      </td>
-
-                      {/* Is Active */}
-                      <td style={cellStyle}>
-                        <ActiveBadge active={m.is_active} />
+                        <RoleBadge role={user.role} />
                       </td>
                     </tr>
                   ))}
@@ -157,16 +140,6 @@ export default function TenantMembers() {
       )}
     </div>
   );
-}
-
-// ─── Helpers to resolve nested objects or raw IDs ─────────────────────────────
-function resolveRef(val) {
-  if (val === null || val === undefined) return "—";
-  if (typeof val === "object") {
-    // Try common identifier fields
-    return val.id ?? val.name ?? val.email ?? JSON.stringify(val);
-  }
-  return String(val);
 }
 
 // ─── Role badge ───────────────────────────────────────────────────────────────
@@ -190,32 +163,6 @@ function RoleBadge({ role }) {
       color: style.text,
     }}>
       {role ?? "—"}
-    </span>
-  );
-}
-
-// ─── Active badge ─────────────────────────────────────────────────────────────
-function ActiveBadge({ active }) {
-  const on = active === true || active === "true" || active === 1;
-  return (
-    <span style={{
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "5px",
-      padding: "3px 10px",
-      borderRadius: "20px",
-      fontSize: "0.75rem",
-      fontWeight: "600",
-      background: on ? "rgba(16,185,129,0.12)" : "rgba(239,68,68,0.1)",
-      border: `1px solid ${on ? "rgba(16,185,129,0.3)" : "rgba(239,68,68,0.25)"}`,
-      color: on ? "#6ee7b7" : "#f87171",
-    }}>
-      <span style={{
-        width: "6px", height: "6px", borderRadius: "50%",
-        background: on ? "#10b981" : "#ef4444",
-        boxShadow: on ? "0 0 6px #10b981" : "0 0 6px #ef4444",
-      }} />
-      {on ? "Active" : "Inactive"}
     </span>
   );
 }
@@ -265,7 +212,7 @@ function EmptyState() {
       color: "rgba(255,255,255,0.25)", fontSize: "0.9rem",
     }}>
       <div style={{ fontSize: "2.5rem", marginBottom: "12px" }}>🔍</div>
-      No tenant members found.
+      No auth users found.
     </div>
   );
 }

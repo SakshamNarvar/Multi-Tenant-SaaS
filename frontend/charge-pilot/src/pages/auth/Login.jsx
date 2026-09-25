@@ -1,21 +1,12 @@
 import { useState } from "react";
-import { useAuth } from "./AuthContext.jsx";
+import { useAuth } from "../../context/AuthContext.jsx";
 
-export default function SystemLogin({ onNavigate }) {
+export default function Login({ onNavigate }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [status, setStatus] = useState("idle"); // 'idle' | 'loading' | 'failure'
   const [errorMessage, setErrorMessage] = useState("");
   const { saveAuth } = useAuth();
-
-  const handleNavigate = (path) => {
-    if (onNavigate) {
-      onNavigate(path);
-    } else {
-      window.history.pushState({}, "", path);
-      window.dispatchEvent(new PopStateEvent("popstate"));
-    }
-  };
 
   async function handleLogin(e) {
     e.preventDefault();
@@ -34,68 +25,52 @@ export default function SystemLogin({ onNavigate }) {
       if (response.ok) {
         try {
           const data = await response.json();
-          // Save all fields (access_token, refresh_token, user_email, role) into cookies
+          // Save all 4 fields (access_token, refresh_token, user_email, role) into cookies
           saveAuth(data);
         } catch (parseErr) {
           console.error("Failed to parse JSON response:", parseErr);
         }
 
-        // On success redirect to /system-admin-dashboard
-        handleNavigate("/system-admin-dashboard");
+        if (onNavigate) {
+          onNavigate("/dashboard");
+        } else {
+          window.history.pushState({}, "", "/dashboard");
+          window.dispatchEvent(new PopStateEvent("popstate"));
+        }
       } else {
-        const errText = await response.text().catch(() => "");
         setStatus("failure");
-        setErrorMessage(
-          errText || `Invalid admin credentials (HTTP ${response.status}). Please try again.`
-        );
+        setErrorMessage("Invalid credentials or login failed. Please try again.");
       }
     } catch (err) {
-      console.error("System login request error:", err);
+      console.error("Login request error:", err);
       setStatus("failure");
-      setErrorMessage("Network error: Could not reach authentication server.");
+      setErrorMessage("Network error: Could not reach login server.");
     }
   }
 
   return (
     <div className="page-container">
       <div className="onboarding-card" style={{ maxWidth: "440px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-          <div className="header-badge">
-            <span className="header-badge-dot"></span>
-            System Admin
-          </div>
-          <button
-            type="button"
-            onClick={() => handleNavigate("/create-system-admin")}
-            style={{
-              background: "transparent",
-              border: "none",
-              color: "#818cf8",
-              cursor: "pointer",
-              fontSize: "0.85rem",
-              padding: "4px 8px",
-            }}
-          >
-            Create Admin →
-          </button>
+        <div className="header-badge">
+          <span className="header-badge-dot"></span>
+          Tenant Portal
         </div>
-
-        <h1 className="onboarding-title">Admin Sign In</h1>
+        <h1 className="onboarding-title">Sign In</h1>
         <p className="onboarding-subtitle">
-          Enter your system administrator credentials to access the administration console.
+          Enter your organization credentials to access your dashboard.
         </p>
 
-        <form onSubmit={handleLogin} id="system-login-form">
+        <form onSubmit={handleLogin} id="login-form">
           <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
             <div className="form-group">
-              <label className="form-label" htmlFor="system-login-email">
-                Admin Email
+              <label className="form-label" htmlFor="login-email">
+                Email Address
               </label>
               <input
-                id="system-login-email"
+                id="login-email"
                 type="email"
                 className="form-input"
-                placeholder="admin@system.local"
+                placeholder="name@company.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -104,11 +79,11 @@ export default function SystemLogin({ onNavigate }) {
             </div>
 
             <div className="form-group">
-              <label className="form-label" htmlFor="system-login-password">
+              <label className="form-label" htmlFor="login-password">
                 Password
               </label>
               <input
-                id="system-login-password"
+                id="login-password"
                 type="password"
                 className="form-input"
                 placeholder="••••••••••••"
@@ -122,7 +97,7 @@ export default function SystemLogin({ onNavigate }) {
 
           <div className="action-row" style={{ marginTop: "24px" }}>
             <button
-              id="system-login-submit-btn"
+              id="login-submit-btn"
               type="submit"
               className="submit-button"
               disabled={status === "loading"}
@@ -133,12 +108,12 @@ export default function SystemLogin({ onNavigate }) {
                   <span>Signing in...</span>
                 </>
               ) : (
-                <span>Sign In as Admin</span>
+                <span>Sign In</span>
               )}
             </button>
 
             {status === "failure" && (
-              <div className="status-alert error" id="system-login-failure-msg">
+              <div className="status-alert error" id="login-failure-msg">
                 <svg className="status-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>

@@ -200,7 +200,7 @@ public class TenantService {
         if (tenantDto.getWebsite() != null && !tenantDto.getWebsite().isEmpty() && tenantDto.getWebsite().startsWith("www.")) {
             tenant.setWebsite(tenantDto.getWebsite());
         }
-        if (tenantDto.getEmailDomain() != null && !tenantDto.getEmailDomain().isEmpty() && tenantDto.getEmailDomain().startsWith("@")) {
+        if (tenantDto.getEmailDomain() != null && !tenantDto.getEmailDomain().isEmpty()) {
             tenant.setEmailDomain(tenantDto.getEmailDomain());
         }
         if (tenantDto.getLogoUrl() != null && !tenantDto.getLogoUrl().isEmpty() && tenantDto.getLogoUrl().startsWith("www.")) {
