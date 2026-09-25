@@ -1,32 +1,31 @@
 import { useState, useEffect } from "react";
-import { useAuth } from "./AuthContext.jsx";
+import { useAuth } from "../../context/AuthContext.jsx";
 
-export default function Plans() {
+export default function Customers() {
   const { authFetch } = useAuth();
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    authFetch("http://localhost:22468/system-admin/plans/all")
+    authFetch("http://localhost:22468/system-admin/customer/all")
       .then(r => { if (!r.ok) throw new Error(`Status ${r.status}`); return r.json(); })
       .then(setRows).catch(e => setError(e.message)).finally(() => setLoading(false));
   }, [authFetch]);
 
-  const cols = ["ID", "Name", "Price", "Billing Cycle", "Archived", "Created At", "Tenant"];
+  const cols = ["ID", "Name", "Email", "Tenant", "Type", "Active"];
 
   return (
-    <Page icon="📋" title="Plans" subtitle="All subscription plans." count={rows.length} loading={loading} error={error} empty={rows.length === 0}>
+    <Page icon="🧑‍💼" title="Customers" subtitle="All customers across the platform." count={rows.length} loading={loading} error={error} empty={rows.length === 0}>
       <Table cols={cols}>
         {rows.map((r, i) => (
           <tr key={r.id ?? i} onMouseEnter={hoverOn} onMouseLeave={hoverOff}>
             <td style={cs}><Mono>{r.id}</Mono></td>
             <td style={cs}><Bold>{r.name}</Bold></td>
-            <td style={cs}><span style={{ color: "#6ee7b7", fontWeight: 600 }}>{r.price != null ? `${r.price}` : "—"}</span></td>
-            <td style={cs}><Pill>{r.billing_cycle ?? "—"}</Pill></td>
-            <td style={cs}><BoolBadge val={r.is_archived} trueLabel="Archived" falseLabel="Active" invert /></td>
-            <td style={cs}><Muted>{fmtDate(r.created_at)}</Muted></td>
+            <td style={cs}><span style={{ color:"#e2e8f0" }}>{r.email ?? "—"}</span></td>
             <td style={cs}><Mono>{r.tenant}</Mono></td>
+            <td style={cs}><Pill>{r.type ?? "—"}</Pill></td>
+            <td style={cs}><BoolBadge val={r.is_active} trueLabel="Active" falseLabel="Inactive" /></td>
           </tr>
         ))}
       </Table>
@@ -34,51 +33,42 @@ export default function Plans() {
   );
 }
 
-// ── tiny shared atoms ─────────────────────────────────────────────────────────
-const cs = { padding: "13px 16px", borderBottom: "1px solid rgba(255,255,255,0.05)", verticalAlign: "middle" };
+const cs = { padding:"13px 16px", borderBottom:"1px solid rgba(255,255,255,0.05)", verticalAlign:"middle" };
 const hoverOn  = e => e.currentTarget.style.background = "rgba(255,255,255,0.03)";
 const hoverOff = e => e.currentTarget.style.background = "transparent";
-const fmtDate  = v => v ? new Date(v).toLocaleString() : "—";
 
-const Mono = ({ children }) => <span style={{ fontFamily: "monospace", fontSize: "0.78rem", color: "rgba(255,255,255,0.4)" }}>{children ?? "—"}</span>;
-const Bold = ({ children }) => <span style={{ color: "#e2e8f0", fontWeight: 600 }}>{children ?? "—"}</span>;
-const Muted = ({ children }) => <span style={{ color: "rgba(255,255,255,0.45)", fontSize: "0.82rem" }}>{children ?? "—"}</span>;
+const Mono = ({ children }) => <span style={{ fontFamily:"monospace", fontSize:"0.78rem", color:"rgba(255,255,255,0.4)" }}>{children ?? "—"}</span>;
+const Bold = ({ children }) => <span style={{ color:"#e2e8f0", fontWeight:600 }}>{children ?? "—"}</span>;
 const Pill = ({ children }) => (
   <span style={{ display:"inline-block", padding:"3px 10px", borderRadius:"20px", fontSize:"0.75rem", fontWeight:600,
     background:"rgba(255,255,255,0.07)", border:"1px solid rgba(255,255,255,0.12)", color:"#94a3b8" }}>
     {children ?? "—"}
   </span>
 );
-
-function BoolBadge({ val, trueLabel = "Yes", falseLabel = "No", invert = false }) {
+function BoolBadge({ val, trueLabel = "Yes", falseLabel = "No" }) {
   const on = val === true || val === "true";
-  const green = invert ? !on : on;
   return (
-    <span style={{ display:"inline-flex", alignItems:"center", gap:"5px", padding:"3px 10px", borderRadius:"20px", fontSize:"0.75rem", fontWeight:600,
-      background: green ? "rgba(16,185,129,0.12)" : "rgba(239,68,68,0.1)",
-      border: `1px solid ${green ? "rgba(16,185,129,0.3)" : "rgba(239,68,68,0.25)"}`,
-      color: green ? "#6ee7b7" : "#f87171" }}>
-      <span style={{ width:6, height:6, borderRadius:"50%", background: green ? "#10b981" : "#ef4444", boxShadow: `0 0 6px ${green ? "#10b981" : "#ef4444"}` }} />
+    <span style={{ display:"inline-flex", alignItems:"center", gap:5, padding:"3px 10px", borderRadius:20, fontSize:"0.75rem", fontWeight:600,
+      background: on ? "rgba(16,185,129,0.12)" : "rgba(239,68,68,0.1)",
+      border: `1px solid ${on ? "rgba(16,185,129,0.3)" : "rgba(239,68,68,0.25)"}`,
+      color: on ? "#6ee7b7" : "#f87171" }}>
+      <span style={{ width:6, height:6, borderRadius:"50%", background: on ? "#10b981" : "#ef4444", boxShadow:`0 0 6px ${on ? "#10b981":"#ef4444"}` }} />
       {on ? trueLabel : falseLabel}
     </span>
   );
 }
-
 function Table({ cols, children }) {
   return (
-    <div style={{ overflowX: "auto" }}>
+    <div style={{ overflowX:"auto" }}>
       <table style={{ width:"100%", borderCollapse:"separate", borderSpacing:0, fontSize:"0.875rem" }}>
-        <thead>
-          <tr>{cols.map(h => <th key={h} style={{ padding:"12px 16px", textAlign:"left", fontWeight:600, fontSize:"0.72rem",
-            letterSpacing:"0.07em", textTransform:"uppercase", color:"rgba(255,255,255,0.35)",
-            borderBottom:"1px solid rgba(255,255,255,0.08)", background:"rgba(255,255,255,0.02)", whiteSpace:"nowrap" }}>{h}</th>)}</tr>
-        </thead>
+        <thead><tr>{cols.map(h => <th key={h} style={{ padding:"12px 16px", textAlign:"left", fontWeight:600, fontSize:"0.72rem",
+          letterSpacing:"0.07em", textTransform:"uppercase", color:"rgba(255,255,255,0.35)",
+          borderBottom:"1px solid rgba(255,255,255,0.08)", background:"rgba(255,255,255,0.02)", whiteSpace:"nowrap" }}>{h}</th>)}</tr></thead>
         <tbody>{children}</tbody>
       </table>
     </div>
   );
 }
-
 function Page({ icon, title, subtitle, count, loading, error, empty, children }) {
   return (
     <div style={{ padding:"36px 40px", minHeight:"100vh" }}>
@@ -105,7 +95,6 @@ function Page({ icon, title, subtitle, count, loading, error, empty, children })
     </div>
   );
 }
-
 const Spinner = () => (
   <div style={{ display:"flex", alignItems:"center", gap:12, color:"rgba(255,255,255,0.4)", padding:"40px 0" }}>
     <span style={{ width:20, height:20, borderRadius:"50%", border:"2px solid rgba(99,102,241,0.3)", borderTopColor:"#6366f1",

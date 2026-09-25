@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useAuth } from "./AuthContext.jsx";
+import { useAuth } from "../../context/AuthContext.jsx";
 
 export default function ChangePassword({ onNavigate }) {
   const [newPassword, setNewPassword] = useState("");

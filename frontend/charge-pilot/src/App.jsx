@@ -1,12 +1,15 @@
 import { useState, useEffect } from "react";
-import CompanyOnboarding from "./CompanyOnboarding.jsx";
-import Login from "./Login.jsx";
-import Dashboard from "./Dashboard.jsx";
-import ChangePassword from "./ChangePassword.jsx";
-import SystemAdminDashboard from "./SystemAdminDashboard.jsx";
-import SystemLogin from "./SystemLogin.jsx";
-import CreateSystemAdmin from "./CreateSystemAdmin.jsx";
-import { AuthProvider } from "./AuthContext.jsx";
+import CompanyOnboarding from "./pages/auth/CompanyOnboarding.jsx";
+import Login from "./pages/auth/Login.jsx";
+import Dashboard from "./pages/tenant/Dashboard.jsx";
+import ChangePassword from "./pages/auth/ChangePassword.jsx";
+import SystemAdminDashboard from "./pages/admin/SystemAdminDashboard.jsx";
+import SystemLogin from "./pages/auth/SystemLogin.jsx";
+import CreateSystemAdmin from "./pages/auth/CreateSystemAdmin.jsx";
+import Welcome from "./pages/Welcome.jsx";
+import RootRedirect from "./pages/RootRedirect.jsx";
+import TenantProfile from "./pages/tenant/TenantProfile.jsx";
+import { AuthProvider } from "./context/AuthContext.jsx";
 
 export default function App() {
   const [currentPath, setCurrentPath] = useState(window.location.pathname);
@@ -19,12 +22,20 @@ export default function App() {
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
-  const navigateTo = (path) => {
-    window.history.pushState({}, "", path);
+  const navigateTo = (path, replace = false) => {
+    if (replace) {
+      window.history.replaceState({}, "", path);
+    } else {
+      window.history.pushState({}, "", path);
+    }
     setCurrentPath(path);
   };
 
   const renderContent = () => {
+    if (currentPath === "/welcome") {
+      return <Welcome onNavigate={navigateTo} />;
+    }
+
     if (currentPath === "/company-onboarding") {
       return <CompanyOnboarding onNavigate={navigateTo} />;
     }
@@ -33,7 +44,21 @@ export default function App() {
       return <Login onNavigate={navigateTo} />;
     }
 
-    if (currentPath === "/dashboard") {
+    if (currentPath === "/tenant-profile") {
+      return <TenantProfile onNavigate={navigateTo} />;
+    }
+
+    if (
+      currentPath === "/dashboard" ||
+      currentPath.startsWith("/dashboard/") ||
+      currentPath === "/auth-users" ||
+      currentPath === "/customers" ||
+      currentPath === "/invoices" ||
+      currentPath === "/tenant-member" ||
+      currentPath === "/tenant-members" ||
+      currentPath === "/plans" ||
+      currentPath === "/subscriptions"
+    ) {
       return <Dashboard onNavigate={navigateTo} />;
     }
 
@@ -53,40 +78,11 @@ export default function App() {
       return <CreateSystemAdmin onNavigate={navigateTo} />;
     }
 
-    return (
-      <div className="page-container" style={{ textAlign: "center" }}>
-        <div className="onboarding-card" style={{ textAlign: "center", maxWidth: "520px" }}>
-          <h1 className="onboarding-title" style={{ marginBottom: "16px" }}>
-            Multi-Tenant SaaS Portal
-          </h1>
-          <p className="onboarding-subtitle" style={{ marginBottom: "28px" }}>
-            Welcome! Get started by setting up your organization or signing in.
-          </p>
-          <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
-            <button
-              className="submit-button"
-              onClick={() => navigateTo("/company-onboarding")}
-              style={{ width: "auto", padding: "12px 24px" }}
-            >
-              Company Onboarding
-            </button>
-            <button
-              className="submit-button"
-              onClick={() => navigateTo("/login")}
-              style={{
-                width: "auto",
-                padding: "12px 24px",
-                background: "rgba(255, 255, 255, 0.08)",
-                border: "1px solid rgba(255, 255, 255, 0.15)",
-                boxShadow: "none",
-              }}
-            >
-              Sign In
-            </button>
-          </div>
-        </div>
-      </div>
-    );
+    if (currentPath === "/") {
+      return <RootRedirect onNavigate={navigateTo} />;
+    }
+
+    return <RootRedirect onNavigate={navigateTo} />;
   };
 
   return <AuthProvider>{renderContent()}</AuthProvider>;

@@ -1,13 +1,13 @@
 import { useState, useEffect, useCallback } from "react";
-import { useAuth, getCookie } from "./AuthContext.jsx";
-import AuthUsers from "./AuthUsers.jsx";
-import TenantMembers from "./TenantMembers.jsx";
-import Plans from "./Plans.jsx";
-import Customers from "./Customers.jsx";
-import Invoices from "./Invoices.jsx";
-import Payments from "./Payments.jsx";
-import Tenants from "./Tenants.jsx";
-import Subscriptions from "./Subscriptions.jsx";
+import { useAuth, getCookie } from "../../context/AuthContext.jsx";
+import AuthUsers from "../../components/admin/AuthUsers.jsx";
+import TenantMembers from "../../components/admin/TenantMembers.jsx";
+import Plans from "../../components/admin/Plans.jsx";
+import Customers from "../../components/admin/Customers.jsx";
+import Invoices from "../../components/admin/Invoices.jsx";
+import Payments from "../../components/admin/Payments.jsx";
+import Tenants from "../../components/admin/Tenants.jsx";
+import Subscriptions from "../../components/admin/Subscriptions.jsx";
 
 const NAV_ITEMS = [
   { label: "Auth Users",      path: "auth-users",     icon: "👤" },
