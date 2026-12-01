@@ -33,9 +33,12 @@ public class SubscriptionController {
     }
 
     @PostMapping("/v1/subscribe-end-customer/{customerId}")
-    public ResponseEntity<SubscriptionResponse> initializeSubscriptionForEndCustomer(@RequestHeader("X-Tenant-Id") UUID tenantId, @PathVariable("customerId") UUID customerId, @RequestParam("planId") UUID planId) {
+    @PreAuthorize("hasRole('TENANT_DEVELOPER')")
+    public ResponseEntity<SubscriptionResponse> initializeSubscriptionForEndCustomer(Authentication authentication,
+                                                                                      @PathVariable UUID customerId,
+                                                                                      @RequestParam UUID planId) {
         log.info("Received request to create  subscription for end customer.");
-        SubscriptionResponse response = subscriptionService.initializeSubscriptionForEndCustomer(tenantId, customerId, planId);
+        SubscriptionResponse response = subscriptionService.initializeSubscriptionForEndCustomer(authentication.getName(), customerId, planId);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -49,9 +52,9 @@ public class SubscriptionController {
 
     @GetMapping("/v1/{id}")
     @PreAuthorize("hasRole('TENANT_VIEWER')")
-    public ResponseEntity<SubscriptionDetailsDto> getSubscriptionDetails(@PathVariable UUID id) {
+    public ResponseEntity<SubscriptionDetailsDto> getSubscriptionDetails(Authentication authentication, @PathVariable UUID id) {
         log.info("Received request to get subscription details for ID: {}", id);
-        SubscriptionDetailsDto response = subscriptionService.getSubscriptionDetails(id);
+        SubscriptionDetailsDto response = subscriptionService.getSubscriptionDetails(authentication.getName(), id);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 }

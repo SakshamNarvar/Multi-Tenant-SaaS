@@ -1,7 +1,7 @@
 package com.nstrange.saasmonolith.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 
 import java.util.UUID;
@@ -9,15 +9,8 @@ import java.util.UUID;
 @Getter
 public class PaymentCreateRequest {
 
-    @NotBlank(message = "Invoice id is required")
+    @NotNull(message = "Invoice id is required")
     @JsonProperty("invoice")
     private UUID invoice;
 
-    @NotBlank(message = "Payment method is required")
-    @JsonProperty("payment_method")
-    private String paymentMethod;
-
-    @NotBlank(message = "external_transaction_id is required")
-    @JsonProperty("external_transaction_id")
-    private String externalTransactionId;
 }

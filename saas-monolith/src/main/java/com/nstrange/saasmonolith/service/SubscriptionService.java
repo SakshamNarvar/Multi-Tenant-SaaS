@@ -9,10 +9,12 @@ import com.nstrange.saasmonolith.repository.PlanRepo;
 import com.nstrange.saasmonolith.repository.TenantMemberRepo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.UUID;
 
@@ -39,109 +41,74 @@ public class SubscriptionService {
         this.tenantMemberRepo = tenantMemberRepo;
     }
 
-    public SubscriptionResponse initializeSubscriptionForTenant(String tenantAdminEmail, UUID planId) {
-        log.info("Checking if plan and customer exists.");
-
-        Plan plan = planRepo.findById(planId)
-                .orElseThrow(() -> new ChargePilotException(ErrorCode.PLAN_NOT_FOUND_BY_ID));
-        if (!plan.getIsArchived()) {
-            throw new ChargePilotException(ErrorCode.PLAN_NOT_ACTIVE);
+    @Transactional
+    public SubscriptionResponse initializeSubscriptionForTenant(String email, UUID planId) {
+        UUID tenantId = requireTenantId(email);
+        Customer platformCustomer = customerRepo.findCustomerByTenant_IdAndType(tenantId, CustomerType.PLATFORM_USER);
+        if (platformCustomer == null) {
+            throw new ChargePilotException(ErrorCode.CUSTOMER_NOT_FOUND_BY_TENANT);
         }
-        log.info("Valid plan exists.");
-
-        Customer customer = customerRepo.findCustomerByTenant_IdAndType(
-                tenantMemberRepo.extractTenantIdFromEmail(tenantAdminEmail),
-                CustomerType.PLATFORM_USER
-        );
-        log.info("Valid customer exists.");
-
-        log.info("Creating subscription with following details:");
-        Subscription subscription = new Subscription();
-        subscription.setCustomer(customer);
-        log.info("Set customer as {}", customer.getName());
-        subscription.setPlan(plan);
-        log.info("Set plan with name: {}, and price: {}", plan.getName(), plan.getPrice());
-
-        Instant startDate = Instant.now();
-        subscription.setCurrentCycleStart(startDate);
-        log.info("Set current cycle start as {}", startDate);
-
-        if (plan.getBillingCycle() == BillingCycle.MONTHLY) {
-            subscription.setCurrentCycleEnd(startDate.plus(30, ChronoUnit.DAYS));
-        } else if (plan.getBillingCycle() == BillingCycle.YEARLY) {
-            subscription.setCurrentCycleEnd(startDate.plus(365, ChronoUnit.DAYS));
-        }
-        log.info("Set current cycle end as {}", subscription.getCurrentCycleEnd());
-
-        subscription.setStatus(SubscriptionStatus.DRAFT);
-        log.info("Set subscription status as DRAFT");
-
-        subscriptionRepo.save(subscription);
-        log.info("Draft subscription created.");
-
-        log.info("Creating invoice for the first billing cycle.");
-        InvoiceRequest invoiceRequest = new InvoiceRequest();
-        invoiceRequest.setCustomer(customer.getId());
-        invoiceRequest.setSubscription(subscription.getId());
-        invoiceRequest.setAmountDue(plan.getPrice());
-        invoiceRequest.setCurrency(customer.getTenant().getCurrency());
-        invoiceRequest.setDueDate(subscription.getCurrentCycleStart().plus(7, ChronoUnit.DAYS));
-
-        invoiceService.createFirstInvoice(invoiceRequest);
-
-        return mapToResponse(subscription);
+        Customer customer = lockCustomer(platformCustomer.getId(), tenantId, CustomerType.PLATFORM_USER);
+        return createSubscription(customer, findAvailablePlan(planId, null));
     }
 
-    public SubscriptionResponse initializeSubscriptionForEndCustomer(UUID tenantId, UUID customerId, UUID planId) {
-        log.info("Checking if plan and customer exists.");
-        Customer customer = customerRepo.findById(customerId)
-                .orElseThrow(() -> new ChargePilotException(ErrorCode.CUSTOMER_NOT_FOUND_BY_ID));
-        if (!customer.getTenant().getId().equals(tenantId)) {
-            throw new ChargePilotException(ErrorCode.CUSTOMER_NOT_FOUND_BY_ID);
-        }
-        log.info("Valid customer exists.");
+    @Transactional
+    public SubscriptionResponse initializeSubscriptionForEndCustomer(String email, UUID customerId, UUID planId) {
+        UUID tenantId = requireTenantId(email);
+        Customer customer = lockCustomer(customerId, tenantId, CustomerType.END_USER);
+        return createSubscription(customer, findAvailablePlan(planId, tenantId));
+    }
 
+    private UUID requireTenantId(String email) {
+        UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(email);
+        if (tenantId == null) {
+            throw new ChargePilotException(ErrorCode.TENANT_NOT_FOUND_BY_ID);
+        }
+        return tenantId;
+    }
+
+    private Customer lockCustomer(UUID customerId, UUID tenantId, CustomerType type) {
+        return customerRepo.findLockedByIdAndTenant_IdAndType(customerId, tenantId, type)
+                .filter(customer -> Boolean.TRUE.equals(customer.getIsActive()))
+                .orElseThrow(() -> new ChargePilotException(ErrorCode.CUSTOMER_NOT_FOUND_BY_ID));
+    }
+
+    private Plan findAvailablePlan(UUID planId, UUID tenantId) {
         Plan plan = planRepo.findById(planId)
                 .orElseThrow(() -> new ChargePilotException(ErrorCode.PLAN_NOT_FOUND_BY_ID));
-        if (!plan.getIsArchived()) {
+        UUID planTenantId = plan.getTenant() == null ? null : plan.getTenant().getId();
+        if (!Objects.equals(tenantId, planTenantId)) {
+            throw new ChargePilotException(ErrorCode.PLAN_NOT_FOUND_BY_ID);
+        }
+        if (Boolean.TRUE.equals(plan.getIsArchived())) {
             throw new ChargePilotException(ErrorCode.PLAN_NOT_ACTIVE);
         }
-        log.info("Valid plan exists.");
+        return plan;
+    }
 
-        log.info("Creating subscription with following details:");
-        Subscription subscription = new Subscription();
-        subscription.setCustomer(customer);
-        log.info("Set customer as {}", customer.getName());
-        subscription.setPlan(plan);
-        log.info("Set plan with name: {}, and price: {}", plan.getName(), plan.getPrice());
+    private SubscriptionResponse createSubscription(Customer customer, Plan plan) {
+        if (subscriptionRepo.existsByCustomer_IdAndPlan_IdAndStatusIn(customer.getId(), plan.getId(),
+                List.of(SubscriptionStatus.DRAFT, SubscriptionStatus.TRIAL, SubscriptionStatus.ACTIVE))) {
+            throw new ChargePilotException(ErrorCode.SUBSCRIPTION_ALREADY_EXISTS);
+        }
 
         Instant startDate = Instant.now();
+        long cycleDays = plan.getBillingCycle() == BillingCycle.YEARLY ? 365 : 30;
+        Subscription subscription = new Subscription();
+        subscription.setCustomer(customer);
+        subscription.setPlan(plan);
         subscription.setCurrentCycleStart(startDate);
-        log.info("Set current cycle start as {}", startDate);
-
-        if (plan.getBillingCycle() == BillingCycle.MONTHLY) {
-            subscription.setCurrentCycleEnd(startDate.plus(30, ChronoUnit.DAYS));
-        } else if (plan.getBillingCycle() == BillingCycle.YEARLY) {
-            subscription.setCurrentCycleEnd(startDate.plus(365, ChronoUnit.DAYS));
-        }
-        log.info("Set current cycle end as {}", subscription.getCurrentCycleEnd());
-
+        subscription.setCurrentCycleEnd(startDate.plus(cycleDays, ChronoUnit.DAYS));
         subscription.setStatus(SubscriptionStatus.DRAFT);
-        log.info("Set subscription status as DRAFT");
-
         subscriptionRepo.save(subscription);
-        log.info("Draft subscription created.");
 
-        log.info("Creating invoice for the first billing cycle.");
         InvoiceRequest invoiceRequest = new InvoiceRequest();
         invoiceRequest.setCustomer(customer.getId());
         invoiceRequest.setSubscription(subscription.getId());
         invoiceRequest.setAmountDue(plan.getPrice());
         invoiceRequest.setCurrency(customer.getTenant().getCurrency());
-        invoiceRequest.setDueDate(subscription.getCurrentCycleStart().plus(7, ChronoUnit.DAYS));
-
+        invoiceRequest.setDueDate(startDate.plus(7, ChronoUnit.DAYS));
         invoiceService.createFirstInvoice(invoiceRequest);
-
         return mapToResponse(subscription);
     }
 
@@ -174,8 +141,8 @@ public class SubscriptionService {
         return mapToResponse(subscription);
     }
 
-    public SubscriptionDetailsDto getSubscriptionDetails(UUID id) {
-        Subscription subscription = subscriptionRepo.findById(id)
+    public SubscriptionDetailsDto getSubscriptionDetails(String email, UUID id) {
+        Subscription subscription = subscriptionRepo.findByIdAndCustomer_Tenant_Id(id, requireTenantId(email))
                 .orElseThrow(() -> new ChargePilotException(ErrorCode.SUBSCRIPTION_NOT_FOUND_BY_ID));
         SubscriptionDetailsDto detailsDto = new SubscriptionDetailsDto();
         detailsDto.setCustomerEmail(subscription.getCustomer().getEmail());
@@ -217,9 +184,11 @@ public class SubscriptionService {
         response.setId(subscription.getId());
         if (subscription.getCustomer() != null) {
             response.setCustomer(subscription.getCustomer().getId());
+            response.setCustomerName(subscription.getCustomer().getName());
         }
         if (subscription.getPlan() != null) {
             response.setPlan(subscription.getPlan().getId());
+            response.setPlanName(subscription.getPlan().getName());
         }
         response.setCurrentCycleStart(subscription.getCurrentCycleStart());
         response.setCurrentCycleEnd(subscription.getCurrentCycleEnd());

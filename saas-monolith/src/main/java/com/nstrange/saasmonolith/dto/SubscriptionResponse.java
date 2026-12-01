@@ -18,8 +18,14 @@ public class SubscriptionResponse {
     @JsonProperty("customer")
     private UUID customer;
 
+    @JsonProperty("customer_name")
+    private String customerName;
+
     @JsonProperty("plan")
     private UUID plan;
+
+    @JsonProperty("plan_name")
+    private String planName;
 
     @JsonProperty("current_cycle_start")
     private Instant currentCycleStart;

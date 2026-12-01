@@ -2,11 +2,14 @@ package com.nstrange.saasmonolith.repository;
 
 import com.nstrange.saasmonolith.entity.Customer;
 import com.nstrange.saasmonolith.entity.CustomerType;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -20,6 +23,9 @@ public interface CustomerRepo extends JpaRepository<Customer, UUID> {
     Customer findCustomerByTenant_IdAndId(UUID tenantId, UUID customerId);
 
     Customer findCustomerByTenant_IdAndType(UUID tenantId, CustomerType type);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Customer> findLockedByIdAndTenant_IdAndType(UUID id, UUID tenantId, CustomerType type);
 
     List<Customer> findCustomersByTenant_IdAndNameContainsIgnoreCase(UUID tenantId, String name);
 }

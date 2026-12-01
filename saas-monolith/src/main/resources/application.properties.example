@@ -24,3 +24,7 @@ spring.mail.properties.mail.smtp.timeout=5000
 spring.mail.properties.mail.smtp.writetimeout=5000
 
 spring.cloud.azure.keyvault.secret.property-sources[0].endpoint=${azure.keyvault.uri}
+
+razorpay.key.id=
+razorpay.key.secret=
+razorpay.webhook.secret=

@@ -1,35 +1,48 @@
-export default function Payments() {
-  return <WelcomeScreen title="Payments" icon="💳" description="Monitor and reconcile all payments processed on the platform." />;
-}
+import { useEffect, useState } from "react";
+import { useAuth } from "../../context/AuthContext.jsx";
+import "../tenant/billing.css";
 
-function WelcomeScreen({ title, icon, description }) {
+export default function Payments() {
+  const { authFetch } = useAuth();
+  const [result, setResult] = useState({});
+  const [revision, setRevision] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    authFetch("http://localhost:22468/payment/v1", { signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error(`Could not load payments (HTTP ${response.status}).`);
+        return response.json();
+      })
+      .then(rows => { if (!controller.signal.aborted) setResult({ rows }); })
+      .catch(error => { if (!controller.signal.aborted) setResult({ error: error.message }); });
+    return () => controller.abort();
+  }, [authFetch, revision]);
+
   return (
-    <div style={{
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "center",
-      justifyContent: "center",
-      height: "100%",
-      minHeight: "100vh",
-      gap: "16px",
-      padding: "40px",
-      textAlign: "center",
-    }}>
-      <div style={{ fontSize: "3.5rem", marginBottom: "8px" }}>{icon}</div>
-      <h1 style={{
-        fontSize: "2rem",
-        fontWeight: "800",
-        letterSpacing: "-0.03em",
-        background: "linear-gradient(135deg, #6366f1 0%, #a855f7 60%, #ec4899 100%)",
-        WebkitBackgroundClip: "text",
-        WebkitTextFillColor: "transparent",
-        margin: 0,
-      }}>
-        {title}
-      </h1>
-      <p style={{ color: "rgba(255,255,255,0.4)", fontSize: "1rem", maxWidth: "380px", margin: 0 }}>
-        {description}
-      </p>
-    </div>
+    <section className="billing-section">
+      <div className="billing-heading">
+        <h1>Payments</h1>
+        <button className="btn-primary-sm" onClick={() => setRevision(value => value + 1)}>Refresh</button>
+      </div>
+      {result.error && <p role="alert" className="billing-error">{result.error}</p>}
+      {!result.rows && !result.error && <p role="status">Loading…</p>}
+      {result.rows?.length === 0 && <p>No payments yet.</p>}
+      {result.rows?.length > 0 && (
+        <div className="billing-table">
+          <table>
+            <thead><tr><th>Invoice</th><th>Amount</th><th>Status</th><th>Razorpay payment</th></tr></thead>
+            <tbody>{result.rows.map(payment => (
+              <tr key={payment.id}>
+                <td>{payment.invoice ?? "—"}</td>
+                <td>{payment.amount} {payment.currency}</td>
+                <td>{payment.status}</td>
+                <td>{payment.external_transaction_id ?? "—"}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+      )}
+    </section>
   );
 }

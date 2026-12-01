@@ -1,11 +1,16 @@
 package com.nstrange.saasmonolith.controller;
 
 import com.nstrange.saasmonolith.dto.PaymentCreateRequest;
+import com.nstrange.saasmonolith.dto.PaymentCheckoutResponse;
 import com.nstrange.saasmonolith.dto.PaymentResponse;
+import com.nstrange.saasmonolith.dto.VerifyCheckoutRequest;
 import com.nstrange.saasmonolith.service.PaymentService;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,27 +28,23 @@ public class PaymentController {
     }
 
     @PostMapping
-    public ResponseEntity<PaymentResponse> createPayment(@RequestBody PaymentCreateRequest request) {
-        log.info("Received payment creation request: {}", request);
-        PaymentResponse response = paymentService.createPayment(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    @PreAuthorize("hasRole('TENANT_ADMIN')")
+    public ResponseEntity<PaymentCheckoutResponse> createPayment(Authentication authentication,
+                                                                 @Valid @RequestBody PaymentCreateRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(paymentService.createPayment(authentication.getName(), request.getInvoice()));
     }
 
-    @PatchMapping("/successful")
-    public ResponseEntity<PaymentResponse> successfulPayment(@RequestParam UUID paymentId) {
-        log.info("Received successful payment request for paymentId: {}", paymentId);
-        PaymentResponse response = paymentService.successfulPayment(paymentId);
-        return ResponseEntity.status(HttpStatus.OK).body(response);
-    }
-
-    @PatchMapping("/failed")
-    public ResponseEntity<PaymentResponse> failedPayment(@RequestParam UUID paymentId) {
-        log.info("Received failed payment request for paymentId: {}", paymentId);
-        PaymentResponse response = paymentService.failedPayment(paymentId);
-        return ResponseEntity.status(HttpStatus.OK).body(response);
+    @PostMapping("/{id}/verify")
+    @PreAuthorize("hasRole('TENANT_ADMIN')")
+    public ResponseEntity<Void> verifyCheckout(Authentication authentication, @PathVariable UUID id,
+                                               @Valid @RequestBody VerifyCheckoutRequest request) {
+        paymentService.verifyCheckout(authentication.getName(), id, request);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<List<PaymentResponse>> getAllPayments() {
         log.info("Fetching all payments");
         List<PaymentResponse> payments = paymentService.getAllPayments();
@@ -51,9 +52,10 @@ public class PaymentController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<PaymentResponse> getPayment(@PathVariable UUID id) {
+    @PreAuthorize("hasRole('TENANT_VIEWER')")
+    public ResponseEntity<PaymentResponse> getPayment(Authentication authentication, @PathVariable UUID id) {
         log.info("Fetching payment with ID: {}", id);
-        PaymentResponse response = paymentService.getPayment(id);
+        PaymentResponse response = paymentService.getTenantPayment(authentication.getName(), id);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 }

@@ -88,7 +88,7 @@ public class InvoiceService {
         UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
         log.info("Fetching invoices for customer ID: {} and tenant ID: {}", customerId, tenantId);
         if (tenantRepo.existsById(tenantId)) {
-            if (customerRepo.existsById(customerId)) {
+            if (customerRepo.findCustomerByTenant_IdAndId(tenantId, customerId) != null) {
                 log.info("Found customer with ID: {}", customerId);
                 return invoiceRepo.findInvoicesByCustomer_Id(customerId).stream()
                         .map(invoiceMapper::toResponse)

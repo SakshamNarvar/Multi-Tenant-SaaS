@@ -1,11 +1,14 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../../context/AuthContext.jsx";
+import "../tenant/billing.css";
 
 export default function Plans() {
   const { authFetch } = useAuth();
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [createError, setCreateError] = useState("");
 
   useEffect(() => {
     authFetch("http://localhost:22468/system-admin/plans/all")
@@ -13,10 +16,46 @@ export default function Plans() {
       .then(setRows).catch(e => setError(e.message)).finally(() => setLoading(false));
   }, [authFetch]);
 
+  async function createPlatformPlan(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    setSaving(true);
+    setCreateError("");
+    try {
+      const response = await authFetch("http://localhost:22468/system-admin/plans/platform", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: fields.get("name").trim(), price: fields.get("price"), billing_cycle: fields.get("cycle") }),
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(data?.message || `Could not create plan (HTTP ${response.status}).`);
+      setRows(previous => [...previous, data]);
+      form.reset();
+    } catch (error) {
+      setCreateError(error.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const createForm = <>
+    <form className="billing-form" onSubmit={createPlatformPlan}>
+      <label>Platform plan name<input className="form-input" name="name" maxLength={100} required /></label>
+      <label>Price<input className="form-input" type="number" name="price" min="0.01" step="0.01" required /></label>
+      <label>Billing cycle<select className="form-input" name="cycle">
+        <option value="MONTHLY">Monthly</option>
+        <option value="YEARLY">Yearly</option>
+      </select></label>
+      <button className="btn-primary-sm" disabled={saving}>Create platform plan</button>
+    </form>
+    {createError && <p role="alert" className="billing-error">{createError}</p>}
+  </>;
+
   const cols = ["ID", "Name", "Price", "Billing Cycle", "Archived", "Created At", "Tenant"];
 
   return (
-    <Page icon="📋" title="Plans" subtitle="All subscription plans." count={rows.length} loading={loading} error={error} empty={rows.length === 0}>
+    <Page icon="📋" title="Plans" subtitle="All subscription plans." count={rows.length} loading={loading} error={error} empty={rows.length === 0} actions={createForm}>
       <Table cols={cols}>
         {rows.map((r, i) => (
           <tr key={r.id ?? i} onMouseEnter={hoverOn} onMouseLeave={hoverOff}>
@@ -79,7 +118,7 @@ function Table({ cols, children }) {
   );
 }
 
-function Page({ icon, title, subtitle, count, loading, error, empty, children }) {
+function Page({ icon, title, subtitle, count, loading, error, empty, actions, children }) {
   return (
     <div style={{ padding:"36px 40px", minHeight:"100vh" }}>
       <div style={{ marginBottom:28 }}>
@@ -91,6 +130,7 @@ function Page({ icon, title, subtitle, count, loading, error, empty, children })
         </div>
         <p style={{ color:"rgba(255,255,255,0.4)", margin:0, fontSize:"0.9rem" }}>{subtitle}</p>
       </div>
+      {actions}
       {loading && <Spinner />}
       {error && <ErrBox msg={error} />}
       {!loading && !error && <>

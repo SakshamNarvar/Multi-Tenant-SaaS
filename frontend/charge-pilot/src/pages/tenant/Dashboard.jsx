@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useAuth, getCookie } from "../../context/AuthContext.jsx";
 import TenantMemberTable from "../../components/tenant/TenantMemberTable.jsx";
 import PlanTable from "../../components/tenant/PlanTable.jsx";
+import { Customers, Invoices, Subscriptions } from "../../components/tenant/BillingSections.jsx";
 
 const NAV_ITEMS = [
   { label: "Auth Users",     path: "auth-users",     url: "/auth-users",     icon: "👤", desc: "Manage authenticated users in your organization." },
@@ -209,6 +210,10 @@ export default function Dashboard({ onNavigate }) {
     if (activeKey === "plans") {
       return <PlanTable />;
     }
+
+    if (activeKey === "customers") return <Customers />;
+    if (activeKey === "subscriptions") return <Subscriptions onInvoices={() => handleNavigate("/invoices")} />;
+    if (activeKey === "invoices") return <Invoices />;
 
     // Subpage: Welcome message with empty state
     return (

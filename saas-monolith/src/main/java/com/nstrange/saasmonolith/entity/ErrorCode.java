@@ -33,7 +33,13 @@ public enum ErrorCode {
     PLAN_NOT_FOUND_BY_ID(HttpStatus.NOT_FOUND, "plan.not.found.by.id"),
     PLAN_NOT_ACTIVE(HttpStatus.BAD_REQUEST, "plan.not.active"),
 
+    RAZORPAY_ORDER_CREATION_FAILED(HttpStatus.BAD_REQUEST, "razorpay.order.creation.failed"),
+    RAZORPAY_AMOUNT_INVALID(HttpStatus.BAD_REQUEST, "razorpay.amount.invalid"),
+    RAZORPAY_CAPTURE_MISMATCH(HttpStatus.BAD_REQUEST, "razorpay.capture.mismatch"),
+    RAZORPAY_SIGNATURE_INVALID(HttpStatus.BAD_REQUEST, "razorpay.signature.invalid"),
+    RAZORPAY_REFUND_FAILED(HttpStatus.BAD_REQUEST, "razorpay.refund.failed"),
     SUBSCRIPTION_NOT_FOUND_BY_ID(HttpStatus.NOT_FOUND, "subscription.not.found.by.id"),
+    SUBSCRIPTION_ALREADY_EXISTS(HttpStatus.CONFLICT, "subscription.already.exists"),
 
     TENANT_NOT_FOUND_BY_ID(HttpStatus.NOT_FOUND, "tenant.not.found.by.id"),
     TENANT_NAME_ALREADY_EXISTS(HttpStatus.CONFLICT, "tenant.name.duplicate"),

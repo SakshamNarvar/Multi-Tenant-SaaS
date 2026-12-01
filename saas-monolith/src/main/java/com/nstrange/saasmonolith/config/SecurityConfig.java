@@ -67,6 +67,7 @@ public class SecurityConfig {
             .authenticationProvider(authenticationProvider)
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/webhook/razorpay").permitAll()
                 .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
                 .anyRequest().authenticated()
             )
@@ -99,7 +100,7 @@ public class SecurityConfig {
                 List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
         );
         configuration.setAllowedHeaders(
-                List.of("Authorization", "Content-Type", "Accept", "X-Secure-Key")
+                List.of("Authorization", "Content-Type", "Accept", "X-Secure-Key", "X-Plan-ID")
         );
         configuration.setAllowCredentials(true);
 

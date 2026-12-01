@@ -1,17 +1,27 @@
 package com.nstrange.saasmonolith.service;
 
-import com.nstrange.saasmonolith.dto.PaymentCreateRequest;
+import com.nstrange.saasmonolith.dto.PaymentCheckoutResponse;
 import com.nstrange.saasmonolith.dto.PaymentResponse;
 import com.nstrange.saasmonolith.dto.PaymentUpdateRequest;
+import com.nstrange.saasmonolith.dto.VerifyCheckoutRequest;
 import com.nstrange.saasmonolith.entity.*;
 import com.nstrange.saasmonolith.exception.ChargePilotException;
 import com.nstrange.saasmonolith.repository.InvoiceRepo;
 import com.nstrange.saasmonolith.repository.PaymentRepo;
-import com.nstrange.saasmonolith.repository.SubscriptionRepo;
+import com.nstrange.saasmonolith.repository.TenantMemberRepo;
+import com.razorpay.Order;
+import com.razorpay.RazorpayClient;
+import com.razorpay.RazorpayException;
+import com.razorpay.Utils;
 import lombok.extern.slf4j.Slf4j;
+import org.json.JSONObject;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Currency;
 import java.util.List;
 import java.util.UUID;
 
@@ -21,112 +31,154 @@ public class PaymentService {
 
     private final PaymentRepo paymentRepo;
     private final InvoiceRepo invoiceRepo;
-    private final SubscriptionRepo subscriptionRepo;
+    private final TenantMemberRepo tenantMemberRepo;
+    private final RazorpayClient razorpayClient;
+    private final String razorpayKeyId;
+    private final String razorpayKeySecret;
 
-    public PaymentService(PaymentRepo paymentRepo, InvoiceRepo invoiceRepo, SubscriptionRepo subscriptionRepo) {
+    public PaymentService(PaymentRepo paymentRepo, InvoiceRepo invoiceRepo, TenantMemberRepo tenantMemberRepo,
+                          RazorpayClient razorpayClient, @Value("${razorpay.key.id}") String razorpayKeyId,
+                          @Value("${razorpay.key.secret}") String razorpayKeySecret) {
         this.paymentRepo = paymentRepo;
         this.invoiceRepo = invoiceRepo;
-        this.subscriptionRepo = subscriptionRepo;
+        this.tenantMemberRepo = tenantMemberRepo;
+        this.razorpayClient = razorpayClient;
+        this.razorpayKeyId = razorpayKeyId;
+        this.razorpayKeySecret = razorpayKeySecret;
     }
 
-    public PaymentResponse createPayment(PaymentCreateRequest request) {
-        log.info("Checking if valid invoice exists.");
-        if (invoiceRepo.existsById(request.getInvoice())) {
-            Invoice invoice = invoiceRepo.findInvoiceById(request.getInvoice());
-            if (invoice.getStatus().equals(InvoiceStatus.DRAFT)) {
-                if (invoice.getAttemptCount() < 5) {
-                    log.info("Invoice found valid. Creating payment request.");
-                    Payment payment = new Payment();
-                    payment.setInvoice(invoice);
-                    payment.setAmount(invoice.getAmountDue());
-                    payment.setCurrency(invoice.getCurrency());
-                    payment.setPaymentMethod(request.getPaymentMethod());
-                    payment.setExternalTransactionId(request.getExternalTransactionId());
-                    Instant processedTime = Instant.now();
-                    payment.setProcessedAt(processedTime);
-                    payment.setStatus(PaymentStatus.PENDING);
-
-                    Payment savedPayment = paymentRepo.save(payment);
-                    log.info("Payment created with id: {}", savedPayment.getId());
-                    invoice.setAttemptCount(invoice.getAttemptCount() + 1);
-                    invoice.setStatus(InvoiceStatus.OPEN);
-                    invoiceRepo.save(invoice);
-                    return mapToResponse(savedPayment);
-                } else {
-                    invoice.setStatus(InvoiceStatus.VOID);
-                    invoiceRepo.save(invoice);
-                    log.error("Invoice with id {} has exceeded maximum payment attempts and is now marked as VOID", invoice.getId());
-                    throw new ChargePilotException(ErrorCode.INVOICE_PAYMENT_ATTEMPTS_EXCEEDED);
-                }
-            } else {
-                log.error("Invoice with id {} is not in DRAFT status, cannot process payment", invoice.getId());
-                throw new ChargePilotException(ErrorCode.INVOICE_STATUS_NOT_DRAFT);
-            }
-        } else {
-            log.error("Invoice with id {} not found", request.getInvoice());
+    @Transactional
+    public PaymentCheckoutResponse createPayment(String email, UUID invoiceId) {
+        UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(email);
+        Invoice invoice = lockInvoice(invoiceId);
+        if (tenantId == null || invoice.getCustomer() == null || invoice.getCustomer().getTenant() == null
+                || !tenantId.equals(invoice.getCustomer().getTenant().getId())) {
             throw new ChargePilotException(ErrorCode.INVOICE_NOT_FOUND_BY_ID);
         }
-    }
-
-    public PaymentResponse successfulPayment(UUID paymentId) {
-        Payment payment = paymentRepo.findById(paymentId)
-                .orElseThrow(() -> new ChargePilotException(ErrorCode.PAYMENT_NOT_FOUND_BY_ID));
-        Invoice invoice = payment.getInvoice();
-        if (invoice == null) {
-            log.info("No valid invoice associated with payment id {}, refunding payment", paymentId);
-            refundPayment(payment);
-            throw new ChargePilotException(ErrorCode.PAYMENT_INVOICE_NULL);
-        } else if (invoice.getStatus().equals(InvoiceStatus.DRAFT)) {
-            log.info("Invoice associated with payment id {} is in DRAFT status, refunding payment", paymentId);
-            refundPayment(payment);
-            throw new ChargePilotException(ErrorCode.PAYMENT_INVOICE_STATUS_DRAFT);
-        } else if (invoice.getStatus().equals(InvoiceStatus.PAID)) {
-            log.info("Invoice associated with payment id {} is in PAID status, refunding payment", paymentId);
-            refundPayment(payment);
+        if (invoice.getStatus() == InvoiceStatus.PAID) {
             throw new ChargePilotException(ErrorCode.PAYMENT_INVOICE_STATUS_PAID);
-        } else if (payment.getInvoice().getStatus().equals(InvoiceStatus.VOID)) {
-            log.info("Invoice associated with payment id {} is in VOID status, refunding payment", paymentId);
-            refundPayment(payment);
+        }
+        if (invoice.getStatus() == InvoiceStatus.VOID) {
             throw new ChargePilotException(ErrorCode.PAYMENT_INVOICE_STATUS_VOID);
-        } else {
-            payment.setStatus(PaymentStatus.SUCCEEDED);
-            Payment savedPayment = paymentRepo.save(payment);
-            log.info("Payment with id {} marked as SUCCEEDED", paymentId);
-            invoice.setStatus(InvoiceStatus.PAID);
-            invoice.setPaidAt(payment.getProcessedAt());
-            invoiceRepo.save(invoice);
-            log.info("Invoice with id {} marked as PAID", invoice.getId());
+        }
+        if (invoice.getSubscription() == null) {
+            throw new ChargePilotException(ErrorCode.INVOICE_SUBSCRIPTION_REQUIRED);
+        }
 
-            Subscription subscription = invoice.getSubscription();
-            subscription.setStatus(SubscriptionStatus.ACTIVE);
-            log.info("Subscription with id {} marked as ACTIVE", subscription.getId());
-            subscriptionRepo.save(subscription);
+        Payment payment = paymentRepo.findFirstByInvoice_IdAndRazorpayOrderIdIsNotNullOrderByProcessedAtDesc(invoiceId)
+                .orElseGet(() -> createRazorpayOrder(invoice));
+        return new PaymentCheckoutResponse(payment.getId(), payment.getRazorpayOrderId(), razorpayKeyId,
+                inMinorUnits(payment.getAmount(), payment.getCurrency()), payment.getCurrency());
+    }
 
-            return mapToResponse(savedPayment);
+    private Payment createRazorpayOrder(Invoice invoice) {
+        JSONObject orderRequest = new JSONObject()
+                .put("amount", inMinorUnits(invoice.getAmountDue(), invoice.getCurrency()))
+                .put("currency", invoice.getCurrency())
+                .put("receipt", invoice.getId().toString());
+
+        try {
+            Order order = razorpayClient.orders.create(orderRequest);
+            Payment payment = new Payment();
+            payment.setRazorpayOrderId(order.get("id").toString());
+            payment.setInvoice(invoice);
+            payment.setAmount(invoice.getAmountDue());
+            payment.setCurrency(invoice.getCurrency());
+            payment.setStatus(PaymentStatus.PENDING);
+            payment.setProcessedAt(Instant.now());
+            invoice.setAttemptCount(invoice.getAttemptCount() == null ? 1 : invoice.getAttemptCount() + 1);
+            invoice.setStatus(InvoiceStatus.OPEN);
+            return paymentRepo.save(payment);
+        } catch (RazorpayException e) {
+            log.warn("Razorpay order creation failed for invoice {}: {}", invoice.getId(), e.getMessage());
+            throw new ChargePilotException(ErrorCode.RAZORPAY_ORDER_CREATION_FAILED);
         }
     }
 
-    public PaymentResponse failedPayment(UUID paymentId) {
-        Payment payment = paymentRepo.findById(paymentId)
-                .orElseThrow(() -> new ChargePilotException(ErrorCode.PAYMENT_NOT_FOUND_BY_ID));
-        Invoice invoice = payment.getInvoice();
-        if (invoice == null) {
-            throw new ChargePilotException(ErrorCode.PAYMENT_INVOICE_NULL);
+    public void verifyCheckout(String email, UUID id, VerifyCheckoutRequest request) {
+        Payment payment = findTenantPayment(email, id);
+        if (payment.getRazorpayOrderId() == null) {
+            throw new ChargePilotException(ErrorCode.PAYMENT_NOT_FOUND_BY_ID);
         }
-        payment.setStatus(PaymentStatus.FAILED);
-        Payment savedPayment = paymentRepo.save(payment);
-        Invoice updatedInvoice = savedPayment.getInvoice();
-        if (updatedInvoice.getStatus().equals(InvoiceStatus.OPEN)) {
-            int attemptCount = updatedInvoice.getAttemptCount() + 1;
-            updatedInvoice.setAttemptCount(attemptCount);
-            if (attemptCount < 0 || attemptCount > 5) {
-                updatedInvoice.setStatus(InvoiceStatus.VOID);
-                invoiceRepo.save(updatedInvoice);
+        JSONObject attributes = new JSONObject()
+                .put("razorpay_order_id", payment.getRazorpayOrderId())
+                .put("razorpay_payment_id", request.paymentId())
+                .put("razorpay_signature", request.signature());
+        try {
+            if (Utils.verifyPaymentSignature(attributes, razorpayKeySecret)) {
+                return;
             }
+        } catch (RazorpayException e) {
+            log.warn("Razorpay Checkout verification failed for payment {}", id);
         }
-        log.info("Payment with id {} marked as FAILED", paymentId);
+        throw new ChargePilotException(ErrorCode.RAZORPAY_SIGNATURE_INVALID);
+    }
 
-        return mapToResponse(savedPayment);
+    @Transactional
+    public void successfulPayment(UUID paymentId, String razorpayPaymentId, String razorpaySignature,
+                                  long amount, String currency, String method) {
+        Invoice invoice = lockPaymentInvoice(paymentId);
+        Payment payment = findPayment(paymentId);
+        if (amount != inMinorUnits(payment.getAmount(), payment.getCurrency())
+                || !payment.getCurrency().equals(currency)) {
+            throw new ChargePilotException(ErrorCode.RAZORPAY_CAPTURE_MISMATCH);
+        }
+        if (payment.getStatus() == PaymentStatus.SUCCEEDED
+                && razorpayPaymentId.equals(payment.getRazorpayPaymentId())) {
+            return;
+        }
+        if (invoice.getStatus() != InvoiceStatus.OPEN) {
+            log.error("Captured Razorpay payment {} requires reconciliation for invoice {} in status {}",
+                    razorpayPaymentId, invoice.getId(), invoice.getStatus());
+            throw new ChargePilotException(ErrorCode.INVOICE_STATUS_NOT_OPEN);
+        }
+        if (invoice.getSubscription() == null) {
+            throw new ChargePilotException(ErrorCode.INVOICE_SUBSCRIPTION_REQUIRED);
+        }
+
+        Instant capturedAt = Instant.now();
+        payment.setStatus(PaymentStatus.SUCCEEDED);
+        payment.setRazorpayPaymentId(razorpayPaymentId);
+        payment.setRazorpaySignature(razorpaySignature);
+        payment.setPaymentMethod(method);
+        payment.setProcessedAt(capturedAt);
+        invoice.setStatus(InvoiceStatus.PAID);
+        invoice.setAmountPaid(payment.getAmount());
+        invoice.setPaidAt(capturedAt);
+        invoice.getSubscription().setStatus(SubscriptionStatus.ACTIVE);
+    }
+
+    @Transactional
+    public void failedPayment(UUID paymentId) {
+        Invoice invoice = lockPaymentInvoice(paymentId);
+        Payment payment = findPayment(paymentId);
+        if (invoice.getStatus() == InvoiceStatus.OPEN && payment.getStatus() != PaymentStatus.SUCCEEDED) {
+            payment.setStatus(PaymentStatus.FAILED);
+        }
+    }
+
+    private Invoice lockPaymentInvoice(UUID paymentId) {
+        UUID invoiceId = paymentRepo.findInvoiceIdByPaymentId(paymentId)
+                .orElseThrow(() -> new ChargePilotException(ErrorCode.PAYMENT_INVOICE_NULL));
+        return lockInvoice(invoiceId);
+    }
+
+    private Invoice lockInvoice(UUID invoiceId) {
+        return invoiceRepo.findLockedById(invoiceId)
+                .orElseThrow(() -> new ChargePilotException(ErrorCode.INVOICE_NOT_FOUND_BY_ID));
+    }
+
+    private long inMinorUnits(BigDecimal amount, String currencyCode) {
+        try {
+            int digits = Currency.getInstance(currencyCode).getDefaultFractionDigits();
+            long units = amount.movePointRight(digits).longValueExact();
+            if (digits < 0 || units <= 0 || (digits == 3 && units % 10 != 0)) {
+                throw new ChargePilotException(ErrorCode.RAZORPAY_AMOUNT_INVALID);
+            }
+            return units;
+        } catch (ArithmeticException | IllegalArgumentException e) {
+            throw new ChargePilotException(ErrorCode.RAZORPAY_AMOUNT_INVALID);
+        }
     }
 
     public List<PaymentResponse> getAllPayments() {
@@ -137,10 +189,33 @@ public class PaymentService {
     }
 
     public PaymentResponse getPayment(UUID id) {
-        log.info("Retrieving payment with id {}", id);
-        Payment payment = paymentRepo.findById(id)
+        return mapToResponse(findPayment(id));
+    }
+
+    public PaymentResponse getTenantPayment(String email, UUID id) {
+        return mapToResponse(findTenantPayment(email, id));
+    }
+
+    private Payment findTenantPayment(String email, UUID id) {
+        UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(email);
+        if (tenantId == null) {
+            throw new ChargePilotException(ErrorCode.PAYMENT_NOT_FOUND_BY_ID);
+        }
+        return paymentRepo.findByIdAndInvoice_Customer_Tenant_Id(id, tenantId)
                 .orElseThrow(() -> new ChargePilotException(ErrorCode.PAYMENT_NOT_FOUND_BY_ID));
-        return mapToResponse(payment);
+    }
+
+    private Payment findPayment(UUID id) {
+        return paymentRepo.findById(id)
+                .orElseThrow(() -> new ChargePilotException(ErrorCode.PAYMENT_NOT_FOUND_BY_ID));
+    }
+
+    public UUID findPaymentIdByRazorpayOrderId(String razorpayOrderId) {
+        Payment payment = paymentRepo.findPaymentByRazorpayOrderId(razorpayOrderId);
+        if (payment == null) {
+            throw new ChargePilotException(ErrorCode.PAYMENT_NOT_FOUND_BY_ID);
+        }
+        return payment.getId();
     }
 
     public PaymentResponse updatePayment(UUID id, PaymentUpdateRequest request) {
@@ -162,7 +237,7 @@ public class PaymentService {
             payment.setPaymentMethod(request.getPaymentMethod());
         }
         if (request.getExternalTransactionId() != null) {
-            payment.setExternalTransactionId(request.getExternalTransactionId());
+//            payment.setExternalTransactionId(request.getExternalTransactionId());
         }
         if (request.getStatus() != null) {
             payment.setStatus(request.getStatus());
@@ -183,13 +258,6 @@ public class PaymentService {
         paymentRepo.deleteById(payment.getId());
     }
 
-    private void refundPayment(Payment payment) {
-        // Implement refund logic here, e.g., call payment gateway API to process the refund
-        log.info("Refunding payment with id {}", payment.getId());
-        payment.setStatus(PaymentStatus.REFUND_FIRED);
-        paymentRepo.save(payment);
-    }
-
     private PaymentResponse mapToResponse(Payment payment) {
         PaymentResponse response = new PaymentResponse();
         response.setId(payment.getId());
@@ -199,7 +267,7 @@ public class PaymentService {
         response.setAmount(payment.getAmount());
         response.setCurrency(payment.getCurrency());
         response.setPaymentMethod(payment.getPaymentMethod());
-        response.setExternalTransactionId(payment.getExternalTransactionId());
+        response.setExternalTransactionId(payment.getRazorpayPaymentId());
         response.setStatus(payment.getStatus());
         response.setProcessedAt(payment.getProcessedAt());
         return response;
