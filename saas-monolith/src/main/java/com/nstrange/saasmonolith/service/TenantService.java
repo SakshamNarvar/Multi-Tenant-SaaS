@@ -1,14 +1,17 @@
 package com.nstrange.saasmonolith.service;
 
-import com.nstrange.saasmonolith.dto.*;
+import com.nstrange.saasmonolith.dto.CustomerRequest;
+import com.nstrange.saasmonolith.dto.TenantCreateRequest;
+import com.nstrange.saasmonolith.dto.TenantResponse;
+import com.nstrange.saasmonolith.dto.TenantUpdateRequest;
 import com.nstrange.saasmonolith.entity.CustomerType;
 import com.nstrange.saasmonolith.entity.ErrorCode;
 import com.nstrange.saasmonolith.entity.Tenant;
 import com.nstrange.saasmonolith.entity.TenantStatus;
 import com.nstrange.saasmonolith.exception.ChargePilotException;
+import com.nstrange.saasmonolith.mapper.TenantMapper;
 import com.nstrange.saasmonolith.repository.TenantMemberRepo;
 import com.nstrange.saasmonolith.repository.TenantRepo;
-import com.nstrange.saasmonolith.mapper.TenantMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -74,7 +77,7 @@ public class TenantService {
         tenant.setOnboardingDate(Instant.now());
 
         log.info("Creating tenant with name: {}, contact email: {}, country: {}, timezone: {}, currency: {}, billing address: {}, contact number: {}, website: {}, email domain: {}, status: {}, onboarding date: {}"
-                ,tenant.getName(), tenant.getContactEmail(), tenant.getCountry(), tenant.getTimezone(),
+                , tenant.getName(), tenant.getContactEmail(), tenant.getCountry(), tenant.getTimezone(),
                 tenant.getCurrency(), tenant.getBillingAddress(), tenant.getContactNumber(),
                 tenant.getWebsite(), tenant.getEmailDomain(), tenant.getStatus(), tenant.getOnboardingDate());
 
@@ -96,7 +99,7 @@ public class TenantService {
         // Auto-create admin user for the new tenant
         log.info("Creating admin account for tenant name: {}, on email: {}", savedTenant.getName(), savedTenant.getContactEmail());
         tenantMemberService.createAdminForTenant(savedTenant, savedTenant.getContactEmail());
-        
+
         return tenantMapper.toResponse(savedTenant);
     }
 

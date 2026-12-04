@@ -64,12 +64,14 @@ public class SystemAdminController {
         AuthUserResponse response = authUserService.createAuthUser(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
+
     @GetMapping("/auth-users/all")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<List<AuthUserResponse>> getAllAuthUsers() {
         log.info("SYSTEM ADMIN - Fetching all auth users");
         return ResponseEntity.status(HttpStatus.OK).body(authUserService.getAllAuthUsers());
     }
+
     @GetMapping("/auth-users/{id}")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<AuthUserResponse> getAuthUser(@PathVariable UUID id) {
@@ -77,6 +79,7 @@ public class SystemAdminController {
         AuthUserResponse response = authUserService.getAuthUser(id);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
+
     @PatchMapping("/auth-users/{id}")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<AuthUserResponse> updateAuthUser(@PathVariable UUID id, @RequestBody AuthUserRequest request) {
@@ -84,6 +87,7 @@ public class SystemAdminController {
         AuthUserResponse response = authUserService.updateAuthUser(id, request);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
+
     @DeleteMapping("/auth-users/{id}")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<Void> deleteAuthUser(@PathVariable UUID id) {
@@ -100,6 +104,7 @@ public class SystemAdminController {
         log.info("SYSTEM ADMIN - Fetching all tenant members");
         return ResponseEntity.status(HttpStatus.OK).body(tenantMemberService.getAll());
     }
+
     @GetMapping("/tenant-member/{id}")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<TenantMemberResponse> getTenantMember(@PathVariable UUID id) {
@@ -107,6 +112,7 @@ public class SystemAdminController {
         TenantMemberResponse response = tenantMemberService.getTenantMember(id);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
+
     @DeleteMapping("/tenant-member/{id}")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<Void> deleteTenantMember(@PathVariable UUID id) {
@@ -114,6 +120,7 @@ public class SystemAdminController {
         tenantMemberService.deleteTenantMember(id);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
+
     @DeleteMapping("/tenant-member/tenant/{tenantId}")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<Void> deleteTenantMembersByTenant(@PathVariable UUID tenantId) {
@@ -131,6 +138,7 @@ public class SystemAdminController {
         PlanResponse response = planService.createPlatformPlan(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
+
     @GetMapping("/plans/all") // 3
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<List<PlanResponse>> getAllPlans() {
@@ -138,6 +146,7 @@ public class SystemAdminController {
         List<PlanResponse> plans = planService.getAllPlans();
         return ResponseEntity.status(HttpStatus.OK).body(plans);
     }
+
     @GetMapping("/plans/platform") // 4
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<List<PlanResponse>> getPlatformPlansAll() {
@@ -145,6 +154,7 @@ public class SystemAdminController {
         List<PlanResponse> plans = planService.getPlatformPlansAll();
         return ResponseEntity.status(HttpStatus.OK).body(plans);
     }
+
     @GetMapping("/plans/{planId}") // 7
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<PlanResponse> getAnyPlan(@PathVariable UUID planId) {
@@ -152,6 +162,7 @@ public class SystemAdminController {
         PlanResponse response = planService.getAnyPlan(planId);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
+
     @PatchMapping("/plans/{planId}") // 9
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<PlanResponse> updateAnyPlan(@PathVariable UUID planId, @RequestBody PlanRequest request) {
@@ -159,6 +170,7 @@ public class SystemAdminController {
         PlanResponse response = planService.updateAnyPlan(planId, request);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
+
     @DeleteMapping("/plans/{planId}/hard-delete") // 11
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<Void> hardDeletePlan(@PathVariable UUID planId) {
@@ -166,6 +178,7 @@ public class SystemAdminController {
         planService.hardDeletePlan(planId);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
+
     @DeleteMapping("/plans/{planId}/archive") // 12
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<PlanResponse> archivePlan(@PathVariable UUID planId) {
@@ -173,6 +186,7 @@ public class SystemAdminController {
         PlanResponse response = planService.archivePlan(planId);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
+
     @PatchMapping("/plans/{planId}/unarchive") // 13
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<PlanResponse> unarchivePlan(@PathVariable UUID planId) {
@@ -189,12 +203,14 @@ public class SystemAdminController {
         log.info("SYSTEM ADMIN - Received request to get all customers");
         return ResponseEntity.status(HttpStatus.OK).body(customerService.getAllCustomers());
     }
+
     @GetMapping("/customer/platform")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<List<CustomerResponse>> getPlatformCustomers() {
         log.info("SYSTEM ADMIN - Received request to get platform customers");
         return ResponseEntity.status(HttpStatus.OK).body(customerService.getPlatformCustomers());
     }
+
     @GetMapping("/customer/{id}")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<CustomerResponse> getCustomer(@PathVariable UUID id) {
@@ -202,6 +218,7 @@ public class SystemAdminController {
         CustomerResponse response = customerService.getCustomer(id);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
+
     @PatchMapping("/customer/{id}")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<CustomerResponse> updateCustomer(@PathVariable UUID id, @RequestBody CustomerRequest request) {
@@ -209,6 +226,7 @@ public class SystemAdminController {
         CustomerResponse response = customerService.updateCustomer(id, request);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
+
     @DeleteMapping("/customer/{id}")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<Void> deleteCustomer(@PathVariable UUID id) {
@@ -225,6 +243,7 @@ public class SystemAdminController {
         log.info("SYSTEM ADMIN - Received request to get all invoices");
         return ResponseEntity.status(HttpStatus.OK).body(invoiceService.getAllInvoices());
     }
+
     @GetMapping("/invoice/{id}")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<InvoiceResponse> getInvoice(@PathVariable UUID id) {
@@ -232,6 +251,7 @@ public class SystemAdminController {
         InvoiceResponse response = invoiceService.getInvoice(id);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
+
     @PatchMapping("/invoice/{id}")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<InvoiceResponse> updateInvoice(@PathVariable UUID id, @RequestBody InvoiceUpdateRequest request) {
@@ -239,6 +259,7 @@ public class SystemAdminController {
         InvoiceResponse response = invoiceService.updateInvoice(id, request);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
+
     @PatchMapping("/invoice/{id}/status")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<InvoiceResponse> updateInvoiceStatus(@PathVariable UUID id, @RequestParam @Valid InvoiceStatus status) {
@@ -246,6 +267,7 @@ public class SystemAdminController {
         InvoiceResponse response = invoiceService.updateInvoiceStatus(id, status);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
+
     @DeleteMapping("/invoice/{id}")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<Void> deleteInvoice(@PathVariable UUID id) {
@@ -263,6 +285,7 @@ public class SystemAdminController {
         PaymentResponse response = paymentService.updatePayment(id, request);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
+
     @DeleteMapping("/payment/{id}")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<Void> deletePayment(@PathVariable UUID id) {
@@ -280,12 +303,14 @@ public class SystemAdminController {
         TenantResponse response = tenantService.getTenantDetailsSys(tenantId);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
+
     @GetMapping("/tenant/all")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<List<TenantResponse>> getAllTenants() {
         log.info("SYSTEM ADMIN - Received request to get all tenants");
         return ResponseEntity.status(HttpStatus.OK).body(tenantService.getAllTenants());
     }
+
     @PatchMapping("/tenant/{tenantId}/status")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<String> updateTenantStatus(@PathVariable UUID tenantId, @RequestBody @Valid TenantStatus status) {
@@ -293,6 +318,7 @@ public class SystemAdminController {
         String msg = tenantService.updateTenantStatus(tenantId, status);
         return ResponseEntity.status(HttpStatus.OK).body(msg);
     }
+
     @DeleteMapping("/tenant/{tenantId}")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<Void> deleteTenant(@PathVariable UUID tenantId) {
@@ -300,6 +326,7 @@ public class SystemAdminController {
         tenantService.deleteTenant(tenantId);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
+
     @GetMapping("/tenant/search")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<List<TenantResponse>> searchTenants(@RequestParam("query") String query) {
@@ -315,12 +342,14 @@ public class SystemAdminController {
         log.info("SYSTEM ADMIN - Received request to get all subscriptions");
         return ResponseEntity.status(HttpStatus.OK).body(subscriptionService.getAllSubscriptions());
     }
+
     @GetMapping("/subscription/get-platform")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<List<SubscriptionResponse>> getPlatformSubscriptions() {
         log.info("SYSTEM ADMIN - Received request to get platform subscriptions");
         return ResponseEntity.status(HttpStatus.OK).body(subscriptionService.getPlatformSubscriptions());
     }
+
     @GetMapping("/subscription/{id}")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<SubscriptionResponse> getSubscription(@PathVariable UUID id) {
@@ -328,6 +357,7 @@ public class SystemAdminController {
         SubscriptionResponse response = subscriptionService.getSubscription(id);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
+
     @PatchMapping("/subscription/{id}")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<SubscriptionResponse> updateSubscription(@PathVariable UUID id, @RequestBody SubscriptionUpdateRequest request) {
@@ -335,6 +365,7 @@ public class SystemAdminController {
         SubscriptionResponse response = subscriptionService.updateSubscription(id, request);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
+
     @DeleteMapping("/subscription/{id}")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<Void> deleteSubscription(@PathVariable UUID id) {

@@ -9,10 +9,15 @@ import java.util.UUID;
 public interface TenantRepo extends JpaRepository<Tenant, UUID> {
 
     boolean existsByName(String name);
+
     boolean existsByContactEmail(String contactEmail);
+
     boolean existsByContactNumber(String contactNumber);
+
     boolean existsByBillingAddress(String billingAddress);
+
     boolean existsByWebsite(String website);
+
     boolean existsByEmailDomain(String emailDomain);
 
     Tenant findTenantById(UUID tenantId);

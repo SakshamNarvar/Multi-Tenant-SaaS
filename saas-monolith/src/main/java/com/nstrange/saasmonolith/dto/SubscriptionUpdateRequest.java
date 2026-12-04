@@ -1,10 +1,11 @@
 package com.nstrange.saasmonolith.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.nstrange.saasmonolith.entity.SubscriptionStatus;
 import lombok.Getter;
 import lombok.Setter;
+
 import java.util.UUID;
-import com.nstrange.saasmonolith.entity.SubscriptionStatus;
 
 @Getter
 @Setter

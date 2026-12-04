@@ -1,7 +1,7 @@
 package com.nstrange.saasmonolith.controller;
 
-import com.nstrange.saasmonolith.dto.PaymentCreateRequest;
 import com.nstrange.saasmonolith.dto.PaymentCheckoutResponse;
+import com.nstrange.saasmonolith.dto.PaymentCreateRequest;
 import com.nstrange.saasmonolith.dto.PaymentResponse;
 import com.nstrange.saasmonolith.dto.VerifyCheckoutRequest;
 import com.nstrange.saasmonolith.service.PaymentService;
@@ -29,16 +29,13 @@ public class PaymentController {
 
     @PostMapping
     @PreAuthorize("hasRole('TENANT_ADMIN')")
-    public ResponseEntity<PaymentCheckoutResponse> createPayment(Authentication authentication,
-                                                                 @Valid @RequestBody PaymentCreateRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(paymentService.createPayment(authentication.getName(), request.getInvoice()));
+    public ResponseEntity<PaymentCheckoutResponse> createPayment(Authentication authentication, @Valid @RequestBody PaymentCreateRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(paymentService.createPayment(authentication.getName(), request.getInvoice()));
     }
 
     @PostMapping("/{id}/verify")
     @PreAuthorize("hasRole('TENANT_ADMIN')")
-    public ResponseEntity<Void> verifyCheckout(Authentication authentication, @PathVariable UUID id,
-                                               @Valid @RequestBody VerifyCheckoutRequest request) {
+    public ResponseEntity<Void> verifyCheckout(Authentication authentication, @PathVariable UUID id, @Valid @RequestBody VerifyCheckoutRequest request) {
         paymentService.verifyCheckout(authentication.getName(), id, request);
         return ResponseEntity.noContent().build();
     }

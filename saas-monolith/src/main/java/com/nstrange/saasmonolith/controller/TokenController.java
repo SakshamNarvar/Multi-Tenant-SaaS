@@ -1,7 +1,7 @@
 package com.nstrange.saasmonolith.controller;
 
-import com.nstrange.saasmonolith.dto.LoginRequestDto;
 import com.nstrange.saasmonolith.dto.JwtResponseDto;
+import com.nstrange.saasmonolith.dto.LoginRequestDto;
 import com.nstrange.saasmonolith.dto.RenewJwtRequestDto;
 import com.nstrange.saasmonolith.entity.RefreshToken;
 import com.nstrange.saasmonolith.repository.RefreshTokenRepo;
@@ -85,7 +85,7 @@ public class TokenController {
         return ResponseEntity.status(HttpStatus.OK).body("Token is valid");
     }
 
-    @PostMapping("/refresh-token")
+    /*@PostMapping("/refresh-token")
     public ResponseEntity<JwtResponseDto> refreshToken(@RequestParam UUID refreshToken) {
         log.info("Request received to refresh token using refresh token: {}", refreshToken);
         if (refreshTokenRepo.existsRefreshTokenByToken(refreshToken)) {
@@ -110,11 +110,11 @@ public class TokenController {
             log.warn("Refresh token not found. Please login again");
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
         }
-    }
+    }*/
 
     @PostMapping("/renew-jwt")
     public ResponseEntity<JwtResponseDto> renewJwtToken(@RequestBody RenewJwtRequestDto dto) {
-        log.info("Request received to renew JWT using refresh token: {}", dto.refreshToken);;
+        log.info("Request received to renew JWT using refresh token: {}", dto.refreshToken);
         if (refreshTokenRepo.existsRefreshTokenByToken(dto.refreshToken)) {
             log.info("Refresh token found in repository");
             RefreshToken token = refreshTokenRepo.findRefreshToken(dto.refreshToken);
@@ -137,6 +137,21 @@ public class TokenController {
         } else {
             log.warn("Refresh token not found. Please login again");
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+        }
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<String> logout(@RequestParam UUID refreshToken) {
+        log.info("Request received to logout using refresh token: {}", refreshToken);
+        if (refreshTokenRepo.existsRefreshTokenByToken(refreshToken)) {
+            log.info("Refresh token found in repository. Deleting refresh token.");
+            RefreshToken token = refreshTokenRepo.findRefreshToken(refreshToken);
+            refreshTokenRepo.delete(token);
+            log.info("Refresh token deleted successfully. User logged out.");
+            return ResponseEntity.status(HttpStatus.OK).body("Logged out successfully");
+        } else {
+            log.warn("Refresh token not found. Cannot logout. Please login again");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Refresh token not found. Cannot logout. Please login again");
         }
     }
 }

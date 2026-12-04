@@ -5,8 +5,8 @@ import com.nstrange.saasmonolith.entity.Subscription;
 import com.nstrange.saasmonolith.entity.SubscriptionStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.List;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -19,5 +19,7 @@ public interface SubscriptionRepo extends JpaRepository<Subscription, UUID> {
     Optional<Subscription> findByIdAndCustomer_Tenant_Id(UUID id, UUID tenantId);
 
     boolean existsByCustomer_IdAndPlan_IdAndStatusIn(UUID customerId, UUID planId,
-                                                    Collection<SubscriptionStatus> statuses);
+                                                     Collection<SubscriptionStatus> statuses);
+
+    Subscription findByCustomer_IdAndStatusIn(UUID customerId, Collection<SubscriptionStatus> statuses);
 }

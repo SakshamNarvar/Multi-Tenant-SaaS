@@ -1,10 +1,13 @@
 package com.nstrange.saasmonolith.service;
 
-import com.nstrange.saasmonolith.dto.*;
+import com.nstrange.saasmonolith.dto.TenantMemberCreateRequest;
+import com.nstrange.saasmonolith.dto.TenantMemberResponse;
+import com.nstrange.saasmonolith.dto.TenantMemberUpdateRequest;
 import com.nstrange.saasmonolith.entity.*;
 import com.nstrange.saasmonolith.exception.ChargePilotException;
-import com.nstrange.saasmonolith.repository.TenantMemberRepo;
+import com.nstrange.saasmonolith.mapper.TenantMemberMapper;
 import com.nstrange.saasmonolith.repository.AuthUserRepo;
+import com.nstrange.saasmonolith.repository.TenantMemberRepo;
 import com.nstrange.saasmonolith.repository.TenantRepo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -21,12 +24,19 @@ public class TenantMemberService {
     private final AuthUserRepo authUserRepo;
     private final TenantRepo tenantRepo;
     private final AuthUserService authUserService;
+    private final TenantMemberMapper tenantMemberMapper;
 
-    public TenantMemberService(TenantMemberRepo tenantMemberRepo, AuthUserRepo authUserRepo, TenantRepo tenantRepo, AuthUserService authUserService) {
+    public TenantMemberService(
+            TenantMemberRepo tenantMemberRepo,
+            AuthUserRepo authUserRepo,
+            TenantRepo tenantRepo,
+            AuthUserService authUserService,
+            TenantMemberMapper tenantMemberMapper) {
         this.tenantMemberRepo = tenantMemberRepo;
         this.authUserRepo = authUserRepo;
         this.tenantRepo = tenantRepo;
         this.authUserService = authUserService;
+        this.tenantMemberMapper = tenantMemberMapper;
     }
 
     public void createAdminForTenant(Tenant tenant, String adminEmail) {
@@ -65,12 +75,12 @@ public class TenantMemberService {
         log.info("Generating AuthUser for tenant member with email {} and role {}", request.getEmail(), role);
         AuthUser authUser = authUserService.generateAuthUserForTenantMember(request.getEmail(), role);
 
-        TenantMember tenantMember = new TenantMember();
+        TenantMember tenantMember = tenantMemberMapper.toEntity(request);
         tenantMember.setAuthUser(authUser);
         tenantMember.setTenant(tenantRepo.findTenantById(tenantId));
-        tenantMember.setEmail(request.getEmail());
-        tenantMember.setName(request.getName());
-        tenantMember.setRole(request.getRole());
+//        tenantMember.setEmail(request.getEmail());
+//        tenantMember.setName(request.getName());
+//        tenantMember.setRole(request.getRole());
         tenantMember.setIsActive(true);
 
         TenantMember savedTenantMember = tenantMemberRepo.save(tenantMember);

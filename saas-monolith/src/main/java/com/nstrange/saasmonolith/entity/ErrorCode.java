@@ -39,6 +39,7 @@ public enum ErrorCode {
     RAZORPAY_SIGNATURE_INVALID(HttpStatus.BAD_REQUEST, "razorpay.signature.invalid"),
     RAZORPAY_REFUND_FAILED(HttpStatus.BAD_REQUEST, "razorpay.refund.failed"),
     SUBSCRIPTION_NOT_FOUND_BY_ID(HttpStatus.NOT_FOUND, "subscription.not.found.by.id"),
+    SUBSCRIPTION_NOT_FOUND_BY_CUSTOMER(HttpStatus.NOT_FOUND, "subscription.not.found.by.customer"),
     SUBSCRIPTION_ALREADY_EXISTS(HttpStatus.CONFLICT, "subscription.already.exists"),
 
     TENANT_NOT_FOUND_BY_ID(HttpStatus.NOT_FOUND, "tenant.not.found.by.id"),

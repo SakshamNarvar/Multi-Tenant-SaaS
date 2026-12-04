@@ -113,7 +113,7 @@ public class PlanService {
         UUID tenantId = tenantMemberRepo.extractTenantIdFromEmail(tenantMemberEmail);
         log.info("Fetching tenant plan with ID: {}", planId);
         Plan plan = planRepo.findPlanByTenantAndId(tenantRepo.findById(tenantId)
-                .orElseThrow(() -> new ChargePilotException(ErrorCode.TENANT_NOT_FOUND_BY_ID))
+                        .orElseThrow(() -> new ChargePilotException(ErrorCode.TENANT_NOT_FOUND_BY_ID))
                 , planId);
         log.info("Found tenant plan with ID: {}", plan.getId());
         return planMapper.toResponse(plan);

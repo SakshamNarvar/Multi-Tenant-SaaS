@@ -1,11 +1,14 @@
 package com.nstrange.saasmonolith.service;
 
-import com.nstrange.saasmonolith.dto.*;
+import com.nstrange.saasmonolith.dto.InvoiceRequest;
+import com.nstrange.saasmonolith.dto.SubscriptionDetailsDto;
+import com.nstrange.saasmonolith.dto.SubscriptionResponse;
+import com.nstrange.saasmonolith.dto.SubscriptionUpdateRequest;
 import com.nstrange.saasmonolith.entity.*;
 import com.nstrange.saasmonolith.exception.ChargePilotException;
-import com.nstrange.saasmonolith.repository.SubscriptionRepo;
 import com.nstrange.saasmonolith.repository.CustomerRepo;
 import com.nstrange.saasmonolith.repository.PlanRepo;
+import com.nstrange.saasmonolith.repository.SubscriptionRepo;
 import com.nstrange.saasmonolith.repository.TenantMemberRepo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -15,8 +18,8 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -53,7 +56,7 @@ public class SubscriptionService {
     }
 
     @Transactional
-    public SubscriptionResponse initializeSubscriptionForEndCustomer(String email, UUID customerId, UUID planId) {
+    public SubscriptionResponse initializeSubscriptionForEndCustomerManually(String email, UUID customerId, UUID planId) {
         UUID tenantId = requireTenantId(email);
         Customer customer = lockCustomer(customerId, tenantId, CustomerType.END_USER);
         return createSubscription(customer, findAvailablePlan(planId, tenantId));
@@ -172,6 +175,19 @@ public class SubscriptionService {
         subscription = subscriptionRepo.save(subscription);
         log.info("Subscription with ID: {} updated successfully.", id);
         return mapToResponse(subscription);
+    }
+
+    public SubscriptionResponse cancelSubscription(UUID customerId) {
+        Subscription subscription = subscriptionRepo.findByCustomer_IdAndStatusIn(customerId,
+                List.of(SubscriptionStatus.DRAFT, SubscriptionStatus.TRIAL, SubscriptionStatus.ACTIVE));
+        if (subscription != null) {
+            subscription.setStatus(SubscriptionStatus.CANCELED);
+            subscription = subscriptionRepo.save(subscription);
+            log.info("Subscription with ID: {} canceled successfully.", subscription.getId());
+            return mapToResponse(subscription);
+        } else {
+            throw new ChargePilotException(ErrorCode.SUBSCRIPTION_NOT_FOUND_BY_CUSTOMER);
+        }
     }
 
     public void deleteSubscription(UUID id) {

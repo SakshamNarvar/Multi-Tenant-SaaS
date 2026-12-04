@@ -1,6 +1,8 @@
 package com.nstrange.saasmonolith.controller;
 
-import com.nstrange.saasmonolith.dto.*;
+import com.nstrange.saasmonolith.dto.TenantCreateRequest;
+import com.nstrange.saasmonolith.dto.TenantResponse;
+import com.nstrange.saasmonolith.dto.TenantUpdateRequest;
 import com.nstrange.saasmonolith.service.TenantService;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;

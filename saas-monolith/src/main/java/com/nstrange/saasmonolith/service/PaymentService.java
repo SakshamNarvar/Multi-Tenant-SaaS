@@ -36,9 +36,13 @@ public class PaymentService {
     private final String razorpayKeyId;
     private final String razorpayKeySecret;
 
-    public PaymentService(PaymentRepo paymentRepo, InvoiceRepo invoiceRepo, TenantMemberRepo tenantMemberRepo,
-                          RazorpayClient razorpayClient, @Value("${razorpay.key.id}") String razorpayKeyId,
-                          @Value("${razorpay.key.secret}") String razorpayKeySecret) {
+    public PaymentService(
+            PaymentRepo paymentRepo,
+            InvoiceRepo invoiceRepo,
+            TenantMemberRepo tenantMemberRepo,
+            RazorpayClient razorpayClient,
+            @Value("${razorpay.key.id}") String razorpayKeyId,
+            @Value("${razorpay.key.secret}") String razorpayKeySecret) {
         this.paymentRepo = paymentRepo;
         this.invoiceRepo = invoiceRepo;
         this.tenantMemberRepo = tenantMemberRepo;

@@ -26,8 +26,7 @@ public class RazorpayWebhookController {
     private final PaymentService paymentService;
     private final String razorpayWebhookSecret;
 
-    public RazorpayWebhookController(PaymentService paymentService,
-                                     @Value("${razorpay.webhook.secret}") String razorpayWebhookSecret) {
+    public RazorpayWebhookController(PaymentService paymentService, @Value("${razorpay.webhook.secret}") String razorpayWebhookSecret) {
         this.paymentService = paymentService;
         this.razorpayWebhookSecret = razorpayWebhookSecret;
     }
@@ -41,12 +40,11 @@ public class RazorpayWebhookController {
      * The Razorpay order ID links each event to the internal payment record.
      *
      * Relevant event types handled:
-     *   - payment.captured → successfulPayment()
-     *   - payment.failed   → failedPayment()
+     * - payment.captured → successfulPayment()
+     * - payment.failed   → failedPayment()
      */
     @PostMapping
-    public ResponseEntity<String> handleWebhook(@RequestBody byte[] payload,
-                                                @RequestHeader("X-Razorpay-Signature") String razorpaySignature) {
+    public ResponseEntity<String> handleWebhook(@RequestBody byte[] payload, @RequestHeader("X-Razorpay-Signature") String razorpaySignature) {
         log.info("Received Razorpay webhook event.");
 
         if (!isValidSignature(payload, razorpaySignature)) {
@@ -66,7 +64,7 @@ public class RazorpayWebhookController {
                 .getJSONObject("payment")
                 .getJSONObject("entity");
         String razorpayPaymentId = paymentEntity.getString("id");
-        String razorpayOrderId   = paymentEntity.optString("order_id", null);
+        String razorpayOrderId = paymentEntity.optString("order_id", null);
 
         // Step 3: Route to the appropriate handler
         switch (eventType) {

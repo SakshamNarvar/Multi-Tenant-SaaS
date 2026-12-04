@@ -18,6 +18,7 @@ import java.util.UUID;
 @Service
 public class RefreshTokenService {
 
+    private static final int REFRESH_TOKEN_EXPIRATION_DAYS = 7;
     private final RefreshTokenRepo refreshTokenRepository;
     private final AuthUserRepo authUserRepository;
 
@@ -25,8 +26,6 @@ public class RefreshTokenService {
         this.refreshTokenRepository = refreshTokenRepository;
         this.authUserRepository = authUserRepository;
     }
-
-    private static final int REFRESH_TOKEN_EXPIRATION_DAYS = 7;
 
     @Transactional
     public RefreshToken generateRefreshToken(String email) {

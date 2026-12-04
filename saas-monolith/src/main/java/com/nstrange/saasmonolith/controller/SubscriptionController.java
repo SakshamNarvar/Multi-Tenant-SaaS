@@ -24,9 +24,9 @@ public class SubscriptionController {
         this.subscriptionService = subscriptionService;
     }
 
-    @PostMapping("/v1/subscribe-platform")
+    @PostMapping("/v1/subscribe-platform/{planId}")
     @PreAuthorize("hasRole('TENANT_ADMIN')")
-    public ResponseEntity<SubscriptionResponse> subscribeToPlatformPlan(Authentication authentication, @RequestHeader("X-Plan-ID") UUID planId) {
+    public ResponseEntity<SubscriptionResponse> subscribeToPlatformPlan(Authentication authentication, @PathVariable UUID planId) {
         log.info("Received request to create subscription for tenant.");
         SubscriptionResponse response = subscriptionService.initializeSubscriptionForTenant(authentication.getName(), planId);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -34,11 +34,9 @@ public class SubscriptionController {
 
     @PostMapping("/v1/subscribe-end-customer/{customerId}")
     @PreAuthorize("hasRole('TENANT_DEVELOPER')")
-    public ResponseEntity<SubscriptionResponse> initializeSubscriptionForEndCustomer(Authentication authentication,
-                                                                                      @PathVariable UUID customerId,
-                                                                                      @RequestParam UUID planId) {
-        log.info("Received request to create  subscription for end customer.");
-        SubscriptionResponse response = subscriptionService.initializeSubscriptionForEndCustomer(authentication.getName(), customerId, planId);
+    public ResponseEntity<SubscriptionResponse> manuallyCreateSubscriptionForEndCustomer(Authentication authentication, @PathVariable UUID customerId, @RequestParam UUID planId) {
+        log.info("Received request to create subscription for end customer.");
+        SubscriptionResponse response = subscriptionService.initializeSubscriptionForEndCustomerManually(authentication.getName(), customerId, planId);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -55,6 +53,14 @@ public class SubscriptionController {
     public ResponseEntity<SubscriptionDetailsDto> getSubscriptionDetails(Authentication authentication, @PathVariable UUID id) {
         log.info("Received request to get subscription details for ID: {}", id);
         SubscriptionDetailsDto response = subscriptionService.getSubscriptionDetails(authentication.getName(), id);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
+    @PostMapping("/v1/{id}/cancel")
+    @PreAuthorize("hasRole('TENANT_ADMIN')")
+    public ResponseEntity<SubscriptionResponse> cancelSubscription(@PathVariable UUID id) {
+        log.info("Received request to cancel subscription with ID: {}", id);
+        SubscriptionResponse response = subscriptionService.cancelSubscription(id);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 }
